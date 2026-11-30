@@ -1,128 +1,164 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="BinderPagesForm">
   <grid id="27dc6" binding="pagesMainPanel" layout-manager="GridLayoutManager" row-count="4" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="10" vgap="10">
     <margin top="15" left="15" bottom="15" right="15"/>
     <constraints>
-      <xy x="20" y="20" width="500" height="618"/>
+      <xy x="20" y="20" width="500" height="764"/>
     </constraints>
     <properties>
-      <background color="-14475993"/>
+      <background color="-14676709"/>
+      <opaque value="true"/>
       <preferredSize width="900" height="700"/>
     </properties>
     <border type="none"/>
     <children>
       <component id="2ec8d" class="javax.swing.JLabel" binding="lblBinderName">
         <constraints>
-          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="1" indent="0" use-parent-layout="false">
+          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="0" fill="1" indent="0" use-parent-layout="false">
             <preferred-size width="-1" height="40"/>
           </grid>
         </constraints>
         <properties>
-          <font name="Arial" size="12" style="1"/>
-          <foreground color="-1653638"/>
-          <horizontalAlignment value="0"/>
+          <font name="Arial" size="22" style="1"/>
+          <foreground color="-1"/>
+          <horizontalAlignment value="2"/>
           <text value="CHARACTER CARD"/>
         </properties>
       </component>
-      <grid id="b2278" binding="cardsPanel" layout-manager="GridLayoutManager" row-count="3" column-count="3" same-size-horizontally="true" same-size-vertically="true" hgap="8" vgap="8">
+      <grid id="b2278" binding="cardsPanel" layout-manager="GridLayoutManager" row-count="3" column-count="3" same-size-horizontally="true" same-size-vertically="true" hgap="8" vgap="6">
         <margin top="5" left="5" bottom="5" right="5"/>
         <constraints>
           <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
-          <background color="-14475993"/>
+          <background color="-12315604"/>
         </properties>
         <border type="none"/>
         <children>
           <component id="a1895" class="javax.swing.JButton" binding="btnCard2">
             <constraints>
               <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
-              <text value="CARD 2"/>
+              <background color="-10214332"/>
+              <foreground color="-2774076"/>
+              <text value="Empty 02"/>
             </properties>
           </component>
           <component id="b5c53" class="javax.swing.JButton" binding="btnCard3">
             <constraints>
               <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
-              <text value="CARD 3"/>
+              <background color="-10214332"/>
+              <foreground color="-2774076"/>
+              <text value="Empty 03"/>
             </properties>
           </component>
           <component id="a76a2" class="javax.swing.JButton" binding="btnCard4">
             <constraints>
               <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
-              <text value="CARD 4"/>
+              <background color="-10214332"/>
+              <foreground color="-2774076"/>
+              <text value="Empty 04"/>
             </properties>
           </component>
           <component id="571a3" class="javax.swing.JButton" binding="btnCard5">
             <constraints>
               <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
-              <text value="CARD 5"/>
+              <background color="-10214332"/>
+              <foreground color="-2774076"/>
+              <text value="Empty 05"/>
             </properties>
           </component>
           <component id="d0a58" class="javax.swing.JButton" binding="btnCard6">
             <constraints>
               <grid row="1" column="2" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
-              <text value="CARD 6"/>
+              <background color="-10214332"/>
+              <foreground color="-2774076"/>
+              <text value="Empty 06"/>
             </properties>
           </component>
           <component id="8ebdf" class="javax.swing.JButton" binding="btnCard7">
             <constraints>
               <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
-              <text value="CARD 7"/>
+              <background color="-10214332"/>
+              <foreground color="-2774076"/>
+              <text value="Empty 07"/>
             </properties>
           </component>
           <component id="4b544" class="javax.swing.JButton" binding="btnCard8">
             <constraints>
               <grid row="2" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
-              <text value="CARD 8"/>
+              <background color="-10214332"/>
+              <foreground color="-2774076"/>
+              <text value="Empty 08"/>
             </properties>
           </component>
           <component id="99113" class="javax.swing.JButton" binding="btnCard9">
             <constraints>
               <grid row="2" column="2" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
-              <text value="CARD 9"/>
+              <background color="-10214332"/>
+              <foreground color="-2774076"/>
+              <text value="Empty 09"/>
             </properties>
           </component>
           <component id="1b789" class="javax.swing.JButton" binding="btnCard1">
             <constraints>
               <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                <preferred-size width="130" height="150"/>
+                <minimum-size width="92" height="182"/>
+                <preferred-size width="92" height="182"/>
+                <maximum-size width="92" height="182"/>
               </grid>
             </constraints>
             <properties>
+              <background color="-10214332"/>
               <font name="Arial" size="12" style="0"/>
-              <text value="CARD 1"/>
+              <text value="Empty 01"/>
             </properties>
           </component>
         </children>
@@ -140,10 +176,12 @@
           <component id="1c606" class="javax.swing.JButton" binding="btnBack">
             <constraints>
               <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="120" height="35"/>
+                <preferred-size width="120" height="32"/>
               </grid>
             </constraints>
             <properties>
+              <background color="-10214332"/>
+              <foreground color="-1"/>
               <text value="← Back"/>
             </properties>
           </component>
@@ -152,21 +190,70 @@
               <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="8" fill="0" indent="0" use-parent-layout="false"/>
             </constraints>
             <properties>
+              <foreground color="-1776404"/>
               <text value="Page 1 of 5"/>
             </properties>
           </component>
           <component id="e715" class="javax.swing.JButton" binding="btnNextPage">
             <constraints>
               <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="120" height="35"/>
+                <preferred-size width="120" height="32"/>
               </grid>
             </constraints>
             <properties>
+              <background color="-10214332"/>
+              <foreground color="-1"/>
               <text value="Next Page →"/>
             </properties>
           </component>
         </children>
       </grid>
-    <grid id="ui_pagesToolbar" binding="pagesToolbar" layout-manager="GridLayoutManager" row-count="1" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="8" vgap="0"><margin top="0" left="0" bottom="0" right="0"/><constraints><grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties/><border type="none"/><children><component id="ui_btnAddCard" class="javax.swing.JButton" binding="btnAddCard"><constraints><grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="+ ADD CARD"/></properties></component><component id="ui_btnBackToBinders" class="javax.swing.JButton" binding="btnBackToBinders"><constraints><grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="BACK TO BINDERS"/></properties></component><component id="ui_btnViewCart" class="javax.swing.JButton" binding="btnViewCart"><constraints><grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="VIEW CART"/></properties></component></children></grid></children>
+      <grid id="ui_pagesToolbar" binding="pagesToolbar" layout-manager="GridLayoutManager" row-count="1" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="8" vgap="0">
+        <margin top="0" left="0" bottom="0" right="0"/>
+        <constraints>
+          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties/>
+        <border type="none"/>
+        <children>
+          <component id="ui_btnAddCard" class="javax.swing.JButton" binding="btnAddCard">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                <preferred-size width="120" height="32"/>
+              </grid>
+            </constraints>
+            <properties>
+              <background color="-1776404"/>
+              <borderPainted value="false"/>
+              <font name="SansSerif" size="12" style="1"/>
+              <foreground color="-12315604"/>
+              <text value="+ ADD CARD"/>
+            </properties>
+          </component>
+          <component id="ui_btnBackToBinders" class="javax.swing.JButton" binding="btnBackToBinders">
+            <constraints>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                <preferred-size width="120" height="32"/>
+              </grid>
+            </constraints>
+            <properties>
+              <background color="-10214332"/>
+              <text value="MY BINDERS"/>
+            </properties>
+          </component>
+          <component id="ui_btnViewCart" class="javax.swing.JButton" binding="btnViewCart">
+            <constraints>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                <preferred-size width="120" height="32"/>
+              </grid>
+            </constraints>
+            <properties>
+              <background color="-10214332"/>
+              <text value="VIEW CART"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+    </children>
   </grid>
 </form>
