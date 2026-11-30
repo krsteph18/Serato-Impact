@@ -1,4 +1,3 @@
-/** Responsive binder dimensions (pure calculations; no Swing dependency). */
 public final class BinderRowSizing {
     public static final int GAP = 14; // matches both FlowLayouts in the .form
     private BinderRowSizing() { }
