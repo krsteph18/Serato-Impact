@@ -11,6 +11,12 @@ public final class MarketplaceRepository {
         file = Path.of(System.getProperty("user.home"), ".serato-impact", "marketplace.dat");
     }
     public Path getFile() { return file; }
+    /** Copy the original saved state once before a catalog/template migration. */
+    public void backupBeforeMigration() throws IOException {
+        if (!Files.exists(file)) return;
+        Path backup = file.resolveSibling("marketplace.pre-category-cleanup.bak");
+        if (!Files.exists(backup)) Files.copy(file, backup);
+    }
     public Marketplace load() {
         if (!Files.exists(file)) return new Marketplace();
         try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(file))) {

@@ -137,21 +137,21 @@ public final class CardEditorForm {
     }
 
     public InventoryItem createItem() throws java.io.IOException {
-        Card card = new Card(
-                getName(),
-                getCategory(),
-                txtSet.getText().trim(),
-                txtRarity.getText().trim(),
-                CardImage.importImage(txtImagePath.getText())
-        );
+        Card card = new CardBuilder()
+                .name(getName())
+                .category(getCategory())
+                .setName(txtSet.getText().trim())
+                .rarity(txtRarity.getText().trim())
+                .imagePath(CardImage.importImage(txtImagePath.getText()))
+                .build();
 
-        return new InventoryItem(
-                card,
-                String.valueOf(cmbCondition.getSelectedItem()),
-                getQuantity(),
-                getPrice(),
-                chkForSale.isSelected()
-        );
+        return new InventoryItemBuilder()
+                .card(card)
+                .condition(String.valueOf(cmbCondition.getSelectedItem()))
+                .quantity(getQuantity())
+                .price(getPrice())
+                .forSale(chkForSale.isSelected())
+                .build();
     }
 
     public void updateItem(InventoryItem item) throws java.io.IOException {

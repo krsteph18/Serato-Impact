@@ -10,7 +10,7 @@ public final class Order implements Serializable {
     private final BigDecimal total;
     private OrderStatus status = OrderStatus.AWAITING_PICKUP;
 
-    public Order(String sellerId, String orderId, String buyerName, String buyerContact, List<OrderItem> items) {
+    public Order(String sellerId, String buyerName, String buyerContact, List<OrderItem> items) {
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("Order must contain items.");
         }
@@ -26,6 +26,13 @@ public final class Order implements Serializable {
             t = t.add(item.getSubtotal());
         }
         total = t;
+    }
+
+    /** Compatibility for code generated against the old, unused orderId argument. */
+    @Deprecated
+    public Order(String sellerId, String ignoredOrderId, String buyerName,
+                 String buyerContact, List<OrderItem> items) {
+        this(sellerId, buyerName, buyerContact, items);
     }
 
     public String getOrderId() {

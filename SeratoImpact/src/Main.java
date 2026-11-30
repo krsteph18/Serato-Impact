@@ -15,6 +15,10 @@ public final class Main {
     private SeratoImpactLook home;
     private BinderCoverForm cover;
     private BinderPagesForm pages;
+    private AuthForm auth;
+    private AuthenticationService authentication;
+    private final Cart cart = new Cart();
+    private boolean catalogMode;
 
     public static void main(String[] args){
         try {UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());}
@@ -28,13 +32,29 @@ public final class Main {
                     "Cannot load saved marketplace",JOptionPane.ERROR_MESSAGE);
             return;
         }
-        if(marketplace.getSellers().isEmpty()) marketplace.addSeller("Sample Seller","");
-        currentSeller=marketplace.getSellers().get(0);
+        boolean migratedCatalog = marketplace.migrateLegacyCatalog();
+        if (migratedCatalog) {
+            try { repository.backupBeforeMigration(); }
+            catch (IOException ex) {
+                JOptionPane.showMessageDialog(null,
+                    "The saved marketplace could not be backed up, so migration was not saved:\n" + ex.getMessage(),
+                    "Data Backup Failed", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            save();
+        }
+        authentication = new AuthenticationService(marketplace);
+        // No seller is trusted until they log in. Legacy profiles stay read-only until migrated.
+        currentSeller = null;
+        sellerMode = false;
         navigation=new CardLayout();screens=new JPanel(navigation);
-        pages=new BinderPagesForm(this::showCover,this::showHome,this::addCard,this::showCardDetails);
+        auth = new AuthForm(this::signIn, this::signUp, this::browseGuest);
+        pages=new BinderPagesForm(this::showCover,this::showHome,this::addCard,this::showCardDetails,this::openCart);
         cover=new BinderCoverForm(this::showPages,this::showHome,this::addCard,this::editBinder,this::deleteBinder);
         home=new SeratoImpactLook(marketplace,this::openBinder,this::createBinder,
-                this::newSeller,this::switchOrEditSeller,this::toggleMode);
+                this::newSeller,this::switchOrEditSeller,this::toggleMode,
+                this::openCart,this::openSellerOrders,cart::totalQuantity);
+        screens.add(auth.getMainPanel(), "AUTH");
         screens.add(home.getMainPanel(),"HOME");
         screens.add(cover.getMainPanel(),"COVER");
         screens.add(pages.getMainPanel(),"PAGES");
@@ -51,7 +71,7 @@ public final class Main {
 // Center the window on the screen
         frame.setLocationRelativeTo(null);
 
-        showHome();
+        showAuth();
         frame.setVisible(true);
     }
     private void save() {
@@ -61,62 +81,73 @@ public final class Main {
                     "Save Failed",JOptionPane.ERROR_MESSAGE);
         }
     }
+    private void showAuth() { navigation.show(screens, "AUTH"); }
     private void showHome(){home.show(currentSeller,sellerMode);navigation.show(screens,"HOME");}
+
+    private void signIn(String email, char[] password) {
+        try {
+            currentSeller = authentication.logIn(email, password);
+            currentBinder = null;
+            catalogMode = false;
+            cart.clear();
+            sellerMode = true;
+            showHome();
+        } catch (IllegalArgumentException | IllegalStateException ex) { error(ex); }
+    }
+    private void signUp(String name, String contact, String email, char[] password, char[] confirmation) {
+        try {
+            currentSeller = authentication.signUp(name, contact, email, password, confirmation);
+            currentBinder = null;
+            catalogMode = false;
+            cart.clear();
+            sellerMode = true;
+            save();
+            showHome();
+        } catch (IllegalArgumentException | IllegalStateException ex) { error(ex); }
+    }
+    private void browseGuest() {
+        currentSeller = null;
+        currentBinder = null;
+        catalogMode = false;
+        cart.clear();
+        sellerMode = false;
+        showHome();
+    }
+    private void logout() {
+        currentSeller = null;
+        currentBinder = null;
+        catalogMode = false;
+        cart.clear();
+        sellerMode = false;
+        showAuth();
+    }
     private void openBinder(Binder binder) {
-
-        if (!sellerMode && !binder.isPublic()) return;
-
-        if (sellerMode &&
-                !binder.getOwnerId().equals(currentSeller.getUserId())) {
-            return;
-        }
-
+        catalogMode = marketplace.isCatalogBinder(binder);
+        if (!catalogMode && !sellerMode && !binder.isPublic()) return;
+        if (!catalogMode && sellerMode && currentSeller == null) { showAuth(); return; }
+        if (!catalogMode && sellerMode &&
+                !binder.getOwnerId().equals(currentSeller.getUserId())) return;
         currentBinder = binder;
-
-        // Debugging: identify the selected binder
-        System.out.println("\n===== OPENING BINDER =====");
-        System.out.println("Name: " + currentBinder.getName());
-        System.out.println("Binder ID: " + currentBinder.getBinderId());
-        System.out.println("Total cards: " + currentBinder.getItems().size());
-
-        for (InventoryItem item : currentBinder.getItems()) {
-            System.out.println("Card: " + item.getCard().getName());
-            System.out.println("Card ID: " + item.getCard().getCardId());
-        }
-
         showCover();
     }
     private void showCover(){
         if(currentBinder==null){showHome();return;}
-        cover.setBinder(currentBinder,marketplace.getOwner(currentBinder),sellerMode);
+        cover.setBinder(currentBinder,marketplace.getOwner(currentBinder),sellerMode,catalogMode);
         navigation.show(screens,"COVER");
     }
     private void showPages() {
-
-        if (currentBinder == null) {
-            showHome();
-            return;
-        }
-
-        System.out.println("\n===== DISPLAYING BINDER =====");
-        System.out.println("Binder: " + currentBinder.getName());
-        System.out.println("ID: " + currentBinder.getBinderId());
-        System.out.println("Cards: " + currentBinder.getItems().size());
-
-        for (InventoryItem item : currentBinder.getItems()) {
-            System.out.println("Card: " + item.getCard().getName());
-        }
-
-        pages.setBinder(currentBinder, sellerMode);
-
+        if (currentBinder == null) { showHome(); return; }
+        pages.setBinder(currentBinder, sellerMode && !catalogMode, catalogMode);
         navigation.show(screens, "PAGES");
     }
     private void toggleMode(){
+        if (!sellerMode && currentSeller == null) { showAuth(); return; }
         sellerMode=!sellerMode;
         currentBinder=null;
+        catalogMode=false;
         showHome();
     }
-    private boolean canManage(){return sellerMode && currentBinder!=null &&
+    private boolean canManage(){return sellerMode && !catalogMode && currentSeller!=null && currentBinder!=null &&
             currentBinder.getOwnerId().equals(currentSeller.getUserId());}
     private void createBinder(){
         if(!sellerMode)return;
@@ -155,30 +186,7 @@ public final class Main {
             InventoryItem item = editor.createItem();
 
             currentBinder.addCard(item);
-
-            // DEBUGGING
-            System.out.println("\n===== CARD ADDED =====");
-            System.out.println("Card: " + item.getCard().getName());
-            System.out.println("Added to: " + currentBinder.getName());
-            System.out.println("Binder ID: " + currentBinder.getBinderId());
-
-            System.out.println("\n===== ALL BINDERS =====");
-
-            for (Binder b : marketplace.getBinders()) {
-
-                System.out.println(
-                        b.getName() + " | " +
-                                b.getBinderId() + " | Cards: " +
-                                b.getItems().size()
-                );
-
-                for (InventoryItem savedItem : b.getItems()) {
-                    System.out.println(
-                            "  Card: " + savedItem.getCard().getName()
-                                    + " | ID: " + savedItem.getCard().getCardId()
-                    );
-                }
-            }
+            marketplace.indexCard(item.getCard());
 
             save();
             showPages();
@@ -188,27 +196,34 @@ public final class Main {
         }
     }
     private void showCardDetails(InventoryItem item){
-        if(currentBinder==null)return;
-        User seller=marketplace.getOwner(currentBinder);
-        Card card=item.getCard();
-        JPanel details=new JPanel(new BorderLayout(14,10));
-        ImageIcon picture=CardImage.load(card.getImagePath(),240,310);
-        if(picture!=null) details.add(new JLabel(picture),BorderLayout.WEST);
-        String price=item.isAvailableForSale()?"PHP "+item.getListing().getPrice().toPlainString():"NOT FOR SALE";
-        String html="<html><div style='width:300px'>"
-                +"<h2>"+CardImage.html(card.getName())+"</h2>"
-                +"<p><b>Category:</b> "+CardImage.html(card.getCategory())+"<br>"
-                +"<b>Set:</b> "+CardImage.html(card.getSetName())+"<br>"
-                +"<b>Rarity:</b> "+CardImage.html(card.getRarity())+"<br>"
-                +"<b>Condition:</b> "+CardImage.html(item.getCondition())+"<br>"
-                +"<b>Stock:</b> "+item.getQuantity()+"<br>"
-                +"<b>Price:</b> "+price+"</p>"
-                +"<hr><p><b>Seller:</b> "+CardImage.html(seller==null?"Unknown":seller.getDisplayName())+"<br>"
-                +"<b>Contact:</b> "+CardImage.html(seller==null?"Not provided":seller.getContact())+"</p>"
-                +"<p>Contact the seller directly to inquire about purchasing.</p></div></html>";
-        details.add(new JLabel(html),BorderLayout.CENTER);
-        if(!sellerMode){
-            JOptionPane.showMessageDialog(frame,details,"Card Details",JOptionPane.PLAIN_MESSAGE);
+        if (currentBinder == null) return;
+        User owner = catalogMode ? null : marketplace.getOwner(currentBinder);
+        Card card = item.getCard();
+        JPanel details = new CardDetailsForm(item, owner).getPanel();
+        if (catalogMode) {
+            JOptionPane.showMessageDialog(frame, details, "Catalog Card — Not For Sale", JOptionPane.PLAIN_MESSAGE);
+            return;
+        }
+        if (!sellerMode) {
+            if (!item.isAvailableForSale()) {
+                JOptionPane.showMessageDialog(frame, details, "Card details", JOptionPane.PLAIN_MESSAGE);
+                return;
+            }
+            String[] actions = {"ADD TO CART", "CLOSE"};
+            int option = JOptionPane.showOptionDialog(frame, details, "Card for sale",
+                    JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, actions, actions[0]);
+            if (option == 0) {
+                String value = JOptionPane.showInputDialog(frame,
+                        "How many copies of " + card.getName() + "? (Available: " + item.getQuantity() + ")", "1");
+                if (value == null) return;
+                try {
+                    cart.add(currentBinder, item, Integer.parseInt(value.trim()));
+                    JOptionPane.showMessageDialog(frame, "Added to cart. You can continue browsing or open your cart.");
+                    home.refresh();
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(frame, "Please enter a whole number.", "Invalid quantity", JOptionPane.WARNING_MESSAGE);
+                } catch (IllegalArgumentException ex) { error(ex); }
+            }
             return;
         }
         if(!canManage())return;
@@ -218,7 +233,7 @@ public final class Main {
         if(option==0){
             CardEditorForm editor=CardEditorForm.show(frame,item);
             if(editor!=null){
-                try{editor.updateItem(item);save();pages.refresh();}
+                try{editor.updateItem(item);marketplace.indexCard(item.getCard());save();pages.refresh();}
                 catch(IOException | IllegalArgumentException ex){error(ex);}
             }
         }else if(option==1){
@@ -228,28 +243,49 @@ public final class Main {
             if(confirmation==JOptionPane.YES_OPTION){currentBinder.removeCard(item);save();pages.refresh();}
         }
     }
-    private void newSeller(){
-        if(!sellerMode)return;
-        SellerEditorForm form=SellerEditorForm.show(frame,null);
-        if(form==null)return;
-        try {currentSeller=marketplace.addSeller(form.getName(),form.getContact());save();showHome();}
-        catch(IllegalArgumentException ex){error(ex);}
+    private void openCart() {
+        if (sellerMode) { JOptionPane.showMessageDialog(frame, "Switch to Buyer View to shop."); return; }
+        new CartForm(marketplace,cart,this::openCheckout,home::refresh).showDialog(frame);
+        home.refresh();
     }
-    private void switchOrEditSeller(){
-        if(!sellerMode)return;
-        String[] choices={"SWITCH SELLER","EDIT CURRENT PROFILE","CANCEL"};
-        int action=JOptionPane.showOptionDialog(frame,
-                "Current seller: "+currentSeller.getDisplayName(),"Seller Management",
-                JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,choices,choices[0]);
-        if(action==0){
-            List<User> sellers=marketplace.getSellers();
-            User selected=(User)JOptionPane.showInputDialog(frame,"Choose local seller profile:",
-                    "Switch Seller",JOptionPane.QUESTION_MESSAGE,null,sellers.toArray(),currentSeller);
-            if(selected!=null){currentSeller=selected;currentBinder=null;showHome();}
-        }else if(action==1){
-            SellerEditorForm form=SellerEditorForm.show(frame,currentSeller);
-            if(form!=null){try{currentSeller.update(form.getName(),form.getContact());save();showHome();}
-            catch(IllegalArgumentException ex){error(ex);}}
+    private void openCheckout() {
+        if (cart.isEmpty()) { JOptionPane.showMessageDialog(frame,"Your cart is empty."); return; }
+        try {
+            boolean done = new CheckoutForm(marketplace,cart,this::save).showDialog(frame);
+            if (done) { home.refresh(); if (currentBinder != null) pages.refresh(); }
+        } catch (IllegalArgumentException ex) { error(ex); }
+    }
+    private void openSellerOrders() {
+        if (currentSeller == null || !sellerMode) { showAuth(); return; }
+        new OrdersForm(marketplace,currentSeller,this::save).showDialog(frame);
+        home.refresh();
+    }
+    private void newSeller() {
+        // Each seller must use their own login. No one-click unrestricted seller creation.
+        if (currentSeller != null) {
+            int answer = JOptionPane.showConfirmDialog(frame,
+                    "Sign out to register another seller account?", "New Account",
+                    JOptionPane.YES_NO_OPTION);
+            if (answer != JOptionPane.YES_OPTION) return;
+        }
+        logout();
+    }
+    private void switchOrEditSeller() {
+        if (currentSeller == null || !sellerMode) { showAuth(); return; }
+        String[] choices = {"EDIT MY PROFILE", "LOG OUT", "CANCEL"};
+        int action = JOptionPane.showOptionDialog(frame,
+                "Signed in as " + currentSeller.getDisplayName(), "My Account",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
+                null, choices, choices[0]);
+        if (action == 1) { logout(); return; }
+        if (action == 0) {
+            SellerEditorForm form = SellerEditorForm.show(frame, currentSeller);
+            if (form != null) {
+                try {
+                    currentSeller.update(form.getName(), form.getContact());
+                    save(); showHome();
+                } catch (IllegalArgumentException ex) { error(ex); }
+            }
         }
     }
     private void error(Exception ex){JOptionPane.showMessageDialog(frame,ex.getMessage(),"Unable to complete action",JOptionPane.ERROR_MESSAGE);}

@@ -19,17 +19,18 @@ public final class BinderCoverForm {
         btnDeleteBinder.addActionListener(e->onDelete.run());
     }
 
-    public void setBinder(Binder binder,User owner,boolean sellerMode) {
+    public void setBinder(Binder binder,User owner,boolean sellerMode, boolean catalogMode) {
         this.binder=binder;
         lblCoverTitle.setText("<html><center>"+CardImage.html(binder.getName())+"</center></html>");
-        lblCollectionName.setText("<html><center>"+CardImage.html(owner==null?"Unknown seller":owner.getDisplayName())
+        lblCollectionName.setText("<html><center>"+
+                (owner == null ? "CARD REFERENCE CATALOG" : CardImage.html(owner.getDisplayName()))
                 +"<br>"+CardImage.html(binder.getDescription())
-                +"<br>"+binder.getVisibleItems(sellerMode).size()+" cards</center></html>");
+                +"<br>"+binder.getVisibleItems(sellerMode || catalogMode).size()+" cards</center></html>");
         lblCoverImage.setText("DIGITAL BINDER");
-        btnAddCard.setVisible(sellerMode);
-        btnEditBinder.setVisible(sellerMode);
-        btnDeleteBinder.setVisible(sellerMode);
-        coverToolbar.setVisible(sellerMode);
+        btnAddCard.setVisible(sellerMode && !catalogMode);
+        btnEditBinder.setVisible(sellerMode && !catalogMode);
+        btnDeleteBinder.setVisible(sellerMode && !catalogMode);
+        coverToolbar.setVisible(sellerMode && !catalogMode);
         coverMainPanel.revalidate();coverMainPanel.repaint();
     }
     public JPanel getMainPanel(){return coverMainPanel;}

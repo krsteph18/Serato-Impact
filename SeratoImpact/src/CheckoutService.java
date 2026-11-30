@@ -1,9 +1,8 @@
 import java.math.BigDecimal;
-import java.sql.Array;
 import java.util.*;
 public final class CheckoutService {
     private CheckoutService() {}
-    public static final class ResolvedLine {
+    private static final class ResolvedLine {
         public final Binder binder;
         public final InventoryItem item;
         public final int quantity;
@@ -31,11 +30,26 @@ public final class CheckoutService {
             throw new IllegalArgumentException("A card in your cart is no longer listed. Remove it and try again.");
         }
 
-        public static BigDecimal currentTotal(Marketplace marketplace, Cart cart) {
+    }
+
+    /** Read-only resolved cart reference for the buyer's cart screen. */
+    public static final class ResolvedCartItem {
+        public final Binder binder;
+        public final InventoryItem item;
+        private ResolvedCartItem(Binder binder, InventoryItem item) {
+            this.binder=binder; this.item=item;
+        }
+    }
+    public static ResolvedCartItem findCartItem(Marketplace marketplace, CartItem entry) {
+        ResolvedLine line=ResolvedLine.resolve(marketplace,entry);
+        return new ResolvedCartItem(line.binder,line.item);
+    }
+
+    public static BigDecimal currentTotal(Marketplace marketplace, Cart cart) {
             BigDecimal total = BigDecimal.ZERO;
 
             for (CartItem entry : cart.getItems()) {
-                total = total.add(resolve(marketplace, entry).subtotal());
+                total = total.add(ResolvedLine.resolve(marketplace, entry).subtotal());
             }
 
             return total;
@@ -53,9 +67,10 @@ public final class CheckoutService {
             Map<String, List<ResolvedLine>> bySeller = new LinkedHashMap<>();
 
             for (CartItem entry : cart.getItems()) {
-                ResolvedLine line = resolve(marketplace, entry);
+                ResolvedLine line = ResolvedLine.resolve(marketplace, entry);
 
-                if (!line.binder.isPublic() || !line.item.isAvailableForSale()) {
+                if (marketplace.getOwner(line.binder) == null ||
+                        !line.binder.isPublic() || !line.item.isAvailableForSale()) {
                     throw new IllegalArgumentException(line.item.getCard().getName() + " is no longer for sale.");
                 }
 
@@ -81,13 +96,11 @@ public final class CheckoutService {
                     ));
                 }
 
-                newOrders.add(new Order(  //changed
-                        seller.getKey(),
-                        null,
-                        buyerName.trim(),
-                        buyerContact.trim(),
-                        snapshot
-                ));
+                OrderBuilder builder = new DefaultOrderBuilder()
+                        .seller(seller.getKey())
+                        .buyer(buyerName.trim(), buyerContact.trim());
+                for (OrderItem orderItem : snapshot) builder.addItem(orderItem);
+                newOrders.add(builder.build());
             }
 
             for (List<ResolvedLine> lines : bySeller.values()) {
@@ -110,7 +123,7 @@ public final class CheckoutService {
             List<ResolvedLine> toRestore = new ArrayList<>();
             for (OrderItem item : order.getItems()) {
                 CartItem lookup = new CartItem(item.getBinderId(), item.getInventoryItemId(), item.getQuantity());
-                ResolvedLine line = resolve(marketplace, lookup);
+                ResolvedLine line = ResolvedLine.resolve(marketplace, lookup);
                 if (!line.binder.getOwnerId().equals(order.getSellerId())) {
                     throw new IllegalArgumentException("Order seller does not match.");
                 }
@@ -121,5 +134,4 @@ public final class CheckoutService {
             }
             order.cancel();
         }
-    }
 }

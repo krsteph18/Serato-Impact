@@ -1,33 +1,16 @@
 import javax.swing.*;
 
 public final class BinderTileSupportForm {
-
     private JPanel tilePanel;
-    private JLabel lblBinderCover;
     private JLabel lblBinderName;
+    private JLabel lblCardCount;
     private JLabel lblSellerName;
+    private JLabel lblOpen;
 
-    public BinderTileSupportForm(
-            Binder binder,
-            User owner,
-            int cardCount,
-            boolean sellerMode,
-            Runnable open
-    ) {
-
-        BinderTileBehavior.bindImageTile(
-                tilePanel,
-                lblBinderCover,
-                lblBinderName,
-                lblSellerName,
-                binder,
-                owner,
-                "/images/support.png",
-                open
-        );
+    public BinderTileSupportForm(Binder binder, User owner, int cardCount, boolean sellerMode, Runnable open) {
+        BinderTileBehavior.bind(tilePanel, lblBinderName, lblCardCount, lblSellerName,
+                lblOpen, binder, owner, cardCount, sellerMode, open);
     }
 
-    public JPanel getPanel() {
-        return tilePanel;
-    }
+    public JPanel getPanel() { return tilePanel; }
 }

@@ -47,7 +47,7 @@ public final class BinderPagesForm {
     private JLabel lblPageNumber;
 
     private JPanel pagesToolbar;
-    private JButton btnAddCard, btnBackToBinders;
+    private JButton btnAddCard, btnBackToBinders, btnViewCart;
 
     // Additional components
 
@@ -56,6 +56,7 @@ public final class BinderPagesForm {
 
     private Binder binder;
     private boolean sellerMode;
+    private boolean catalogMode;
     private int currentPage;
 
     private final Consumer<InventoryItem> onOpenCard;
@@ -67,7 +68,8 @@ public final class BinderPagesForm {
             Runnable onBackToCover,
             Runnable onBackToBinders,
             Runnable onAdd,
-            Consumer<InventoryItem> onOpenCard
+            Consumer<InventoryItem> onOpenCard,
+            Runnable onCart
     ) {
 
         this.onBackToCover = onBackToCover;
@@ -96,9 +98,8 @@ public final class BinderPagesForm {
                 onBackToBinders.run()
         );
 
-        btnAddCard.addActionListener(e ->
-                onAdd.run()
-        );
+        btnAddCard.addActionListener(e -> onAdd.run());
+        btnViewCart.addActionListener(e -> onCart.run());
     }
 
     // ==================== FORM VALIDATION ====================
@@ -113,7 +114,7 @@ public final class BinderPagesForm {
                 btnNextPage == null ||
                 lblPageNumber == null ||
                 pagesToolbar == null ||
-                btnAddCard == null ||
+                btnAddCard == null || btnViewCart == null ||
                 btnBackToBinders == null) {
 
             throw new IllegalStateException(
@@ -159,7 +160,7 @@ public final class BinderPagesForm {
                 12
         );
 
-        lblBinderName.setText("Character Cards");
+        lblBinderName.setText("Binder");
         lblBinderName.setIcon(null);
         lblBinderName.setPreferredSize(null);
         lblBinderName.setMinimumSize(null);
@@ -344,9 +345,11 @@ public final class BinderPagesForm {
 
         btnBackToBinders.setText("My binders");
         btnAddCard.setText("+ Add card");
+        btnViewCart.setText("View cart");
 
         styleButton(btnBackToBinders, false);
         styleButton(btnAddCard, true);
+        styleButton(btnViewCart, false);
 
         btnAddCard.setVisible(false);
 
@@ -366,10 +369,10 @@ public final class BinderPagesForm {
 
         // Right: Add card
 
-        pagesToolbar.add(
-                btnAddCard,
-                BorderLayout.EAST
-        );
+        JPanel rightActions = transparentPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        rightActions.add(btnViewCart);
+        rightActions.add(btnAddCard);
+        pagesToolbar.add(rightActions, BorderLayout.EAST);
 
         JPanel bottom = transparentPanel(
                 new BorderLayout(0, 6)
@@ -389,14 +392,16 @@ public final class BinderPagesForm {
 
     // ==================== BINDER MANAGEMENT ====================
 
-    public void setBinder(Binder binder, boolean sellerMode) {
+    public void setBinder(Binder binder, boolean sellerMode, boolean catalogMode) {
 
         this.binder = binder;
         this.sellerMode = sellerMode;
+        this.catalogMode = catalogMode;
 
         currentPage = 0;
 
-        btnAddCard.setVisible(sellerMode);
+        btnAddCard.setVisible(sellerMode && !catalogMode);
+        btnViewCart.setVisible(!sellerMode && !catalogMode);
 
         displayPage();
     }
@@ -411,7 +416,7 @@ public final class BinderPagesForm {
             return 1;
         }
 
-        int count = binder.getVisibleItems(sellerMode).size();
+        int count = binder.getVisibleItems(sellerMode || catalogMode).size();
 
         return Math.max(
                 1,
@@ -428,7 +433,7 @@ public final class BinderPagesForm {
         }
 
         List<InventoryItem> cards =
-                binder.getVisibleItems(sellerMode);
+                binder.getVisibleItems(sellerMode || catalogMode);
         System.out.println("\n===== UI DISPLAY CHECK =====");
         System.out.println("Binder: " + binder.getName());
         System.out.println("Cards to display: " + cards.size());
@@ -452,7 +457,7 @@ public final class BinderPagesForm {
 
         lblSection.setText(
                 "SERATO IMPACT / " +
-                        (sellerMode ? "MY COLLECTION" : "FOR SALE")
+                        (catalogMode ? "CARD CATALOG" : (sellerMode ? "MY COLLECTION" : "FOR SALE"))
         );
 
         int start = currentPage * PAGE_SIZE;
@@ -598,11 +603,9 @@ public final class BinderPagesForm {
                 BorderFactory.createEmptyBorder(3, 3, 3, 3)
         );
 
-        ImageIcon image = CardImage.load(
-                card.getImagePath(),
-                CARD_DISPLAY_WIDTH,
-                CARD_DISPLAY_HEIGHT
-        );
+        ImageIcon image = CardImageProxies.get(
+                card.getImagePath(), CARD_DISPLAY_WIDTH, CARD_DISPLAY_HEIGHT
+        ).getThumbnail();
 
         JButton imageButton = new JButton();
 
