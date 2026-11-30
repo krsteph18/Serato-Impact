@@ -62,13 +62,13 @@ public final class Main {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setContentPane(screens);
 
-// Initial window size
-        frame.setSize(1100, 850);
-
-// Prevent the window from becoming too cramped
-        frame.setMinimumSize(new Dimension(900, 700));
-
-// Center the window on the screen
+        // Start within the usable monitor area, then let the Swing forms resize naturally.
+        Rectangle workArea=GraphicsEnvironment.getLocalGraphicsEnvironment()
+                .getMaximumWindowBounds();
+        int preferredWidth=Math.min(1220,Math.max(780,workArea.width-60));
+        int preferredHeight=Math.min(880,Math.max(600,workArea.height-60));
+        frame.setMinimumSize(new Dimension(780,600));
+        frame.setSize(preferredWidth,preferredHeight);
         frame.setLocationRelativeTo(null);
 
         showAuth();

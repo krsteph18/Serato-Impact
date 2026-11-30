@@ -1,176 +1,291 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="SeratoImpactLook">
-  <grid id="home_root" binding="mainPanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
-    <margin top="0" left="0" bottom="0" right="0"/>
+  <grid id="home_root" layout-manager="GridLayoutManager" binding="mainPanel" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+    <margin top="15" left="25" bottom="15" right="25" />
     <constraints>
-      <xy x="20" y="20" width="1000" height="800"/>
+      <xy x="20" y="20" width="1000" height="800" />
     </constraints>
     <properties>
-      <background color="-724500"/>
-      <opaque value="true"/>
-      <preferredSize width="1000" height="800"/>
+      <background color="-14874087" />
+      <opaque value="true" />
     </properties>
-    <border type="none"/>
+    <border type="none" />
     <children>
-      <grid id="home_layout" binding="homePanel" layout-manager="GridLayoutManager" row-count="6" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="10" vgap="12">
-        <margin top="15" left="15" bottom="15" right="15"/>
+      <grid id="home_layout" layout-manager="GridLayoutManager" binding="homePanel" row-count="6" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="6" vgap="12">
+        <margin top="8" left="8" bottom="8" right="8" />
         <constraints>
-          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false" />
         </constraints>
         <properties>
-          <background color="-724500"/>
-          <opaque value="true"/>
+          <background color="-14874087" />
+          <opaque value="true" />
         </properties>
-        <border type="none"/>
+        <border type="none" />
         <children>
           <component id="home_title" class="javax.swing.JLabel" binding="lblMainTitle">
             <constraints>
               <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="40"/>
+                <preferred-size width="-1" height="110" />
               </grid>
             </constraints>
             <properties>
-              <font name="Arial" size="22" style="1"/>
-              <foreground color="-14145496"/>
-              <horizontalAlignment value="0"/>
-              <text value="SERATO IMPACT - DIGITAL BINDERS"/>
+              <horizontalAlignment value="0" />
+              <text value="SERATO IMPACT" />
+              <font name="Arial" size="22" style="1" />
+              <foreground color="-529678" />
             </properties>
           </component>
           <component id="home_search_label" class="javax.swing.JLabel">
             <constraints>
               <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="24"/>
+                <preferred-size width="-1" height="22" />
               </grid>
             </constraints>
             <properties>
-              <font name="Arial" size="13" style="1"/>
-              <foreground color="-10204356"/>
-              <text value="Search binders or cards"/>
+              <horizontalAlignment value="0" />
+              <text value="SEARCH BINDERS OR CARDS" />
+              <font name="Arial" size="12" style="1" />
+              <foreground color="-2774076" />
             </properties>
           </component>
-          <component id="home_search" class="javax.swing.JTextField" binding="txtSearch">
+          <grid id="search_center" layout-manager="GridLayoutManager" binding="searchContainer" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+            <margin top="0" left="0" bottom="0" right="0" />
             <constraints>
-              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="43"/>
-              </grid>
+              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false" />
             </constraints>
             <properties>
-              <background color="-1"/>
-              <caretColor color="-14145496"/>
-              <font name="Arial" size="14" style="0"/>
-              <foreground color="-14145496"/>
-              <toolTipText value="Search binders or cards by name, category, rarity, or set"/>
+              <background color="-14874087" />
+              <opaque value="true" />
             </properties>
-          </component>
-          <component id="home_binder_count" class="javax.swing.JLabel" binding="lblMyBinders">
-            <constraints>
-              <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                <preferred-size width="-1" height="32"/>
-              </grid>
-            </constraints>
-            <properties>
-              <font name="Arial" size="14" style="0"/>
-              <foreground color="-10204356"/>
-              <text value="MY BINDERS"/>
-            </properties>
-          </component>
-          <grid id="home_toolbar" binding="homeToolbar" layout-manager="GridLayoutManager" row-count="1" column-count="6" same-size-horizontally="false" same-size-vertically="false" hgap="10" vgap="0">
-            <margin top="0" left="0" bottom="0" right="0"/>
-            <constraints>
-              <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <background color="-724500"/>
-              <opaque value="true"/>
-            </properties>
-            <border type="none"/>
+            <border type="none" />
             <children>
-              <component id="home_btnCreateBinder" class="javax.swing.JButton" binding="btnCreateBinder">
+              <component id="home_search" class="javax.swing.JTextField" binding="txtSearch">
                 <constraints>
                   <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                    <preferred-size width="120" height="35"/>
+                    <preferred-size width="-1" height="44" />
                   </grid>
                 </constraints>
                 <properties>
-                  <background color="-724500"/>
-                  <enabled value="true"/>
-                  <font name="Inter Semi Bold" size="12" style="1"/>
-                  <foreground color="-10214332"/>
-                  <horizontalTextPosition value="0"/>
-                  <text value="+ NEW BINDER"/>
+                  <background color="-11921358" />
+                  <foreground color="-529678" />
+                  <caretColor color="-529678" />
+                  <font name="Arial" size="14" style="0" />
+                  <toolTipText value="Search binders or cards by name, category, rarity, or set" />
                 </properties>
-              </component>
-              <component id="home_btnNewSeller" class="javax.swing.JButton" binding="btnNewSeller">
-                <constraints>
-                  <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                    <preferred-size width="120" height="35"/>
-                  </grid>
-                </constraints>
-                <properties>
-                  <background color="-724500"/>
-                  <enabled value="true"/>
-                  <font name="Inter Semi Bold" size="12" style="1"/>
-                  <foreground color="-10214332"/>
-                  <text value="+ SELLER"/>
-                </properties>
-              </component>
-              <component id="home_btnSwitchSeller" class="javax.swing.JButton" binding="btnSwitchSeller">
-                <constraints>
-                  <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                    <preferred-size width="120" height="35"/>
-                  </grid>
-                </constraints>
-                <properties>
-                  <background color="-724500"/>
-                  <enabled value="true"/>
-                  <font name="Inter Semi Bold" size="12" style="1"/>
-                  <foreground color="-10214332"/>
-                  <text value="SWITCH SELLER"/>
-                </properties>
-              </component>
-              <component id="home_btnToggleMode" class="javax.swing.JButton" binding="btnToggleMode">
-                <constraints>
-                  <grid row="0" column="3" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
-                    <preferred-size width="120" height="35"/>
-                  </grid>
-                </constraints>
-                <properties>
-                  <background color="-724500"/>
-                  <enabled value="true"/>
-                  <font name="Inter Semi Bold" size="12" style="1"/>
-                  <foreground color="-10214332"/>
-                  <text value="BUYER VIEW"/>
-                </properties>
-              </component>
-              <component id="home_btnCart" class="javax.swing.JButton" binding="btnCart">
-                <constraints><grid row="0" column="4" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints>
-                <properties><background color="-724500"/><font name="Inter Semi Bold" size="12" style="1"/><foreground color="-10214332"/><text value="CART (0)"/></properties>
-              </component>
-              <component id="home_btnOrders" class="javax.swing.JButton" binding="btnOrders">
-                <constraints><grid row="0" column="5" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints>
-                <properties><background color="-724500"/><font name="Inter Semi Bold" size="12" style="1"/><foreground color="-10214332"/><text value="SELLER ORDERS"/></properties>
               </component>
             </children>
           </grid>
-          <scrollpane id="binders_scroll" binding="bindersScrollPane">
+          <component id="home_binder_count" class="javax.swing.JLabel" binding="lblMyBinders">
             <constraints>
-              <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+              <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                <preferred-size width="-1" height="29" />
+              </grid>
             </constraints>
             <properties>
-              <background color="-724500"/>
-              <horizontalScrollBarPolicy value="30"/>
-              <verticalScrollBarPolicy value="20"/>
+              <text value="BROWSE COLLECTIONS" />
+              <foreground color="-529678" />
+              <font name="Arial" size="14" style="1" />
             </properties>
-            <border type="none"/>
+          </component>
+          <grid id="home_toolbar" layout-manager="GridLayoutManager" binding="homeToolbar" row-count="1" column-count="6" same-size-horizontally="false" same-size-vertically="false" hgap="8" vgap="0">
+            <margin top="0" left="0" bottom="0" right="0" />
+            <constraints>
+              <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false" />
+            </constraints>
+            <properties>
+              <background color="-14874087" />
+              <opaque value="true" />
+            </properties>
+            <border type="none" />
             <children>
-              <grid id="binder_grid" binding="binderGridPanel" layout-manager="GridBagLayout">
-                <constraints/>
+              <component id="ui_btnCreateBinder" class="javax.swing.JButton" binding="btnCreateBinder">
+                <constraints>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="94" height="35" />
+                  </grid>
+                </constraints>
                 <properties>
-                  <background color="-724500"/>
-                  <opaque value="true"/>
+                  <text value="+ NEW BINDER" />
+                  <font name="Arial" size="12" style="1" />
+                  <background color="-11921358" />
+                  <foreground color="-529678" />
+                  <opaque value="true" />
                 </properties>
-                <border type="none"/>
-                <children/>
+              </component>
+              <component id="ui_btnNewSeller" class="javax.swing.JButton" binding="btnNewSeller">
+                <constraints>
+                  <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="94" height="35" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <text value="SIGN UP" />
+                  <font name="Arial" size="12" style="1" />
+                  <background color="-11921358" />
+                  <foreground color="-529678" />
+                  <opaque value="true" />
+                </properties>
+              </component>
+              <component id="ui_btnSwitchSeller" class="javax.swing.JButton" binding="btnSwitchSeller">
+                <constraints>
+                  <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="94" height="35" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <text value="LOG IN" />
+                  <font name="Arial" size="12" style="1" />
+                  <background color="-11921358" />
+                  <foreground color="-529678" />
+                  <opaque value="true" />
+                </properties>
+              </component>
+              <component id="ui_btnToggleMode" class="javax.swing.JButton" binding="btnToggleMode">
+                <constraints>
+                  <grid row="0" column="3" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="94" height="35" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <text value="SELLER LOGIN" />
+                  <font name="Arial" size="12" style="1" />
+                  <background color="-11921358" />
+                  <foreground color="-529678" />
+                  <opaque value="true" />
+                </properties>
+              </component>
+              <component id="ui_btnCart" class="javax.swing.JButton" binding="btnCart">
+                <constraints>
+                  <grid row="0" column="4" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="94" height="35" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <text value="CART (0)" />
+                  <font name="Arial" size="12" style="1" />
+                  <background color="-11921358" />
+                  <foreground color="-529678" />
+                  <opaque value="true" />
+                </properties>
+              </component>
+              <component id="ui_btnOrders" class="javax.swing.JButton" binding="btnOrders">
+                <constraints>
+                  <grid row="0" column="5" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                    <preferred-size width="94" height="35" />
+                  </grid>
+                </constraints>
+                <properties>
+                  <text value="SELLER ORDERS" />
+                  <font name="Arial" size="12" style="1" />
+                  <background color="-11921358" />
+                  <foreground color="-529678" />
+                  <opaque value="true" />
+                </properties>
+              </component>
+            </children>
+          </grid>
+          <scrollpane id="outer_binder_scroll" binding="bindersScrollPane">
+            <constraints>
+              <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
+                <preferred-size width="-1" height="600" />
+              </grid>
+            </constraints>
+            <properties>
+              <background color="-14874087" />
+              <horizontalScrollBarPolicy value="31" />
+              <verticalScrollBarPolicy value="20" />
+            </properties>
+            <border type="none" />
+            <children>
+              <grid id="binder_sections" layout-manager="GridLayoutManager" binding="binderGridPanel" row-count="4" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="8">
+                <margin top="4" left="2" bottom="4" right="2" />
+                <constraints>
+                  </constraints>
+                <properties>
+                  <background color="-14874087" />
+                  <opaque value="true" />
+                </properties>
+                <border type="none" />
+                <children>
+                  <component id="catalog_heading" class="javax.swing.JLabel" binding="lblCatalogHeading">
+                    <constraints>
+                      <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="-1" height="30" />
+                      </grid>
+                    </constraints>
+                    <properties>
+                      <text value="CARD CATALOG — NO SELLER" />
+                      <foreground color="-529678" />
+                      <font name="Arial" size="15" style="1" />
+                    </properties>
+                  </component>
+                  <scrollpane id="catalog_scroll" binding="catalogScrollPane">
+                    <constraints>
+                      <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
+
+                      </grid>
+                    </constraints>
+                    <properties>
+                      <background color="-14874087" />
+                      <preferredSize width="0" height="475" />
+                      <horizontalScrollBarPolicy value="30" />
+                      <verticalScrollBarPolicy value="21" />
+                    </properties>
+                    <border type="none" />
+                    <children>
+                      <grid id="catalog_row" layout-manager="FlowLayout" binding="catalogTilesPanel" hgap="14" vgap="3" flow-align="1">
+                        <margin top="0" left="0" bottom="0" right="0" />
+                        <constraints>
+                          </constraints>
+                        <properties>
+                          <background color="-14874087" />
+                          <opaque value="true" />
+                        </properties>
+                        <border type="none" />
+                        <children />
+                      </grid>
+                    </children>
+                  </scrollpane>
+                  <component id="seller_heading" class="javax.swing.JLabel" binding="lblSellerHeading">
+                    <constraints>
+                      <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                        <preferred-size width="-1" height="30" />
+                      </grid>
+                    </constraints>
+                    <properties>
+                      <text value="SELLER BINDERS — AVAILABLE TO BUY" />
+                      <foreground color="-529678" />
+                      <font name="Arial" size="15" style="1" />
+                    </properties>
+                  </component>
+                  <scrollpane id="seller_scroll" binding="sellerScrollPane">
+                    <constraints>
+                      <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
+
+                      </grid>
+                    </constraints>
+                    <properties>
+                      <background color="-14874087" />
+                      <preferredSize width="0" height="475" />
+                      <horizontalScrollBarPolicy value="30" />
+                      <verticalScrollBarPolicy value="21" />
+                    </properties>
+                    <border type="none" />
+                    <children>
+                      <grid id="seller_row" layout-manager="FlowLayout" binding="sellerTilesPanel" hgap="14" vgap="3" flow-align="1">
+                        <margin top="0" left="0" bottom="0" right="0" />
+                        <constraints>
+                          </constraints>
+                        <properties>
+                          <background color="-14874087" />
+                          <opaque value="true" />
+                        </properties>
+                        <border type="none" />
+                        <children />
+                      </grid>
+                    </children>
+                  </scrollpane>
+                </children>
               </grid>
             </children>
           </scrollpane>
