@@ -1,4 +1,6 @@
 import javax.swing.*;
+import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.event.ComponentAdapter;
@@ -11,7 +13,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
-/** Presentation controller: the layout, colors, type and spacing live in SeratoImpactLook.form. */
+/** Marketplace home presentation controller. */
 public final class SeratoImpactLook {
     private JPanel mainPanel;
     private JPanel homePanel;
@@ -45,11 +47,12 @@ public final class SeratoImpactLook {
         this.onOpen=onOpen;
         this.cartQuantity=cartQuantity;
         if(mainPanel==null || txtSearch==null || binderGridPanel==null ||
-           catalogTilesPanel==null || sellerTilesPanel==null ||
-           catalogScrollPane==null || sellerScrollPane==null ||
-           lblCatalogHeading==null || lblSellerHeading==null ||
-           btnCart==null || btnOrders==null || bindersScrollPane==null)
+                catalogTilesPanel==null || sellerTilesPanel==null ||
+                catalogScrollPane==null || sellerScrollPane==null ||
+                lblCatalogHeading==null || lblSellerHeading==null ||
+                btnCart==null || btnOrders==null || bindersScrollPane==null)
             throw new IllegalStateException("SeratoImpactLook.form bindings missing. Enable Swing GUI Designer and rebuild.");
+        applyVisualStyle();
         setTitleImage();
         btnCreateBinder.addActionListener(e->newBinder.run());
         btnNewSeller.addActionListener(e->newSeller.run());
@@ -62,11 +65,9 @@ public final class SeratoImpactLook {
             public void removeUpdate(DocumentEvent e){refresh();}
             public void changedUpdate(DocumentEvent e){refresh();}
         });
-        // Scrollbar policies and the fixed dimensions are defined in the .form file.
         bindersScrollPane.getVerticalScrollBar().setUnitIncrement(24);
         catalogScrollPane.getHorizontalScrollBar().setUnitIncrement(30);
         sellerScrollPane.getHorizontalScrollBar().setUnitIncrement(30);
-        // Only responsive sizing lives in Java. Static layout and visual styling remain in .form.
         ComponentAdapter reflowListener = new ComponentAdapter() {
             @Override public void componentResized(ComponentEvent e) { queueReflow(); }
         };
@@ -138,9 +139,9 @@ public final class SeratoImpactLook {
             if(!match) for(InventoryItem entry:binder.getVisibleItems(editing||isCatalog)){
                 Card card=entry.getCard();
                 if(Marketplace.contains(card.getName(),term) ||
-                   Marketplace.contains(card.getCategory(),term) ||
-                   Marketplace.contains(card.getSetName(),term) ||
-                   Marketplace.contains(card.getRarity(),term)){
+                        Marketplace.contains(card.getCategory(),term) ||
+                        Marketplace.contains(card.getSetName(),term) ||
+                        Marketplace.contains(card.getRarity(),term)){
                     match=true;break;
                 }
             }
@@ -216,8 +217,8 @@ public final class SeratoImpactLook {
         URL url=getClass().getResource("/images/serato-title.png");
         if(url==null){
             for(java.nio.file.Path p:new java.nio.file.Path[]{
-                java.nio.file.Path.of("src/images/serato-title.png"),
-                java.nio.file.Path.of("SeratoImpact/src/images/serato-title.png")}){
+                    java.nio.file.Path.of("src/images/serato-title.png"),
+                    java.nio.file.Path.of("SeratoImpact/src/images/serato-title.png")}){
                 if(java.nio.file.Files.isRegularFile(p))try{
                     url=p.toUri().toURL();break;
                 }catch(java.net.MalformedURLException ignored){}
@@ -225,10 +226,184 @@ public final class SeratoImpactLook {
         }
         if(url==null)return;
         ImageIcon logo=new ImageIcon(url);
-        Image scaled=logo.getImage().getScaledInstance(250,100,Image.SCALE_SMOOTH);
+        Image scaled=logo.getImage().getScaledInstance(360,144,Image.SCALE_SMOOTH);
         lblMainTitle.setText("");
         lblMainTitle.setIcon(new ImageIcon(scaled));
         lblMainTitle.setHorizontalAlignment(SwingConstants.CENTER);
+        lblMainTitle.setVerticalAlignment(SwingConstants.CENTER);
+        lblMainTitle.setPreferredSize(new Dimension(390, 150));
     }
+
+    // ==================== VISUAL STYLE ====================
+
+    private static final Color BASE = new Color(0x200D1B);
+    private static final Color PLUM = new Color(0x44142C);
+    private static final Color WINE = new Color(0x642444);
+    private static final Color MIST = new Color(0xE4E4EC);
+    private static final Color WHITE = Color.WHITE;
+    private static final Color LIGHT_WINE = new Color(0xD5ABC4);
+    private static final Color BORDER = new Color(0xA46B8A);
+    private static final Color MUTED = new Color(0xBA91A9);
+
+    private void applyVisualStyle() {
+        mainPanel.setBackground(BASE);
+        mainPanel.setOpaque(true);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(12, 24, 12, 24));
+
+        if (homePanel != null) {
+            homePanel.setBackground(BASE);
+            homePanel.setOpaque(true);
+        }
+        if (binderGridPanel != null) {
+            binderGridPanel.setBackground(BASE);
+            binderGridPanel.setOpaque(true);
+        }
+
+        // The logo remains on its own centered header; account actions stay in the toolbar.
+        if (lblMainTitle != null) {
+            lblMainTitle.setOpaque(false);
+            lblMainTitle.setHorizontalAlignment(SwingConstants.CENTER);
+            lblMainTitle.setForeground(WHITE);
+            lblMainTitle.setPreferredSize(new Dimension(390, 150));
+            lblMainTitle.setMinimumSize(new Dimension(300, 130));
+            Container titleParent = lblMainTitle.getParent();
+            if (titleParent instanceof JPanel titlePanel) {
+                titlePanel.setBackground(BASE);
+                titlePanel.setOpaque(true);
+                titlePanel.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
+                titlePanel.setPreferredSize(new Dimension(0, 158));
+            }
+        }
+
+        // Center the search field and constrain its width instead of stretching it.
+        if (searchContainer != null) {
+            searchContainer.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 5));
+            searchContainer.setBackground(BASE);
+            searchContainer.setOpaque(true);
+        }
+        txtSearch.setPreferredSize(new Dimension(460, 36));
+        txtSearch.setMinimumSize(new Dimension(260, 36));
+        txtSearch.setMaximumSize(new Dimension(460, 36));
+        txtSearch.setBackground(PLUM);
+        txtSearch.setForeground(WHITE);
+        txtSearch.setCaretColor(WHITE);
+        txtSearch.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        txtSearch.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(WINE, 1, true),
+                BorderFactory.createEmptyBorder(7, 12, 7, 12)));
+
+        styleHeading(lblMyBinders);
+        styleHeading(lblCatalogHeading);
+        styleHeading(lblSellerHeading);
+
+        if (homeToolbar != null) {
+            homeToolbar.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 4));
+            homeToolbar.setBackground(BASE);
+            homeToolbar.setOpaque(true);
+        }
+        styleButton(btnCreateBinder, true);
+        styleButton(btnNewSeller, false);
+        styleButton(btnSwitchSeller, false);
+        styleButton(btnToggleMode, false);
+        styleButton(btnCart, false);
+        styleButton(btnOrders, false);
+
+        styleHorizontalScroll(catalogScrollPane, catalogTilesPanel);
+        styleHorizontalScroll(sellerScrollPane, sellerTilesPanel);
+
+        if (bindersScrollPane != null) {
+            bindersScrollPane.setBorder(BorderFactory.createEmptyBorder());
+            bindersScrollPane.setOpaque(false);
+            bindersScrollPane.getViewport().setOpaque(false);
+            bindersScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+            bindersScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        }
+    }
+
+    private static void styleHeading(JLabel label) {
+        if (label == null) return;
+        label.setForeground(WHITE);
+        label.setFont(new Font("SansSerif", Font.BOLD, 15));
+        label.setOpaque(false);
+    }
+
+    private static void styleHorizontalScroll(JScrollPane scroll, JPanel row) {
+        if (scroll == null || row == null) return;
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
+        scroll.getHorizontalScrollBar().setUnitIncrement(30);
+        scroll.getHorizontalScrollBar().setPreferredSize(new Dimension(0, 10));
+        scroll.getHorizontalScrollBar().setBackground(PLUM);
+        scroll.getHorizontalScrollBar().setUI(new BasicScrollBarUI() {
+            @Override protected void configureScrollBarColors() {
+                thumbColor = LIGHT_WINE;
+                trackColor = PLUM;
+            }
+            @Override protected JButton createDecreaseButton(int orientation) { return zeroButton(); }
+            @Override protected JButton createIncreaseButton(int orientation) { return zeroButton(); }
+            private JButton zeroButton() {
+                JButton button = new JButton();
+                button.setPreferredSize(new Dimension(0, 0));
+                button.setMinimumSize(new Dimension(0, 0));
+                button.setMaximumSize(new Dimension(0, 0));
+                return button;
+            }
+        });
+        row.setBackground(PLUM);
+        row.setOpaque(true);
+        row.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        row.setLayout(new FlowLayout(FlowLayout.LEFT, 18, 2));
+    }
+
+    private static void styleButton(JButton button, boolean primary) {
+        if (button == null) return;
+        button.setUI(new BasicButtonUI() {
+            @Override public void paint(Graphics g, JComponent c) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                ButtonModel model = button.getModel();
+                Color fill;
+                if (!button.isEnabled()) fill = WINE.darker();
+                else if (primary) fill = model.isRollover() ? WHITE : MIST;
+                else if (model.isPressed()) fill = WINE;
+                else if (model.isRollover()) fill = PLUM;
+                else fill = BASE;
+                g2.setColor(fill);
+                g2.fillRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 14, 14);
+                if (!primary && button.isEnabled()) {
+                    g2.setColor(BORDER);
+                    g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 14, 14);
+                }
+                if (button.hasFocus() && button.isEnabled()) {
+                    g2.setColor(primary ? PLUM : MIST);
+                    g2.drawRoundRect(3, 3, c.getWidth() - 7, c.getHeight() - 7, 10, 10);
+                }
+                g2.dispose();
+                super.paint(g, c);
+            }
+            @Override protected void paintText(Graphics g, AbstractButton b, Rectangle r, String text) {
+                FontMetrics fm = g.getFontMetrics();
+                g.setColor(b.isEnabled() ? (primary ? PLUM : WHITE) : MUTED);
+                int textWidth = fm.stringWidth(text);
+                int x = r.x + Math.max(0, (r.width - textWidth) / 2);
+                g.drawString(text, x, r.y + fm.getAscent());
+            }
+        });
+        button.setFont(new Font("SansSerif", primary ? Font.BOLD : Font.PLAIN, 12));
+        button.setForeground(primary ? PLUM : WHITE);
+        button.setBorder(BorderFactory.createEmptyBorder(7, 14, 7, 14));
+        button.setContentAreaFilled(false);
+        button.setOpaque(false);
+        button.setFocusPainted(false);
+        button.setRolloverEnabled(true);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setPreferredSize(null);
+        button.setMinimumSize(null);
+        button.setMaximumSize(null);
+    }
+
     public JPanel getMainPanel(){return mainPanel;}
 }
