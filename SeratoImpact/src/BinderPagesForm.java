@@ -1,4 +1,3 @@
-
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
@@ -162,6 +161,8 @@ public final class BinderPagesForm {
 
         lblBinderName.setText("Binder");
         lblBinderName.setIcon(null);
+        lblBinderName.setOpaque(false);
+        lblBinderName.setBorder(null);
         lblBinderName.setPreferredSize(null);
         lblBinderName.setMinimumSize(null);
         lblBinderName.setMaximumSize(null);
@@ -238,7 +239,7 @@ public final class BinderPagesForm {
         // ==================== BINDER PANEL ====================
 
         cardsPanel.removeAll();
-        cardsPanel.setLayout(new GridBagLayout());
+        cardsPanel.setLayout(new PocketGridLayout());
         cardsPanel.setOpaque(false);
 
         cardsPanel.setBorder(
@@ -253,45 +254,19 @@ public final class BinderPagesForm {
                 PLUM, null, false, 22
         );
 
-        binderSurface.setLayout(new GridBagLayout());
+        binderSurface.setLayout(new BorderLayout());
+        binderSurface.add(cardsPanel, BorderLayout.CENTER);
 
-        GridBagConstraints center = new GridBagConstraints();
-        center.anchor = GridBagConstraints.CENTER;
-
-        binderSurface.add(cardsPanel, center);
-
-        // Keep the binder surface close to the card grid
-
-        JPanel binderWrapper = transparentPanel(
-                new GridBagLayout()
+        // Keep the original spacing above and below the binder.
+        // The card grid scales down only when the window is smaller.
+        JPanel binderWrapper = transparentPanel(new BorderLayout());
+        binderWrapper.setBorder(
+                BorderFactory.createEmptyBorder(15, 0, 15, 0)
         );
+        binderWrapper.add(binderSurface, BorderLayout.CENTER);
 
-        GridBagConstraints wrapperConstraints =
-                new GridBagConstraints();
-
-        wrapperConstraints.weightx = 1.0;
-        wrapperConstraints.weighty = 1.0;
-        wrapperConstraints.fill = GridBagConstraints.BOTH;
-        wrapperConstraints.anchor = GridBagConstraints.CENTER;
-
-        wrapperConstraints.insets = new Insets(15, 0, 15, 0);
-
-        binderWrapper.add(binderSurface, wrapperConstraints);
-
-        // Scrolling is only used when the window is too small
-
-        JScrollPane scroll = new JScrollPane(
-                binderWrapper,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED
-        );
-
-        scroll.setBorder(BorderFactory.createEmptyBorder());
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
-
-        pagesMainPanel.add(scroll, BorderLayout.CENTER);
+        // No JScrollPane: all 15 pockets fit the available area.
+        pagesMainPanel.add(binderWrapper, BorderLayout.CENTER);
 
         // ==================== PAGE NAVIGATION ====================
 
@@ -352,27 +327,40 @@ public final class BinderPagesForm {
         styleButton(btnViewCart, false);
 
         btnAddCard.setVisible(false);
+        btnViewCart.setVisible(false);
 
-        // Left: My binders
-
-        pagesToolbar.add(
-                btnBackToBinders,
-                BorderLayout.WEST
+        // Both side panels always reserve the same width, even when
+        // the actions on the right are hidden in catalog mode.
+        JPanel leftPanel = transparentPanel(
+                new FlowLayout(FlowLayout.LEFT, 0, 0)
         );
+        leftPanel.add(btnBackToBinders);
 
-        // Center: Page navigation
-
-        pagesToolbar.add(
-                navigationPanel,
-                BorderLayout.CENTER
+        JPanel rightPanel = transparentPanel(
+                new FlowLayout(FlowLayout.RIGHT, 0, 0)
         );
+        rightPanel.add(btnViewCart);
+        rightPanel.add(btnAddCard);
 
-        // Right: Add card
+        // Add Card and View Cart are mutually exclusive in setBinder().
+        int sideWidth = Math.max(
+                btnBackToBinders.getPreferredSize().width,
+                Math.max(btnAddCard.getPreferredSize().width,
+                        btnViewCart.getPreferredSize().width)
+        );
+        int sideHeight = Math.max(
+                btnBackToBinders.getPreferredSize().height,
+                Math.max(btnAddCard.getPreferredSize().height,
+                        btnViewCart.getPreferredSize().height)
+        );
+        Dimension sideSize = new Dimension(sideWidth, sideHeight);
+        leftPanel.setPreferredSize(sideSize);
+        rightPanel.setPreferredSize(new Dimension(sideSize));
 
-        JPanel rightActions = transparentPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        rightActions.add(btnViewCart);
-        rightActions.add(btnAddCard);
-        pagesToolbar.add(rightActions, BorderLayout.EAST);
+        // Add each section exactly once. No duplicate EAST panel.
+        pagesToolbar.add(leftPanel, BorderLayout.WEST);
+        pagesToolbar.add(navigationPanel, BorderLayout.CENTER);
+        pagesToolbar.add(rightPanel, BorderLayout.EAST);
 
         JPanel bottom = transparentPanel(
                 new BorderLayout(0, 6)
@@ -434,14 +422,6 @@ public final class BinderPagesForm {
 
         List<InventoryItem> cards =
                 binder.getVisibleItems(sellerMode || catalogMode);
-        System.out.println("\n===== UI DISPLAY CHECK =====");
-        System.out.println("Binder: " + binder.getName());
-        System.out.println("Cards to display: " + cards.size());
-
-        for (InventoryItem item : cards) {
-            System.out.println("Card: " + item.getCard().getName());
-            System.out.println("Image: " + item.getCard().getImagePath());
-        }
 
         int totalPages = Math.max(
                 1,
@@ -512,16 +492,69 @@ public final class BinderPagesForm {
 
     private void addPocket(JPanel pocket, int index) {
 
-        GridBagConstraints gbc = new GridBagConstraints();
+        // The responsive layout positions pockets in insertion order.
+        cardsPanel.add(pocket, index);
+    }
 
-        gbc.gridx = index % 5;
-        gbc.gridy = index / 5;
+    // ==================== RESPONSIVE 5 x 3 GRID ====================
 
-        // Reduced vertical spacing between pockets
+    private static final class PocketGridLayout implements LayoutManager {
+        private static final int COLS = 5;
+        private static final int ROWS = 3;
+        private static final int H_GAP = 8;
+        private static final int V_GAP = 6;
 
-        gbc.insets = new Insets(3, 4, 3, 4);
+        @Override
+        public void addLayoutComponent(String name, Component component) { }
 
-        cardsPanel.add(pocket, gbc);
+        @Override
+        public void removeLayoutComponent(Component component) { }
+
+        @Override
+        public Dimension preferredLayoutSize(Container parent) {
+            Insets in = parent.getInsets();
+            return new Dimension(
+                    COLS * POCKET_WIDTH + (COLS - 1) * H_GAP + in.left + in.right,
+                    ROWS * POCKET_HEIGHT + (ROWS - 1) * V_GAP + in.top + in.bottom
+            );
+        }
+
+        @Override
+        public Dimension minimumLayoutSize(Container parent) {
+            Insets in = parent.getInsets();
+            return new Dimension(in.left + in.right, in.top + in.bottom);
+        }
+
+        @Override
+        public void layoutContainer(Container parent) {
+            Insets in = parent.getInsets();
+            int availableW = Math.max(0, parent.getWidth() - in.left - in.right);
+            int availableH = Math.max(0, parent.getHeight() - in.top - in.bottom);
+
+            int hGap = Math.min(H_GAP, availableW / (COLS * 2));
+            int vGap = Math.min(V_GAP, availableH / (ROWS * 2));
+
+            double scale = Math.min(1.0, Math.min(
+                    (availableW - (COLS - 1) * hGap) / (double) (COLS * POCKET_WIDTH),
+                    (availableH - (ROWS - 1) * vGap) / (double) (ROWS * POCKET_HEIGHT)
+            ));
+
+            int width = Math.max(0, (int) Math.floor(POCKET_WIDTH * scale));
+            int height = Math.max(0, (int) Math.floor(POCKET_HEIGHT * scale));
+
+            int gridW = COLS * width + (COLS - 1) * hGap;
+            int gridH = ROWS * height + (ROWS - 1) * vGap;
+            int startX = in.left + (availableW - gridW) / 2;
+            int startY = in.top + (availableH - gridH) / 2;
+
+            for (int i = 0; i < parent.getComponentCount(); i++) {
+                parent.getComponent(i).setBounds(
+                        startX + (i % COLS) * (width + hGap),
+                        startY + (i / COLS) * (height + vGap),
+                        width, height
+                );
+            }
+        }
     }
 
     // ==================== EMPTY CARD POCKET ====================
@@ -607,11 +640,9 @@ public final class BinderPagesForm {
                 card.getImagePath(), CARD_DISPLAY_WIDTH, CARD_DISPLAY_HEIGHT
         ).getThumbnail();
 
-        JButton imageButton = new JButton();
+        JButton imageButton = new ResponsiveCardButton(image);
 
-        if (image != null) {
-            imageButton.setIcon(image);
-        } else {
+        if (image == null) {
             imageButton.setText("NO IMAGE");
         }
 
@@ -634,6 +665,7 @@ public final class BinderPagesForm {
         );
 
         imageButton.setToolTipText(card.getName());
+        imageButton.getAccessibleContext().setAccessibleName(card.getName());
 
         imageButton.addActionListener(e ->
                 onOpenCard.accept(item)
@@ -695,6 +727,41 @@ public final class BinderPagesForm {
         pocket.setToolTipText(card.getName());
 
         return pocket;
+    }
+
+    // ==================== RESPONSIVE CARD IMAGE ====================
+
+    private static final class ResponsiveCardButton extends JButton {
+        private final ImageIcon thumbnail;
+
+        ResponsiveCardButton(ImageIcon thumbnail) {
+            this.thumbnail = thumbnail;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (thumbnail == null || thumbnail.getIconWidth() <= 0
+                    || thumbnail.getIconHeight() <= 0
+                    || getWidth() <= 0 || getHeight() <= 0) {
+                return;
+            }
+
+            // Scale the existing thumbnail without cropping or stretching.
+            double scale = Math.min(1.0, Math.min(
+                    getWidth() / (double) thumbnail.getIconWidth(),
+                    getHeight() / (double) thumbnail.getIconHeight()
+            ));
+            int w = Math.max(1, (int) Math.floor(thumbnail.getIconWidth() * scale));
+            int h = Math.max(1, (int) Math.floor(thumbnail.getIconHeight() * scale));
+
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.drawImage(thumbnail.getImage(), (getWidth() - w) / 2,
+                    (getHeight() - h) / 2, w, h, this);
+            g2.dispose();
+        }
     }
 
     // ==================== PANEL HELPER ====================

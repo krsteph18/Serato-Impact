@@ -13,16 +13,87 @@ public final class CardDetailsForm {
     private JLabel lblPrice;
     private JLabel lblSeller;
     private JLabel lblContact;
+    private JLabel lblNote;
 
     public CardDetailsForm(InventoryItem item, User owner) {
         if (mainPanel == null || lblCardImage == null || lblName == null || lblContact == null) {
             throw new IllegalStateException("CardDetailsForm.form was not initialized. Build with IntelliJ Swing UI Designer (binary class files).");
         }
         Card card = item.getCard();
-        ImageProxy imageProxy = CardImageProxies.get(card.getImagePath(), 220, 300);
+
+        ImageProxy imageProxy = CardImageProxies.get(
+                card.getImagePath(), 250, 360
+        );
+
         ImageIcon image = imageProxy.getThumbnail();
+
         lblCardImage.setIcon(image);
         lblCardImage.setText(image == null ? "NO IMAGE" : "");
+
+        lblCardImage.setHorizontalAlignment(SwingConstants.CENTER);
+        lblCardImage.setVerticalAlignment(SwingConstants.CENTER);
+
+        lblCardImage.setBackground(new java.awt.Color(0x44142C));
+        lblCardImage.setOpaque(true);
+
+// Equal border on all four sides
+        int padding = 6;
+
+        lblCardImage.setBorder(
+                BorderFactory.createEmptyBorder(
+                        padding, padding, padding, padding
+                )
+        );
+
+        if (image != null) {
+            java.awt.Dimension size = new java.awt.Dimension(
+                    image.getIconWidth() + padding * 2,
+                    image.getIconHeight() + padding * 2
+            );
+
+            lblCardImage.setPreferredSize(size);
+            lblCardImage.setMinimumSize(size);
+            lblCardImage.setMaximumSize(size);
+        }
+
+        lblCardImage.setIcon(image);
+        lblCardImage.setText(image == null ? "NO IMAGE" : "");
+
+        lblCardImage.setHorizontalAlignment(SwingConstants.CENTER);
+        lblCardImage.setVerticalAlignment(SwingConstants.CENTER);
+
+        lblCardImage.setBackground(new java.awt.Color(0x44142C));
+        lblCardImage.setOpaque(true);
+
+// Equal padding on all four sides
+// Equal spacing around the card image
+        int imagePadding = 6;
+
+        lblCardImage.setBorder(
+                BorderFactory.createEmptyBorder(
+                        imagePadding,
+                        imagePadding,
+                        imagePadding,
+                        imagePadding
+                )
+        );
+
+        if (image != null) {
+            java.awt.Dimension size = new java.awt.Dimension(
+                    image.getIconWidth() + imagePadding * 2,
+                    image.getIconHeight() + imagePadding * 2
+            );
+
+            lblCardImage.setPreferredSize(size);
+            lblCardImage.setMinimumSize(size);
+            lblCardImage.setMaximumSize(size);
+        }
+        lblCardImage.setHorizontalAlignment(SwingConstants.CENTER);
+        lblCardImage.setVerticalAlignment(SwingConstants.CENTER);
+        lblCardImage.setIcon(image);
+        lblCardImage.setText(image == null ? "NO IMAGE" : "");
+
+
         lblCardImage.setToolTipText(image == null ? "No image uploaded" : "Click to open full-resolution image");
         lblCardImage.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -51,7 +122,17 @@ public final class CardDetailsForm {
                 (item.isAvailableForSale() ? "PHP " + item.getListing().getPrice().toPlainString() : "NOT FOR SALE"));
         lblSeller.setText(owner == null ? "No seller" : owner.getDisplayName());
         lblContact.setText(owner == null ? "Not applicable" : owner.getContact());
+
+        if (owner == null) {
+            lblNote.setText("Reference card - Not for sale.");
+        } else if (item.isAvailableForSale()) {
+            lblNote.setText("This card is available for purchase.");
+        } else {
+            lblNote.setText("This card is not currently for sale.");
+        }
     }
 
     public JPanel getPanel() { return mainPanel; }
+
+
 }

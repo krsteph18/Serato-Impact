@@ -1,12 +1,13 @@
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.plaf.basic.BasicScrollBarUI;
+import javax.swing.plaf.basic.BasicTextFieldUI;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.*;
-import java.net.URL;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -80,6 +81,10 @@ public final class SeratoImpactLook {
         this.seller=seller;
         this.sellerMode=sellerMode;
         refresh();
+        SwingUtilities.invokeLater(() -> {
+            catalogScrollPane.getHorizontalScrollBar().setValue(0);
+            sellerScrollPane.getHorizontalScrollBar().setValue(0);
+        });
     }
 
     public void refresh(){
@@ -114,11 +119,14 @@ public final class SeratoImpactLook {
         btnCart.setVisible(!sellerMode);
         btnCart.setText("CART ("+cartQuantity.getAsInt()+")");
         btnOrders.setVisible(sellerMode);
+        if (homeToolbar != null) homeToolbar.setVisible(sellerMode);
         btnNewSeller.setText(sellerMode?"+ NEW ACCOUNT":"SIGN UP");
         btnSwitchSeller.setText(sellerMode?"MY ACCOUNT":"LOG IN");
         btnNewSeller.setVisible(true);
         btnSwitchSeller.setVisible(true);
         reflowRows();
+        mainPanel.revalidate();
+        mainPanel.repaint();
         binderGridPanel.revalidate();
         binderGridPanel.repaint();
         bindersScrollPane.revalidate();
@@ -161,7 +169,7 @@ public final class SeratoImpactLook {
                 case 3->new BinderTileSupportForm(binder,owner,count,editing,open).getPanel();
                 default->new BinderTileForm(binder,owner,count,editing,open).getPanel();
             };
-            panel.add(tile);
+            panel.add(styleBinderTile(tile, open));
             shown++;
         }
         reflowRow(panel);
@@ -169,8 +177,9 @@ public final class SeratoImpactLook {
     }
     private void addEmptyMessage(JPanel panel,String message){
         JLabel label=new JLabel(message);
-        label.setForeground(lblSellerHeading.getForeground());
-        label.setFont(lblSellerHeading.getFont());
+        label.setForeground(LIGHT_WINE);
+        label.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        label.setBorder(BorderFactory.createEmptyBorder(10, 8, 10, 8));
         panel.add(label);
         reflowRow(panel);
     }
@@ -189,49 +198,241 @@ public final class SeratoImpactLook {
         reflowRow(sellerTilesPanel);
     }
 
-    private void reflowRow(JPanel panel){
-        JScrollPane scroll=panel==catalogTilesPanel?catalogScrollPane:sellerScrollPane;
-        int viewportWidth=scroll.getViewport().getWidth();
-        if(viewportWidth<150) viewportWidth=Math.max(500,mainPanel.getWidth()-80);
-        if(viewportWidth<150) viewportWidth=1000;
-        int count=panel.getComponentCount();
-        boolean containsTiles=count>0 && panel.getComponent(0) instanceof JPanel;
-        int tileWidth=BinderRowSizing.tileWidth(viewportWidth,count);
-        int rowHeight=containsTiles?BinderRowSizing.rowHeight(tileWidth):78;
-        int rowWidth=containsTiles?BinderRowSizing.rowWidth(viewportWidth,count,tileWidth):viewportWidth;
-        if(containsTiles)for(Component component:panel.getComponents()){
-            if(component instanceof JPanel tile)
-                BinderTileBehavior.resizeImageTile(tile,tileWidth);
+    // Adjust these values to change the home page proportions.
+    private static final int TILE_WIDTH = 190;
+    private static final int COVER_MAX_HEIGHT = 245;
+    private static final int TILE_PADDING = 9;
+    private static final int TILE_RADIUS = 16;
+    private static final int ROW_GAP = 14;
+    private static final int ROW_PADDING = 15;
+    private static final int LOGO_WIDTH = 260;
+    private static final int LOGO_HEIGHT = 80;
+
+    private void reflowRow(JPanel panel) {
+        JScrollPane scroll = panel == catalogTilesPanel
+                ? catalogScrollPane : sellerScrollPane;
+
+        panel.setPreferredSize(null);
+
+        Dimension content =
+                panel.getLayout().preferredLayoutSize(panel);
+
+        int rowHeight = Math.max(64, content.height);
+
+        panel.setPreferredSize(
+                new Dimension(content.width, rowHeight)
+        );
+
+        int viewportWidth = scroll.getViewport().getWidth();
+
+        boolean needsScrollbar = viewportWidth > 0
+                && content.width > viewportWidth;
+
+        int barHeight = needsScrollbar
+                ? scroll.getHorizontalScrollBar()
+                  .getPreferredSize().height
+                : 0;
+
+        Dimension scrollSize = new Dimension(
+                0, rowHeight + barHeight
+        );
+
+        if (!scrollSize.equals(scroll.getPreferredSize())) {
+            scroll.setPreferredSize(scrollSize);
         }
-        Dimension preferred=new Dimension(rowWidth,rowHeight);
-        if(!preferred.equals(panel.getPreferredSize())) panel.setPreferredSize(preferred);
-        // A viewport-wide scrollpane shrinks on small windows; only the content scrolls horizontally.
-        Dimension scrollPreferred=new Dimension(0,rowHeight+10);
-        if(!scrollPreferred.equals(scroll.getPreferredSize()))scroll.setPreferredSize(scrollPreferred);
+
         panel.revalidate();
         panel.repaint();
         scroll.revalidate();
+        scroll.repaint();
     }
 
-    private void setTitleImage(){
-        URL url=getClass().getResource("/images/serato-title.png");
-        if(url==null){
-            for(java.nio.file.Path p:new java.nio.file.Path[]{
-                    java.nio.file.Path.of("src/images/serato-title.png"),
-                    java.nio.file.Path.of("SeratoImpact/src/images/serato-title.png")}){
-                if(java.nio.file.Files.isRegularFile(p))try{
-                    url=p.toUri().toURL();break;
-                }catch(java.net.MalformedURLException ignored){}
+    // Retain the original GUI Designer tile and its bound labels/listeners.
+    private static JPanel styleBinderTile(JPanel tile, Runnable open) {
+        // Let the existing shared behavior initialize its artwork first.
+        BinderTileBehavior.resizeImageTile(tile, TILE_WIDTH);
+        List<JLabel> labels = new ArrayList<>();
+        boolean labelOnly = collectTileLabels(tile, labels);
+        JLabel cover = null;
+        long largestArea = 0;
+        for (JLabel label : labels) {
+            Icon icon = label.getIcon();
+            if (icon != null && icon.getIconWidth() >= 32 && icon.getIconHeight() >= 50) {
+                long area = (long) icon.getIconWidth() * icon.getIconHeight();
+                if (area > largestArea) {
+                    largestArea = area;
+                    cover = label;
+                }
             }
         }
-        if(url==null)return;
-        ImageIcon logo=new ImageIcon(url);
-        Image scaled=logo.getImage().getScaledInstance(360,144,Image.SCALE_SMOOTH);
-        lblMainTitle.setText("");
-        lblMainTitle.setIcon(new ImageIcon(scaled));
-        lblMainTitle.setHorizontalAlignment(SwingConstants.CENTER);
-        lblMainTitle.setVerticalAlignment(SwingConstants.CENTER);
-        lblMainTitle.setPreferredSize(new Dimension(390, 150));
+
+        // Reuse existing image and detail labels rather than recreating
+        // their data or navigation actions. Remove old fixed grid sizes.
+        if (labelOnly && cover != null) {
+            tile.removeAll();
+            tile.setLayout(new GridBagLayout());
+            tile.setBorder(BorderFactory.createEmptyBorder());
+            tile.setPreferredSize(null);
+            tile.setMinimumSize(null);
+            tile.setMaximumSize(null);
+            int innerWidth = TILE_WIDTH - TILE_PADDING * 2 - 2;
+            Icon artwork = cover.getIcon();
+            cover.setIcon(fitIcon(artwork, innerWidth, COVER_MAX_HEIGHT, cover));
+            cover.setHorizontalTextPosition(SwingConstants.CENTER);
+            cover.setVerticalTextPosition(SwingConstants.BOTTOM);
+            addTileLabel(tile, cover, 0, innerWidth, 0);
+            int row = 1;
+            for (JLabel label : labels) {
+                if (label == cover) continue;
+                addTileLabel(tile, label, row, innerWidth, row == 1 ? 8 : 3);
+                row++;
+            }
+        }
+
+        // The wrapper paints a genuinely rounded card surface and outline.
+        // It does not replace the original bound tile or its listeners.
+        JPanel rounded = new JPanel(new BorderLayout()) {
+            @Override protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(BASE);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1,
+                        TILE_RADIUS, TILE_RADIUS);
+                g2.setColor(BORDER);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1,
+                        TILE_RADIUS, TILE_RADIUS);
+                g2.dispose();
+            }
+        };
+        tile.setOpaque(false);
+        rounded.setOpaque(false);
+        rounded.setBorder(BorderFactory.createEmptyBorder(TILE_PADDING + 1,
+                TILE_PADDING + 1, TILE_PADDING + 1, TILE_PADDING + 1));
+        rounded.add(tile, BorderLayout.CENTER);
+        rounded.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        // The padded border is clickable as well as the original tile.
+        rounded.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) open.run();
+            }
+        });
+        // A custom/non-label tile retains its original layout; allow its
+        // natural minimum dimensions instead of cutting it off.
+        Dimension pref = rounded.getPreferredSize();
+        Dimension min = rounded.getMinimumSize();
+        rounded.setPreferredSize(new Dimension(Math.max(TILE_WIDTH,
+                Math.max(pref.width, min.width)), Math.max(pref.height, min.height)));
+        return rounded;
+    }
+
+    private static boolean collectTileLabels(Container parent, List<JLabel> labels) {
+        boolean labelOnly = true;
+        for (Component child : parent.getComponents()) {
+            if (!child.isVisible()) continue;
+            if (child instanceof JLabel label) {
+                labels.add(label);
+            } else if (child instanceof JPanel nested) {
+                if (!collectTileLabels(nested, labels)) labelOnly = false;
+            } else if (!(child instanceof Box.Filler)
+                    && !child.getClass().getSimpleName().equals("Spacer")) {
+                labelOnly = false;
+            }
+        }
+        return labelOnly;
+    }
+
+    private static void addTileLabel(JPanel tile, JLabel label, int row,
+                                     int width, int topGap) {
+        label.setOpaque(false);
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setVerticalAlignment(SwingConstants.CENTER);
+        label.setBorder(BorderFactory.createEmptyBorder());
+        label.setPreferredSize(null);
+        label.setMinimumSize(null);
+        label.setMaximumSize(null);
+        Dimension natural = label.getPreferredSize();
+        label.setPreferredSize(new Dimension(width, natural.height));
+        label.setMinimumSize(new Dimension(0, natural.height));
+        if (label.getToolTipText() == null && label.getText() != null
+                && !label.getText().isBlank()) {
+            label.setToolTipText(label.getText());
+        }
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = row;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(topGap, 0, 0, 0);
+        tile.add(label, gbc);
+    }
+
+    private static ImageIcon fitIcon(Icon icon, int maxWidth, int maxHeight,
+                                     Component observer) {
+        int w = icon.getIconWidth(), h = icon.getIconHeight();
+        BufferedImage source = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = source.createGraphics();
+        icon.paintIcon(observer, g, 0, 0);
+        g.dispose();
+        return scaleImage(source, maxWidth, maxHeight);
+    }
+
+    private static ImageIcon scaleImage(BufferedImage source, int maxWidth, int maxHeight) {
+        double scale = Math.min((double) maxWidth / source.getWidth(),
+                (double) maxHeight / source.getHeight());
+        int w = Math.max(1, (int) Math.round(source.getWidth() * scale));
+        int h = Math.max(1, (int) Math.round(source.getHeight() * scale));
+        BufferedImage result = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = result.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.drawImage(source, 0, 0, w, h, null);
+        g.dispose();
+        return new ImageIcon(result);
+    }
+
+    private static BufferedImage trimTransparentLogo(BufferedImage source) {
+        int left = source.getWidth(), top = source.getHeight();
+        int right = -1, bottom = -1;
+        for (int y = 0; y < source.getHeight(); y++) {
+            for (int x = 0; x < source.getWidth(); x++) {
+                if ((source.getRGB(x, y) >>> 24) > 8) {
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                    top = Math.min(top, y);
+                    bottom = Math.max(bottom, y);
+                }
+            }
+        }
+        return right < left || bottom < top ? source : source.getSubimage(
+                left, top, right - left + 1, bottom - top + 1);
+    }
+
+    private void setTitleImage() {
+        java.net.URL imageURL = getClass().getResource("/images/serato-title.png");
+        if (imageURL == null) {
+            lblMainTitle.setText("SERATO IMPACT");
+            lblMainTitle.setForeground(WHITE);
+            lblMainTitle.setFont(new Font("SansSerif", Font.BOLD, 24));
+            return;
+        }
+        try {
+            BufferedImage original = javax.imageio.ImageIO.read(imageURL);
+            if (original == null) return;
+            ImageIcon logo = scaleImage(trimTransparentLogo(original), LOGO_WIDTH, LOGO_HEIGHT);
+            lblMainTitle.setText("");
+            lblMainTitle.setIcon(logo);
+            lblMainTitle.setHorizontalAlignment(SwingConstants.LEFT);
+            lblMainTitle.setVerticalAlignment(SwingConstants.CENTER);
+            Dimension size = new Dimension(LOGO_WIDTH, LOGO_HEIGHT);
+            lblMainTitle.setPreferredSize(size);
+            lblMainTitle.setMinimumSize(size);
+            lblMainTitle.setMaximumSize(size);
+            lblMainTitle.setOpaque(false);
+        } catch (java.io.IOException ex) {
+            System.out.println("Cannot read logo: " + ex.getMessage());
+        }
     }
 
     // ==================== VISUAL STYLE ====================
@@ -248,7 +449,7 @@ public final class SeratoImpactLook {
     private void applyVisualStyle() {
         mainPanel.setBackground(BASE);
         mainPanel.setOpaque(true);
-        mainPanel.setBorder(BorderFactory.createEmptyBorder(12, 24, 12, 24));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));
 
         if (homePanel != null) {
             homePanel.setBackground(BASE);
@@ -259,40 +460,43 @@ public final class SeratoImpactLook {
             binderGridPanel.setOpaque(true);
         }
 
-        // The logo remains on its own centered header; account actions stay in the toolbar.
+        // Keep the header layout and horizontal spacer from the .form.
+        // Do not replace the IntelliJ GridLayoutManager with FlowLayout.
         if (lblMainTitle != null) {
             lblMainTitle.setOpaque(false);
-            lblMainTitle.setHorizontalAlignment(SwingConstants.CENTER);
+            lblMainTitle.setHorizontalAlignment(SwingConstants.LEFT);
+            lblMainTitle.setVerticalAlignment(SwingConstants.CENTER);
             lblMainTitle.setForeground(WHITE);
-            lblMainTitle.setPreferredSize(new Dimension(390, 150));
-            lblMainTitle.setMinimumSize(new Dimension(300, 130));
+
             Container titleParent = lblMainTitle.getParent();
             if (titleParent instanceof JPanel titlePanel) {
                 titlePanel.setBackground(BASE);
                 titlePanel.setOpaque(true);
-                titlePanel.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 0));
-                titlePanel.setPreferredSize(new Dimension(0, 158));
             }
         }
 
-        // Center the search field and constrain its width instead of stretching it.
-        if (searchContainer != null) {
-            searchContainer.setLayout(new FlowLayout(FlowLayout.CENTER, 0, 5));
-            searchContainer.setBackground(BASE);
-            searchContainer.setOpaque(true);
+        // Style the actual existing account panel; keep its form placement.
+        Container accountParent = btnToggleMode.getParent();
+        if (accountParent instanceof JPanel accountPanel
+                && accountParent == btnSwitchSeller.getParent()
+                && accountParent == btnNewSeller.getParent()
+                && accountParent == btnCart.getParent()
+                && accountParent != lblMainTitle.getParent()) {
+            accountPanel.setBackground(BASE);
+            accountPanel.setOpaque(false);
+            accountPanel.setBorder(BorderFactory.createEmptyBorder());
+            accountPanel.setPreferredSize(null);
+            accountPanel.setMinimumSize(null);
+            accountPanel.setMaximumSize(null);
         }
-        txtSearch.setPreferredSize(new Dimension(460, 36));
-        txtSearch.setMinimumSize(new Dimension(260, 36));
-        txtSearch.setMaximumSize(new Dimension(460, 36));
-        txtSearch.setBackground(PLUM);
-        txtSearch.setForeground(WHITE);
-        txtSearch.setCaretColor(WHITE);
-        txtSearch.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        txtSearch.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(WINE, 1, true),
-                BorderFactory.createEmptyBorder(7, 12, 7, 12)));
+
+        // Static labels already exist in the .form, without field bindings.
+        styleIntroLabels(mainPanel);
+        styleSearchField();
 
         styleHeading(lblMyBinders);
+        lblMyBinders.setForeground(LIGHT_WINE);
+        lblMyBinders.setFont(new Font("SansSerif", Font.BOLD, 12));
         styleHeading(lblCatalogHeading);
         styleHeading(lblSellerHeading);
 
@@ -302,7 +506,7 @@ public final class SeratoImpactLook {
             homeToolbar.setOpaque(true);
         }
         styleButton(btnCreateBinder, true);
-        styleButton(btnNewSeller, false);
+        styleButton(btnNewSeller, true);
         styleButton(btnSwitchSeller, false);
         styleButton(btnToggleMode, false);
         styleButton(btnCart, false);
@@ -311,13 +515,129 @@ public final class SeratoImpactLook {
         styleHorizontalScroll(catalogScrollPane, catalogTilesPanel);
         styleHorizontalScroll(sellerScrollPane, sellerTilesPanel);
 
-        if (bindersScrollPane != null) {
-            bindersScrollPane.setBorder(BorderFactory.createEmptyBorder());
-            bindersScrollPane.setOpaque(false);
-            bindersScrollPane.getViewport().setOpaque(false);
-            bindersScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-            bindersScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        configureVerticalBinderScroll();
+    }
+
+    // Keep the existing .form components; only the collection area scrolls.
+    private void configureVerticalBinderScroll() {
+        bindersScrollPane.setBorder(BorderFactory.createEmptyBorder());
+        bindersScrollPane.setViewportBorder(null);
+        bindersScrollPane.setOpaque(false);
+        bindersScrollPane.getViewport().setOpaque(false);
+        bindersScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        bindersScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        bindersScrollPane.setPreferredSize(new Dimension(0, 350));
+        bindersScrollPane.setMinimumSize(new Dimension(0, 0));
+        bindersScrollPane.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        bindersScrollPane.setWheelScrollingEnabled(true);
+        styleScrollBar(bindersScrollPane.getVerticalScrollBar());
+        bindersScrollPane.getVerticalScrollBar().setUnitIncrement(24);
+
+        // The outer viewport must follow its width, but retain the full
+        // preferred height of the catalog and seller sections.
+        binderGridPanel.setPreferredSize(null);
+        binderGridPanel.setMinimumSize(null);
+        if (bindersScrollPane.getViewport().getView() == binderGridPanel) {
+            BinderSectionsView view = new BinderSectionsView(binderGridPanel);
+            bindersScrollPane.setViewportView(view);
         }
+
+        // Release the fixed-height constraints on the scroll area and its
+        // ancestors without replacing the GUI Designer layout.
+        Component child = bindersScrollPane;
+        while (child != mainPanel && child.getParent() != null) {
+            Container parent = child.getParent();
+            allowScrollAreaToGrow(parent, child);
+            if (parent == mainPanel) break;
+            if (parent instanceof JPanel panel) {
+                panel.setMinimumSize(new Dimension(0, 0));
+                panel.setPreferredSize(null);
+                panel.setMaximumSize(null);
+            }
+            child = parent;
+        }
+
+        // Wheel over a card row scrolls the outer area vertically.
+        // Shift + wheel scrolls that row horizontally instead.
+        installRowWheelScrolling(catalogScrollPane);
+        installRowWheelScrolling(sellerScrollPane);
+    }
+
+    private void installRowWheelScrolling(JScrollPane row) {
+        row.setWheelScrollingEnabled(false);
+        row.addMouseWheelListener(e -> {
+            if (e.isConsumed()) return;
+            JScrollBar bar = e.isShiftDown() ? row.getHorizontalScrollBar()
+                    : bindersScrollPane.getVerticalScrollBar();
+            if (!bar.isVisible()) return;
+            int direction = e.getWheelRotation() < 0 ? -1 : 1;
+            int amount = e.getScrollType() == java.awt.event.MouseWheelEvent.WHEEL_BLOCK_SCROLL
+                    ? bar.getBlockIncrement(direction) * e.getWheelRotation()
+                    : bar.getUnitIncrement(direction) * e.getUnitsToScroll();
+            bar.setValue(bar.getValue() + amount);
+            e.consume();
+        });
+    }
+
+    private static void allowScrollAreaToGrow(Container parent, Component child) {
+        LayoutManager layout = parent.getLayout();
+        if (layout instanceof GridBagLayout grid) {
+            GridBagConstraints constraints = grid.getConstraints(child);
+            constraints.weightx = 1;
+            constraints.weighty = 1;
+            constraints.fill = GridBagConstraints.BOTH;
+            grid.setConstraints(child, constraints);
+        } else if (layout != null && layout.getClass().getName().equals(
+                "com.intellij.uiDesigner.core.GridLayoutManager")) {
+            // IntelliJ's form runtime exposes these constraint setters.
+            // Reflection keeps this source independent of a direct library import.
+            try {
+                Object constraints = layout.getClass()
+                        .getMethod("getConstraintsForComponent", Component.class)
+                        .invoke(layout, child);
+                Class<?> type = constraints.getClass();
+                // CAN_SHRINK | CAN_GROW | WANT_GROW, and FILL_BOTH.
+                type.getMethod("setVSizePolicy", int.class).invoke(constraints, 7);
+                type.getMethod("setHSizePolicy", int.class).invoke(constraints, 7);
+                type.getMethod("setFill", int.class).invoke(constraints, 3);
+                // Reset explicit GUI Designer size overrides where available.
+                for (String fieldName : new String[]{"myMinimumSize", "myPreferredSize", "myMaximumSize"}) {
+                    try {
+                        Object value = type.getField(fieldName).get(constraints);
+                        if (value instanceof Dimension size) size.setSize(-1, -1);
+                    } catch (ReflectiveOperationException ignored) {
+                        // Some designer runtime versions expose only setters.
+                    }
+                }
+                parent.invalidate();
+            } catch (ReflectiveOperationException ex) {
+                // The explicit .form size policies can also provide this behavior.
+                System.err.println("Set the binder scroll pane size policy to shrink/grow in the GUI Designer: "
+                        + ex.getMessage());
+            }
+        }
+    }
+
+    // A width-tracking viewport wrapper prevents the outer vertical scrollbar
+    // from hiding the right edge of the two horizontal scroll panes.
+    private static final class BinderSectionsView extends JPanel implements Scrollable {
+        BinderSectionsView(JPanel sections) {
+            super(new BorderLayout());
+            setOpaque(false);
+            add(sections, BorderLayout.CENTER);
+        }
+
+        @Override public Dimension getPreferredScrollableViewportSize() {
+            return new Dimension(0, 350);
+        }
+        @Override public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return 24;
+        }
+        @Override public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return Math.max(24, (orientation == SwingConstants.VERTICAL ? visible.height : visible.width) - 24);
+        }
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+        @Override public boolean getScrollableTracksViewportHeight() { return false; }
     }
 
     private static void styleHeading(JLabel label) {
@@ -327,35 +647,128 @@ public final class SeratoImpactLook {
         label.setOpaque(false);
     }
 
+    private static void styleIntroLabels(Container parent) {
+        for (Component component : parent.getComponents()) {
+            if (component instanceof JLabel label) {
+                String text = label.getText();
+                if ("SERATO IMPACT / MARKETPLACE".equalsIgnoreCase(text)) {
+                    label.setForeground(LIGHT_WINE);
+                    label.setFont(new Font("SansSerif", Font.BOLD, 12));
+                    label.setOpaque(false);
+                } else if ("Explore Collections".equalsIgnoreCase(text)) {
+                    label.setForeground(WHITE);
+                    label.setFont(new Font("SansSerif", Font.BOLD, 28));
+                    label.setOpaque(false);
+                }
+            } else if (component instanceof Container child) {
+                styleIntroLabels(child);
+            }
+        }
+    }
+
+    private void styleSearchField() {
+        if (searchContainer != null) {
+            searchContainer.setBackground(BASE);
+            searchContainer.setOpaque(false);
+        }
+        txtSearch.setUI(new BasicTextFieldUI() {
+            @Override protected void paintSafely(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = txtSearch.getWidth(), h = txtSearch.getHeight();
+                g2.setColor(PLUM);
+                g2.fillRoundRect(0, 0, w, h, 14, 14);
+                g2.setColor(txtSearch.hasFocus() ? LIGHT_WINE : BORDER);
+                g2.drawRoundRect(0, 0, w - 1, h - 1, 14, 14);
+                g2.setColor(LIGHT_WINE);
+                g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                int cy = h / 2;
+                g2.drawOval(13, cy - 7, 11, 11);
+                g2.drawLine(22, cy + 2, 27, cy + 7);
+                g2.dispose();
+                super.paintSafely(g);
+                if (txtSearch.getText().isEmpty()) {
+                    Graphics2D hint = (Graphics2D) g.create();
+                    hint.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
+                            RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    hint.setFont(txtSearch.getFont());
+                    hint.setColor(LIGHT_WINE);
+                    FontMetrics fm = hint.getFontMetrics();
+                    int y = (h - fm.getHeight()) / 2 + fm.getAscent();
+                    // A painted hint never becomes part of the search query.
+                    hint.drawString("Search binders or cards...",
+                            txtSearch.getInsets().left + (txtSearch.hasFocus() ? 3 : 0), y);
+                    hint.dispose();
+                }
+            }
+        });
+        txtSearch.setOpaque(false);
+        txtSearch.setBackground(PLUM);
+        txtSearch.setForeground(WHITE);
+        txtSearch.setCaretColor(WHITE);
+        txtSearch.setSelectionColor(WINE);
+        txtSearch.setSelectedTextColor(WHITE);
+        txtSearch.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        txtSearch.setBorder(BorderFactory.createEmptyBorder(7, 36, 7, 12));
+        txtSearch.setPreferredSize(new Dimension(240, 40));
+        txtSearch.setMinimumSize(new Dimension(150, 40));
+        txtSearch.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        txtSearch.getAccessibleContext().setAccessibleName("Search binders or cards");
+        txtSearch.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override public void focusGained(java.awt.event.FocusEvent e) { txtSearch.repaint(); }
+            @Override public void focusLost(java.awt.event.FocusEvent e) { txtSearch.repaint(); }
+        });
+    }
+
     private static void styleHorizontalScroll(JScrollPane scroll, JPanel row) {
         if (scroll == null || row == null) return;
         scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setViewportBorder(null);
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_NEVER);
         scroll.getHorizontalScrollBar().setUnitIncrement(30);
-        scroll.getHorizontalScrollBar().setPreferredSize(new Dimension(0, 10));
-        scroll.getHorizontalScrollBar().setBackground(PLUM);
-        scroll.getHorizontalScrollBar().setUI(new BasicScrollBarUI() {
-            @Override protected void configureScrollBarColors() {
-                thumbColor = LIGHT_WINE;
-                trackColor = PLUM;
-            }
+        styleScrollBar(scroll.getHorizontalScrollBar());
+        row.setBackground(PLUM);
+        row.setOpaque(true);
+        row.setBorder(BorderFactory.createEmptyBorder(ROW_PADDING, ROW_PADDING, ROW_PADDING, ROW_PADDING));
+        row.setLayout(new FlowLayout(FlowLayout.LEFT, ROW_GAP, 4));
+        scroll.setMinimumSize(new Dimension(0, 0));
+        scroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        scroll.getHorizontalScrollBar().setBlockIncrement(TILE_WIDTH + ROW_GAP);
+    }
+
+    private static void styleScrollBar(JScrollBar bar) {
+        bar.setUI(new BasicScrollBarUI() {
             @Override protected JButton createDecreaseButton(int orientation) { return zeroButton(); }
             @Override protected JButton createIncreaseButton(int orientation) { return zeroButton(); }
             private JButton zeroButton() {
                 JButton button = new JButton();
-                button.setPreferredSize(new Dimension(0, 0));
-                button.setMinimumSize(new Dimension(0, 0));
-                button.setMaximumSize(new Dimension(0, 0));
+                Dimension zero = new Dimension(0, 0);
+                button.setPreferredSize(zero);
+                button.setMinimumSize(zero);
+                button.setMaximumSize(zero);
                 return button;
             }
+            @Override protected void paintTrack(Graphics g, JComponent c, Rectangle r) {
+                g.setColor(BASE);
+                g.fillRect(r.x, r.y, r.width, r.height);
+            }
+            @Override protected void paintThumb(Graphics g, JComponent c, Rectangle r) {
+                if (r.isEmpty() || !bar.isEnabled()) return;
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(isThumbRollover() ? LIGHT_WINE : BORDER);
+                g2.fillRoundRect(r.x + 2, r.y + 2, Math.max(0, r.width - 4),
+                        Math.max(0, r.height - 4), 8, 8);
+                g2.dispose();
+            }
         });
-        row.setBackground(PLUM);
-        row.setOpaque(true);
-        row.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        row.setLayout(new FlowLayout(FlowLayout.LEFT, 18, 2));
+        bar.setBorder(BorderFactory.createEmptyBorder());
+        bar.setBackground(BASE);
+        bar.setPreferredSize(bar.getOrientation() == JScrollBar.VERTICAL
+                ? new Dimension(10, 0) : new Dimension(0, 10));
     }
 
     private static void styleButton(JButton button, boolean primary) {
@@ -369,6 +782,7 @@ public final class SeratoImpactLook {
                 if (!button.isEnabled()) fill = WINE.darker();
                 else if (primary) fill = model.isRollover() ? WHITE : MIST;
                 else if (model.isPressed()) fill = WINE;
+                else if (button.getText().startsWith("CART")) fill = model.isRollover() ? BORDER : WINE;
                 else if (model.isRollover()) fill = PLUM;
                 else fill = BASE;
                 g2.setColor(fill);
@@ -378,8 +792,13 @@ public final class SeratoImpactLook {
                     g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 14, 14);
                 }
                 if (button.hasFocus() && button.isEnabled()) {
-                    g2.setColor(primary ? PLUM : MIST);
-                    g2.drawRoundRect(3, 3, c.getWidth() - 7, c.getHeight() - 7, 10, 10);
+                    g2.setColor(primary ? PLUM : LIGHT_WINE);
+                    g2.drawRoundRect(
+                            0, 0,
+                            c.getWidth() - 1,
+                            c.getHeight() - 1,
+                            14, 14
+                    );
                 }
                 g2.dispose();
                 super.paint(g, c);

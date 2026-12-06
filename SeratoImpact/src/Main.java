@@ -201,17 +201,28 @@ public final class Main {
         Card card = item.getCard();
         JPanel details = new CardDetailsForm(item, owner).getPanel();
         if (catalogMode) {
-            JOptionPane.showMessageDialog(frame, details, "Catalog Card — Not For Sale", JOptionPane.PLAIN_MESSAGE);
+            showStyledCardDialog(
+                    details,
+                    "Catalog Card — Not For Sale",
+                    "Close"
+            );
             return;
         }
         if (!sellerMode) {
             if (!item.isAvailableForSale()) {
-                JOptionPane.showMessageDialog(frame, details, "Card details", JOptionPane.PLAIN_MESSAGE);
+                showStyledCardDialog(
+                        details,
+                        "Card Details",
+                        "Close"
+                );
                 return;
             }
-            String[] actions = {"ADD TO CART", "CLOSE"};
-            int option = JOptionPane.showOptionDialog(frame, details, "Card for sale",
-                    JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null, actions, actions[0]);
+            int option = showStyledCardDialog(
+                    details,
+                    "Card for Sale",
+                    "Add to cart",
+                    "Close"
+            );
             if (option == 0) {
                 String value = JOptionPane.showInputDialog(frame,
                         "How many copies of " + card.getName() + "? (Available: " + item.getQuantity() + ")", "1");
@@ -227,9 +238,13 @@ public final class Main {
             return;
         }
         if(!canManage())return;
-        String[] actions={"EDIT CARD","REMOVE CARD","CLOSE"};
-        int option=JOptionPane.showOptionDialog(frame,details,"Card Details",
-                JOptionPane.DEFAULT_OPTION,JOptionPane.PLAIN_MESSAGE,null,actions,actions[2]);
+        int option = showStyledCardDialog(
+                details,
+                "Card Details",
+                "Edit card",
+                "Remove card",
+                "Close"
+        );
         if(option==0){
             CardEditorForm editor=CardEditorForm.show(frame,item);
             if(editor!=null){
@@ -289,4 +304,190 @@ public final class Main {
         }
     }
     private void error(Exception ex){JOptionPane.showMessageDialog(frame,ex.getMessage(),"Unable to complete action",JOptionPane.ERROR_MESSAGE);}
+
+
+    private int showStyledCardDialog(
+            JPanel details,
+            String title,
+            String... actions
+    ) {
+        Color BASE = new Color(0x200D1B);
+        Color PLUM = new Color(0x44142C);
+        Color WINE = new Color(0x642444);
+        Color MIST = new Color(0xE4E4EC);
+        Color LIGHT_WINE = new Color(0xD5ABC4);
+        Color BORDER = new Color(0xA46B8A);
+
+        // Custom popup window
+        JDialog dialog = new JDialog(frame, title, true);
+
+        dialog.setUndecorated(true);
+        dialog.setResizable(false);
+        dialog.setDefaultCloseOperation(
+                JDialog.DISPOSE_ON_CLOSE
+        );
+
+        int[] selected = {-1};
+
+        // Main popup panel
+        JPanel container = new JPanel(
+                new BorderLayout(0, 6)
+        );
+
+        container.setBackground(BASE);
+
+        container.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER, 1),
+                        BorderFactory.createEmptyBorder(
+                                16, 18, 16, 18
+                        )
+                )
+        );
+
+        // ==================== HEADER ====================
+
+        JPanel header = new JPanel(
+                new BorderLayout()
+        );
+
+        header.setOpaque(false);
+
+        JLabel lblTitle = new JLabel(title);
+
+        lblTitle.setForeground(Color.WHITE);
+        lblTitle.setFont(
+                new Font("SansSerif", Font.BOLD, 20)
+        );
+
+        JButton btnClose = new JButton("\u00D7");
+
+        btnClose.setFont(
+                new Font("SansSerif", Font.PLAIN, 22)
+        );
+
+        btnClose.setFocusPainted(false);
+        btnClose.setBorderPainted(false);
+
+        btnClose.setForeground(LIGHT_WINE);
+        btnClose.setContentAreaFilled(false);
+        btnClose.setBorder(
+                BorderFactory.createEmptyBorder(0, 8, 0, 8)
+        );
+
+        btnClose.setToolTipText("Close");
+        btnClose.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
+
+        btnClose.addActionListener(e -> dialog.dispose());
+
+        header.add(lblTitle, BorderLayout.WEST);
+        header.add(btnClose, BorderLayout.EAST);
+
+        JPanel headerArea = new JPanel(
+                new BorderLayout(0, 10)
+        );
+
+        headerArea.setOpaque(false);
+
+        JPanel headerLine = new JPanel();
+        headerLine.setBackground(BORDER);
+        headerLine.setPreferredSize(new Dimension(1, 1));
+
+        headerArea.add(header, BorderLayout.CENTER);
+        headerArea.add(headerLine, BorderLayout.SOUTH);
+
+        container.add(headerArea, BorderLayout.NORTH);
+
+        // ==================== CARD DETAILS ====================
+
+        JPanel contentHolder = new JPanel(new BorderLayout());
+        contentHolder.setOpaque(false);
+        contentHolder.add(details, BorderLayout.NORTH);
+
+        container.add(contentHolder, BorderLayout.CENTER);
+
+        // ==================== FOOTER ====================
+
+        JPanel buttons = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 8, 0)
+        );
+
+        buttons.setOpaque(false);
+
+        for (int i = 0; i < actions.length; i++) {
+
+            final int index = i;
+
+            JButton button = new JButton(actions[i]);
+
+            button.setUI(
+                    new javax.swing.plaf.basic.BasicButtonUI()
+            );
+
+            boolean primary = i == 0;
+
+            button.setBackground(primary ? MIST : WINE);
+            button.setForeground(primary ? PLUM : Color.WHITE);
+
+            button.setFont(
+                    new Font("SansSerif", Font.BOLD, 13)
+            );
+
+            button.setOpaque(true);
+            button.setContentAreaFilled(true);
+
+            button.setBorder(
+                    BorderFactory.createCompoundBorder(
+                            BorderFactory.createLineBorder(BORDER),
+                            BorderFactory.createEmptyBorder(
+                                    9, 20, 9, 20
+                            )
+                    )
+            );
+
+            button.setCursor(
+                    Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+            );
+
+            button.addActionListener(e -> {
+                selected[0] = index;
+                dialog.dispose();
+            });
+
+            buttons.add(button);
+        }
+
+        JPanel footer = new JPanel(
+                new BorderLayout(0, 12)
+        );
+
+        footer.setOpaque(false);
+
+        JPanel footerLine = new JPanel();
+        footerLine.setBackground(BORDER);
+        footerLine.setPreferredSize(new Dimension(1, 1));
+
+        footer.add(footerLine, BorderLayout.NORTH);
+        footer.add(buttons, BorderLayout.CENTER);
+
+        container.add(footer, BorderLayout.SOUTH);
+
+        // Close popup using Escape
+        dialog.getRootPane().registerKeyboardAction(
+                e -> dialog.dispose(),
+                KeyStroke.getKeyStroke(
+                        java.awt.event.KeyEvent.VK_ESCAPE, 0
+                ),
+                JComponent.WHEN_IN_FOCUSED_WINDOW
+        );
+
+        dialog.setContentPane(container);
+        dialog.pack();
+        dialog.setLocationRelativeTo(frame);
+        dialog.setVisible(true);
+
+        return selected[0];
+    }
 }
