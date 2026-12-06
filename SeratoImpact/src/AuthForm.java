@@ -9,8 +9,6 @@ import java.util.Arrays;
 
 public final class AuthForm {
 
-    // ==================== CALLBACKS ====================
-
     @FunctionalInterface
     public interface LoginAction {
         void accept(String email, char[] password);
@@ -22,8 +20,6 @@ public final class AuthForm {
                     char[] password, char[] confirmation);
     }
 
-    // ==================== COLOR PALETTE ====================
-
     private static final Color BASE = new Color(0x200D1B);
     private static final Color PLUM = new Color(0x44142C);
     private static final Color WINE = new Color(0x642444);
@@ -33,14 +29,12 @@ public final class AuthForm {
     private static final Color BORDER = new Color(0xA46B8A);
     private static final Color MUTED = new Color(0xBA91A9);
 
-    // ==================== DIMENSIONS ====================
 
     private static final int AUTH_CARD_WIDTH = 480;
     private static final int AUTH_CONTENT_WIDTH = 380;
     private static final int FIELD_HEIGHT = 38;
     private static final int BUTTON_HEIGHT = 42;
 
-    // ==================== COMPONENTS ====================
 
     private JPanel mainPanel;
 
@@ -64,13 +58,9 @@ public final class AuthForm {
     private final SignupAction signupAction;
     private final Runnable guestAction;
 
-    // ==================== SCREEN IDENTIFIERS ====================
-
     private static final String WELCOME = "WELCOME";
     private static final String LOGIN = "LOGIN";
     private static final String SIGNUP = "SIGNUP";
-
-    // ==================== CONSTRUCTOR ====================
 
     public AuthForm(
             LoginAction login,
@@ -92,7 +82,6 @@ public final class AuthForm {
         buildLayout();
     }
 
-    // ==================== MAIN LAYOUT ====================
 
     private void buildLayout() {
 
@@ -105,8 +94,6 @@ public final class AuthForm {
         mainPanel.setBorder(
                 BorderFactory.createEmptyBorder(24, 30, 20, 30)
         );
-
-        // ==================== HEADER ====================
 
         JPanel heading = transparentPanel(null);
 
@@ -154,8 +141,6 @@ public final class AuthForm {
 
         mainPanel.add(headerArea, BorderLayout.NORTH);
 
-        // ==================== SCREEN CONTAINER ====================
-
         screenLayout = new CardLayout();
 
         screenContainer = transparentPanel(screenLayout);
@@ -171,8 +156,6 @@ public final class AuthForm {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
-
-    // ==================== WELCOME SCREEN ====================
 
     private JPanel createWelcomeScreen() {
 
@@ -295,7 +278,6 @@ public final class AuthForm {
         return page;
     }
 
-    // ==================== LOGIN SCREEN ====================
 
     private JPanel createLoginScreen() {
 
@@ -392,7 +374,6 @@ public final class AuthForm {
         return page;
     }
 
-    // ==================== SIGNUP SCREEN ====================
 
     private JPanel createSignupScreen() {
 
@@ -526,8 +507,6 @@ public final class AuthForm {
         return page;
     }
 
-    // ==================== SCREEN NAVIGATION ====================
-
     private void showScreen(String screen) {
 
         screenLayout.show(screenContainer, screen);
@@ -553,7 +532,6 @@ public final class AuthForm {
         screenContainer.repaint();
     }
 
-    // ==================== FORM CARD ====================
 
     private RoundedPanel createFormCard() {
 
@@ -586,8 +564,6 @@ public final class AuthForm {
         card.setMinimumSize(size);
         card.setMaximumSize(size);
     }
-
-    // ==================== FORM FIELD HELPER ====================
 
     private void addField(
             JPanel parent,
@@ -631,7 +607,6 @@ public final class AuthForm {
         parent.add(Box.createVerticalStrut(16));
     }
 
-    // ==================== TEXT FIELDS ====================
 
     private JTextField createTextField() {
 
@@ -671,7 +646,6 @@ public final class AuthForm {
         field.setOpaque(true);
     }
 
-    // ==================== BUTTON DIMENSIONS ====================
 
     private void setButtonSize(JButton button) {
 
@@ -687,7 +661,6 @@ public final class AuthForm {
         button.setAlignmentX(Component.CENTER_ALIGNMENT);
     }
 
-    // ==================== BUTTON STYLING ====================
 
     private static void styleButton(
             JButton button,
@@ -802,8 +775,6 @@ public final class AuthForm {
         );
     }
 
-    // ==================== PANEL HELPER ====================
-
     private static JPanel transparentPanel(
             LayoutManager layout
     ) {
@@ -813,8 +784,6 @@ public final class AuthForm {
 
         return panel;
     }
-
-    // ==================== LABEL HELPER ====================
 
     private static JLabel label(
             String text,
@@ -834,7 +803,7 @@ public final class AuthForm {
         return label;
     }
 
-    // ==================== DIVIDER ====================
+
 
     private static JPanel divider() {
 
@@ -849,7 +818,6 @@ public final class AuthForm {
         return line;
     }
 
-    // ==================== ROUNDED PANEL ====================
 
     private static final class RoundedPanel extends JPanel {
 
@@ -904,8 +872,6 @@ public final class AuthForm {
             g2.dispose();
         }
     }
-
-    // ==================== GET MAIN PANEL ====================
 
     public JPanel getMainPanel() {
         return mainPanel;
