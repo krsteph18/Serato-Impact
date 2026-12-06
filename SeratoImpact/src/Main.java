@@ -20,6 +20,7 @@ public final class Main {
     private final Cart cart = new Cart();
     private boolean catalogMode;
 
+
     public static void main(String[] args){
         try {UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());}
         catch (Exception ignored) { }
