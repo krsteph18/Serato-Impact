@@ -1,41 +1,913 @@
+
 import javax.swing.*;
-import java.awt.event.ActionListener;
+import javax.swing.plaf.basic.BasicButtonUI;
+import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.Arrays;
 
-/** Login and registration visuals are entirely in AuthForm.form. Java binds actions only. */
 public final class AuthForm {
-    @FunctionalInterface public interface LoginAction { void accept(String email, char[] password); }
-    @FunctionalInterface public interface SignupAction {
-        void accept(String name, String contact, String email, char[] password, char[] confirmation);
-    }
-    private JPanel mainPanel;
-    private JLabel lblTitle;
-    private JTextField txtLoginEmail, txtSignupName, txtSignupContact, txtSignupEmail;
-    private JPasswordField txtLoginPassword, txtSignupPassword, txtSignupConfirm;
-    private JButton btnLogin, btnSignup, btnGuest;
 
-    public AuthForm(LoginAction login, SignupAction signup, Runnable guest) {
-        if (mainPanel == null || btnLogin == null || btnSignup == null || btnGuest == null)
-            throw new IllegalStateException("AuthForm.form not initialized. Enable IntelliJ Swing UI Designer (binary class files).");
-        ActionListener doLogin = e -> {
-            char[] password = txtLoginPassword.getPassword();
-            try { login.accept(txtLoginEmail.getText(), password); }
-            finally { java.util.Arrays.fill(password, '\0'); txtLoginPassword.setText(""); }
-        };
-        btnLogin.addActionListener(doLogin);
-        txtLoginPassword.addActionListener(doLogin);
-        btnSignup.addActionListener(e -> {
-            char[] password = txtSignupPassword.getPassword();
-            char[] confirm = txtSignupConfirm.getPassword();
-            try {
-                signup.accept(txtSignupName.getText(), txtSignupContact.getText(),
-                        txtSignupEmail.getText(), password, confirm);
-            } finally {
-                java.util.Arrays.fill(password, '\0');
-                java.util.Arrays.fill(confirm, '\0');
-                txtSignupPassword.setText(""); txtSignupConfirm.setText("");
+    // ==================== CALLBACKS ====================
+
+    @FunctionalInterface
+    public interface LoginAction {
+        void accept(String email, char[] password);
+    }
+
+    @FunctionalInterface
+    public interface SignupAction {
+        void accept(String name, String contact, String email,
+                    char[] password, char[] confirmation);
+    }
+
+    // ==================== COLOR PALETTE ====================
+
+    private static final Color BASE = new Color(0x200D1B);
+    private static final Color PLUM = new Color(0x44142C);
+    private static final Color WINE = new Color(0x642444);
+    private static final Color MIST = new Color(0xE4E4EC);
+    private static final Color WHITE = Color.WHITE;
+    private static final Color LIGHT_WINE = new Color(0xD5ABC4);
+    private static final Color BORDER = new Color(0xA46B8A);
+    private static final Color MUTED = new Color(0xBA91A9);
+
+    // ==================== DIMENSIONS ====================
+
+    private static final int AUTH_CARD_WIDTH = 480;
+    private static final int AUTH_CONTENT_WIDTH = 380;
+    private static final int FIELD_HEIGHT = 38;
+    private static final int BUTTON_HEIGHT = 42;
+
+    // ==================== COMPONENTS ====================
+
+    private JPanel mainPanel;
+
+    private JPanel screenContainer;
+    private CardLayout screenLayout;
+
+    private JTextField txtLoginEmail;
+    private JPasswordField txtLoginPassword;
+
+    private JTextField txtSignupName;
+    private JTextField txtSignupContact;
+    private JTextField txtSignupEmail;
+
+    private JPasswordField txtSignupPassword;
+    private JPasswordField txtSignupConfirm;
+
+    private JButton btnLogin;
+    private JButton btnSignup;
+
+    private final LoginAction loginAction;
+    private final SignupAction signupAction;
+    private final Runnable guestAction;
+
+    // ==================== SCREEN IDENTIFIERS ====================
+
+    private static final String WELCOME = "WELCOME";
+    private static final String LOGIN = "LOGIN";
+    private static final String SIGNUP = "SIGNUP";
+
+    // ==================== CONSTRUCTOR ====================
+
+    public AuthForm(
+            LoginAction login,
+            SignupAction signup,
+            Runnable guest
+    ) {
+
+        this.loginAction = login;
+        this.signupAction = signup;
+        this.guestAction = guest;
+
+        if (mainPanel == null) {
+            throw new IllegalStateException(
+                    "AuthForm.form not initialized. " +
+                            "Check the mainPanel field binding."
+            );
+        }
+
+        buildLayout();
+    }
+
+    // ==================== MAIN LAYOUT ====================
+
+    private void buildLayout() {
+
+        mainPanel.removeAll();
+
+        mainPanel.setLayout(new BorderLayout(0, 12));
+        mainPanel.setBackground(BASE);
+        mainPanel.setOpaque(true);
+
+        mainPanel.setBorder(
+                BorderFactory.createEmptyBorder(24, 30, 20, 30)
+        );
+
+        // ==================== HEADER ====================
+
+        JPanel heading = transparentPanel(null);
+
+        heading.setLayout(
+                new BoxLayout(heading, BoxLayout.Y_AXIS)
+        );
+
+        JLabel brand = label(
+                "SERATO IMPACT",
+                LIGHT_WINE,
+                Font.BOLD,
+                13
+        );
+
+        JLabel title = label(
+                "Digital Binders",
+                WHITE,
+                Font.BOLD,
+                26
+        );
+
+        JLabel subtitle = label(
+                "Your collection, all in one place.",
+                MIST,
+                Font.PLAIN,
+                13
+        );
+
+        brand.setAlignmentX(Component.LEFT_ALIGNMENT);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        heading.add(brand);
+        heading.add(Box.createVerticalStrut(3));
+        heading.add(title);
+        heading.add(Box.createVerticalStrut(3));
+        heading.add(subtitle);
+
+        JPanel headerArea = transparentPanel(
+                new BorderLayout(0, 12)
+        );
+
+        headerArea.add(heading, BorderLayout.CENTER);
+        headerArea.add(divider(), BorderLayout.SOUTH);
+
+        mainPanel.add(headerArea, BorderLayout.NORTH);
+
+        // ==================== SCREEN CONTAINER ====================
+
+        screenLayout = new CardLayout();
+
+        screenContainer = transparentPanel(screenLayout);
+
+        screenContainer.add(createWelcomeScreen(), WELCOME);
+        screenContainer.add(createLoginScreen(), LOGIN);
+        screenContainer.add(createSignupScreen(), SIGNUP);
+
+        mainPanel.add(screenContainer, BorderLayout.CENTER);
+
+        screenLayout.show(screenContainer, WELCOME);
+
+        mainPanel.revalidate();
+        mainPanel.repaint();
+    }
+
+    // ==================== WELCOME SCREEN ====================
+
+    private JPanel createWelcomeScreen() {
+
+        JPanel page = transparentPanel(
+                new GridBagLayout()
+        );
+
+        RoundedPanel card = new RoundedPanel(
+                PLUM, null, 22
+        );
+
+        card.setLayout(
+                new BoxLayout(card, BoxLayout.Y_AXIS)
+        );
+
+        card.setBorder(
+                BorderFactory.createEmptyBorder(35, 45, 35, 45)
+        );
+
+        // Heading
+
+        JLabel welcome = label(
+                "WELCOME TO SERATO IMPACT",
+                LIGHT_WINE,
+                Font.BOLD,
+                12
+        );
+
+        JLabel title = label(
+                "Your collection starts here.",
+                WHITE,
+                Font.BOLD,
+                23
+        );
+
+        JLabel description = label(
+                "<html><div style='text-align:center;'>" +
+                        "Manage your binders, discover cards, and " +
+                        "connect with fellow collectors." +
+                        "</div></html>",
+                MIST,
+                Font.PLAIN,
+                13
+        );
+
+        welcome.setAlignmentX(Component.CENTER_ALIGNMENT);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        description.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Buttons
+
+        JButton login = new JButton("LOG IN");
+        JButton signup = new JButton("CREATE AN ACCOUNT");
+
+        styleButton(login, true);
+        styleButton(signup, false);
+
+        setButtonSize(login);
+        setButtonSize(signup);
+
+        login.addActionListener(e -> showScreen(LOGIN));
+        signup.addActionListener(e -> showScreen(SIGNUP));
+
+        // Guest option as clickable text
+
+        JLabel lblGuest = label(
+                "Browse public binders as guest",
+                LIGHT_WINE,
+                Font.PLAIN,
+                12
+        );
+
+        lblGuest.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        lblGuest.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
+
+        lblGuest.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                guestAction.run();
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                lblGuest.setForeground(WHITE);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                lblGuest.setForeground(LIGHT_WINE);
             }
         });
-        btnGuest.addActionListener(e -> guest.run());
+
+        // Add components
+
+        card.add(welcome);
+        card.add(Box.createVerticalStrut(12));
+
+        card.add(title);
+        card.add(Box.createVerticalStrut(10));
+
+        card.add(description);
+        card.add(Box.createVerticalStrut(35));
+
+        card.add(login);
+        card.add(Box.createVerticalStrut(12));
+
+        card.add(signup);
+        card.add(Box.createVerticalStrut(20));
+
+        card.add(lblGuest);
+
+        setCardSize(card, 390);
+
+        page.add(card);
+
+        return page;
     }
-    public JPanel getMainPanel() { return mainPanel; }
+
+    // ==================== LOGIN SCREEN ====================
+
+    private JPanel createLoginScreen() {
+
+        JPanel page = transparentPanel(
+                new GridBagLayout()
+        );
+
+        RoundedPanel card = createFormCard();
+
+        JLabel title = label(
+                "SIGN IN",
+                WHITE,
+                Font.BOLD,
+                22
+        );
+
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Fields
+
+        txtLoginEmail = createTextField();
+        txtLoginPassword = createPasswordField();
+
+        // Buttons
+
+        btnLogin = new JButton("LOG IN");
+
+        JButton btnBack = new JButton("‹ Back");
+        JButton btnSwitch = new JButton("Don't have an account? Sign up");
+
+        styleButton(btnLogin, true);
+        styleButton(btnBack, false);
+        styleButton(btnSwitch, false);
+
+        setButtonSize(btnLogin);
+        setButtonSize(btnBack);
+        setButtonSize(btnSwitch);
+
+        // Login action
+
+        btnLogin.addActionListener(e -> {
+
+            char[] password = txtLoginPassword.getPassword();
+
+            try {
+
+                loginAction.accept(
+                        txtLoginEmail.getText().trim(),
+                        password
+                );
+
+            } finally {
+
+                Arrays.fill(password, '\0');
+                txtLoginPassword.setText("");
+            }
+        });
+
+        txtLoginPassword.addActionListener(e ->
+                btnLogin.doClick()
+        );
+
+        // Navigation
+
+        btnBack.addActionListener(e ->
+                showScreen(WELCOME)
+        );
+
+        btnSwitch.addActionListener(e ->
+                showScreen(SIGNUP)
+        );
+
+        // Layout
+
+        card.add(title);
+        card.add(Box.createVerticalStrut(25));
+
+        addField(card, "Email address", txtLoginEmail);
+        addField(card, "Password", txtLoginPassword);
+
+        card.add(Box.createVerticalStrut(10));
+        card.add(btnLogin);
+
+        card.add(Box.createVerticalStrut(15));
+        card.add(btnSwitch);
+
+        card.add(Box.createVerticalStrut(10));
+        card.add(btnBack);
+
+        setCardSize(card, 440);
+
+        page.add(card);
+
+        return page;
+    }
+
+    // ==================== SIGNUP SCREEN ====================
+
+    private JPanel createSignupScreen() {
+
+        JPanel page = transparentPanel(
+                new GridBagLayout()
+        );
+
+        RoundedPanel card = createFormCard();
+
+        JLabel title = label(
+                "CREATE AN ACCOUNT",
+                WHITE,
+                Font.BOLD,
+                22
+        );
+
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Fields
+
+        txtSignupName = createTextField();
+        txtSignupContact = createTextField();
+        txtSignupEmail = createTextField();
+
+        txtSignupPassword = createPasswordField();
+        txtSignupConfirm = createPasswordField();
+
+        // Buttons
+
+        btnSignup = new JButton("SIGN UP");
+
+        JButton btnBack = new JButton("‹ Back");
+
+        JButton btnSwitch = new JButton(
+                "Already have an account? Log in"
+        );
+
+        styleButton(btnSignup, true);
+        styleButton(btnBack, false);
+        styleButton(btnSwitch, false);
+
+        setButtonSize(btnSignup);
+        setButtonSize(btnBack);
+        setButtonSize(btnSwitch);
+
+        // Signup action
+
+        btnSignup.addActionListener(e -> {
+
+            char[] password = txtSignupPassword.getPassword();
+            char[] confirm = txtSignupConfirm.getPassword();
+
+            try {
+
+                signupAction.accept(
+                        txtSignupName.getText().trim(),
+                        txtSignupContact.getText().trim(),
+                        txtSignupEmail.getText().trim(),
+                        password,
+                        confirm
+                );
+
+            } finally {
+
+                Arrays.fill(password, '\0');
+                Arrays.fill(confirm, '\0');
+
+                txtSignupPassword.setText("");
+                txtSignupConfirm.setText("");
+            }
+        });
+
+        // Navigation
+
+        btnBack.addActionListener(e ->
+                showScreen(WELCOME)
+        );
+
+        btnSwitch.addActionListener(e ->
+                showScreen(LOGIN)
+        );
+
+        // Layout
+
+        card.add(title);
+        card.add(Box.createVerticalStrut(18));
+
+        addField(
+                card,
+                "Seller / collector display name",
+                txtSignupName
+        );
+
+        addField(
+                card,
+                "Contact (phone or email shown to buyers)",
+                txtSignupContact
+        );
+
+        addField(
+                card,
+                "Login email (private)",
+                txtSignupEmail
+        );
+
+        addField(
+                card,
+                "Password (8+ characters)",
+                txtSignupPassword
+        );
+
+        addField(
+                card,
+                "Confirm password",
+                txtSignupConfirm
+        );
+
+        card.add(Box.createVerticalStrut(5));
+        card.add(btnSignup);
+
+        card.add(Box.createVerticalStrut(12));
+        card.add(btnSwitch);
+
+        card.add(Box.createVerticalStrut(10));
+        card.add(btnBack);
+
+        setCardSize(card, 650);
+
+        page.add(card);
+
+        return page;
+    }
+
+    // ==================== SCREEN NAVIGATION ====================
+
+    private void showScreen(String screen) {
+
+        screenLayout.show(screenContainer, screen);
+
+        // Clear password fields when leaving a screen.
+
+        if (!LOGIN.equals(screen) && txtLoginPassword != null) {
+            txtLoginPassword.setText("");
+        }
+
+        if (!SIGNUP.equals(screen)) {
+
+            if (txtSignupPassword != null) {
+                txtSignupPassword.setText("");
+            }
+
+            if (txtSignupConfirm != null) {
+                txtSignupConfirm.setText("");
+            }
+        }
+
+        screenContainer.revalidate();
+        screenContainer.repaint();
+    }
+
+    // ==================== FORM CARD ====================
+
+    private RoundedPanel createFormCard() {
+
+        RoundedPanel card = new RoundedPanel(
+                PLUM, BORDER, 18
+        );
+
+        card.setLayout(
+                new BoxLayout(card, BoxLayout.Y_AXIS)
+        );
+
+        card.setBorder(
+                BorderFactory.createEmptyBorder(28, 45, 28, 45)
+        );
+
+        return card;
+    }
+
+    private void setCardSize(
+            RoundedPanel card,
+            int height
+    ) {
+
+        Dimension size = new Dimension(
+                AUTH_CARD_WIDTH,
+                height
+        );
+
+        card.setPreferredSize(size);
+        card.setMinimumSize(size);
+        card.setMaximumSize(size);
+    }
+
+    // ==================== FORM FIELD HELPER ====================
+
+    private void addField(
+            JPanel parent,
+            String name,
+            JComponent field
+    ) {
+
+        JLabel fieldLabel = label(
+                name,
+                MIST,
+                Font.PLAIN,
+                12
+        );
+
+        fieldLabel.setHorizontalAlignment(SwingConstants.LEFT);
+        fieldLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        Dimension labelSize = new Dimension(
+                AUTH_CONTENT_WIDTH,
+                18
+        );
+
+        fieldLabel.setPreferredSize(labelSize);
+        fieldLabel.setMinimumSize(labelSize);
+        fieldLabel.setMaximumSize(labelSize);
+
+        Dimension fieldSize = new Dimension(
+                AUTH_CONTENT_WIDTH,
+                FIELD_HEIGHT
+        );
+
+        field.setPreferredSize(fieldSize);
+        field.setMinimumSize(fieldSize);
+        field.setMaximumSize(fieldSize);
+
+        field.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        parent.add(fieldLabel);
+        parent.add(Box.createVerticalStrut(7));
+        parent.add(field);
+        parent.add(Box.createVerticalStrut(16));
+    }
+
+    // ==================== TEXT FIELDS ====================
+
+    private JTextField createTextField() {
+
+        JTextField field = new JTextField();
+
+        styleTextField(field);
+
+        return field;
+    }
+
+    private JPasswordField createPasswordField() {
+
+        JPasswordField field = new JPasswordField();
+
+        styleTextField(field);
+
+        return field;
+    }
+
+    private void styleTextField(JTextField field) {
+
+        field.setFont(
+                new Font("SansSerif", Font.PLAIN, 13)
+        );
+
+        field.setForeground(PLUM);
+        field.setBackground(LIGHT_WINE);
+        field.setCaretColor(PLUM);
+
+        field.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER, 1),
+                        BorderFactory.createEmptyBorder(7, 10, 7, 10)
+                )
+        );
+
+        field.setOpaque(true);
+    }
+
+    // ==================== BUTTON DIMENSIONS ====================
+
+    private void setButtonSize(JButton button) {
+
+        Dimension size = new Dimension(
+                AUTH_CONTENT_WIDTH,
+                BUTTON_HEIGHT
+        );
+
+        button.setPreferredSize(size);
+        button.setMinimumSize(size);
+        button.setMaximumSize(size);
+
+        button.setAlignmentX(Component.CENTER_ALIGNMENT);
+    }
+
+    // ==================== BUTTON STYLING ====================
+
+    private static void styleButton(
+            JButton button,
+            boolean primary
+    ) {
+
+        button.setUI(new BasicButtonUI() {
+
+            @Override
+            public void paint(Graphics g, JComponent c) {
+
+                Graphics2D g2 = (Graphics2D) g.create();
+
+                g2.setRenderingHint(
+                        RenderingHints.KEY_ANTIALIASING,
+                        RenderingHints.VALUE_ANTIALIAS_ON
+                );
+
+                ButtonModel model = button.getModel();
+
+                Color fill;
+
+                if (!button.isEnabled()) {
+                    fill = WINE.darker();
+
+                } else if (primary) {
+                    fill = model.isRollover() ? WHITE : MIST;
+
+                } else if (model.isPressed()) {
+                    fill = WINE;
+
+                } else if (model.isRollover()) {
+                    fill = PLUM;
+
+                } else {
+                    fill = BASE;
+                }
+
+                g2.setColor(fill);
+
+                g2.fillRoundRect(
+                        0,
+                        0,
+                        c.getWidth() - 1,
+                        c.getHeight() - 1,
+                        12,
+                        12
+                );
+
+                if (!primary && button.isEnabled()) {
+
+                    g2.setColor(BORDER);
+
+                    g2.drawRoundRect(
+                            0,
+                            0,
+                            c.getWidth() - 1,
+                            c.getHeight() - 1,
+                            12,
+                            12
+                    );
+                }
+
+                g2.dispose();
+
+                super.paint(g, c);
+            }
+
+            @Override
+            protected void paintText(
+                    Graphics g,
+                    AbstractButton b,
+                    Rectangle r,
+                    String text
+            ) {
+
+                FontMetrics fm = g.getFontMetrics();
+
+                g.setColor(
+                        b.isEnabled()
+                                ? (primary ? PLUM : WHITE)
+                                : MUTED
+                );
+
+                g.drawString(
+                        text,
+                        r.x,
+                        r.y + fm.getAscent()
+                );
+            }
+        });
+
+        button.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.BOLD,
+                        12
+                )
+        );
+
+        button.setBorder(
+                BorderFactory.createEmptyBorder(9, 16, 9, 16)
+        );
+
+        button.setContentAreaFilled(false);
+        button.setOpaque(false);
+        button.setFocusPainted(false);
+        button.setRolloverEnabled(true);
+
+        button.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
+    }
+
+    // ==================== PANEL HELPER ====================
+
+    private static JPanel transparentPanel(
+            LayoutManager layout
+    ) {
+
+        JPanel panel = new JPanel(layout);
+        panel.setOpaque(false);
+
+        return panel;
+    }
+
+    // ==================== LABEL HELPER ====================
+
+    private static JLabel label(
+            String text,
+            Color color,
+            int style,
+            int size
+    ) {
+
+        JLabel label = new JLabel(text);
+
+        label.setForeground(color);
+
+        label.setFont(
+                new Font("SansSerif", style, size)
+        );
+
+        return label;
+    }
+
+    // ==================== DIVIDER ====================
+
+    private static JPanel divider() {
+
+        JPanel line = new JPanel();
+
+        line.setBackground(BORDER);
+
+        line.setPreferredSize(
+                new Dimension(1, 1)
+        );
+
+        return line;
+    }
+
+    // ==================== ROUNDED PANEL ====================
+
+    private static final class RoundedPanel extends JPanel {
+
+        private final Color fill;
+        private final Color outline;
+        private final int arc;
+
+        RoundedPanel(
+                Color fill,
+                Color outline,
+                int arc
+        ) {
+
+            this.fill = fill;
+            this.outline = outline;
+            this.arc = arc;
+
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+
+            super.paintComponent(g);
+
+            Graphics2D g2 = (Graphics2D) g.create();
+
+            g2.setRenderingHint(
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            Shape shape = new RoundRectangle2D.Float(
+                    0.5f,
+                    0.5f,
+                    getWidth() - 1f,
+                    getHeight() - 1f,
+                    arc,
+                    arc
+            );
+
+            g2.setColor(fill);
+            g2.fill(shape);
+
+            if (outline != null) {
+
+                g2.setColor(outline);
+                g2.setStroke(new BasicStroke(1f));
+                g2.draw(shape);
+            }
+
+            g2.dispose();
+        }
+    }
+
+    // ==================== GET MAIN PANEL ====================
+
+    public JPanel getMainPanel() {
+        return mainPanel;
+    }
 }

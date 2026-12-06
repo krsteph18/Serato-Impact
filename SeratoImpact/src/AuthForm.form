@@ -1,15 +1,227 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="AuthForm">
-<grid id="ui_auth_root" binding="mainPanel" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="12">
-<margin top="25" left="20" bottom="25" right="20"/>
-<constraints><xy x="20" y="20" width="980" height="740"/></constraints>
-<properties><background color="-724500"/><opaque value="true"/><preferredSize width="980" height="740"/></properties><border type="none"/>
-<children><component id="ui_auth_heading" class="javax.swing.JLabel" binding="lblTitle"><constraints><grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="SERATO IMPACT  |  DIGITAL BINDERS"/><horizontalAlignment value="0"/><font name="Arial" size="24" style="1"/><foreground color="-14145496"/></properties></component><grid id="ui_auth_cols" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="true" same-size-vertically="false" hgap="18" vgap="0"><margin top="10" left="18" bottom="10" right="18"/><constraints><grid row="1" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/></constraints><properties><background color="-724500"/><opaque value="true"/></properties><border type="none"/><children><grid id="ui_loginPanel" layout-manager="GridLayoutManager" row-count="6" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="12">
- <margin top="22" left="24" bottom="22" right="24"/>
- <constraints><grid row="0" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/></constraints>
- <properties><background color="-1"/><opaque value="true"/></properties><border type="none"/>
- <children><component id="ui_loginHeading" class="javax.swing.JLabel"><constraints><grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="SIGN IN"/><foreground color="-10204356"/><font name="Arial" size="20" style="1"/></properties></component><component id="ui_loginEmailLabel" class="javax.swing.JLabel"><constraints><grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="Email address"/><foreground color="-10204356"/><font name="Arial" size="14" style="0"/></properties></component><component id="ui_loginEmail" class="javax.swing.JTextField" binding="txtLoginEmail"><constraints><grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><foreground color="-14145496"/><background color="-1"/></properties></component><component id="ui_loginPasswordLabel" class="javax.swing.JLabel"><constraints><grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="Password"/><foreground color="-10204356"/><font name="Arial" size="14" style="0"/></properties></component><component id="ui_loginPassword" class="javax.swing.JPasswordField" binding="txtLoginPassword"><constraints><grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><foreground color="-14145496"/><background color="-1"/></properties></component><component id="ui_loginButton" class="javax.swing.JButton" binding="btnLogin"><constraints><grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="LOG IN"/><font name="Arial" size="13" style="1"/></properties></component></children></grid><grid id="ui_signupPanel" layout-manager="GridLayoutManager" row-count="12" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="12">
- <margin top="22" left="24" bottom="22" right="24"/>
- <constraints><grid row="0" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/></constraints>
- <properties><background color="-1"/><opaque value="true"/></properties><border type="none"/>
- <children><component id="ui_signupHeading" class="javax.swing.JLabel"><constraints><grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="CREATE AN ACCOUNT"/><foreground color="-10204356"/><font name="Arial" size="20" style="1"/></properties></component><component id="ui_signupNameLabel" class="javax.swing.JLabel"><constraints><grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="Seller / collector display name"/><foreground color="-10204356"/><font name="Arial" size="14" style="0"/></properties></component><component id="ui_signupName" class="javax.swing.JTextField" binding="txtSignupName"><constraints><grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><foreground color="-14145496"/><background color="-1"/></properties></component><component id="ui_signupContactLabel" class="javax.swing.JLabel"><constraints><grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="Contact (phone or email shown to buyers)"/><foreground color="-10204356"/><font name="Arial" size="14" style="0"/></properties></component><component id="ui_signupContact" class="javax.swing.JTextField" binding="txtSignupContact"><constraints><grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><foreground color="-14145496"/><background color="-1"/></properties></component><component id="ui_signupEmailLabel" class="javax.swing.JLabel"><constraints><grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="Login email (private)"/><foreground color="-10204356"/><font name="Arial" size="14" style="0"/></properties></component><component id="ui_signupEmail" class="javax.swing.JTextField" binding="txtSignupEmail"><constraints><grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><foreground color="-14145496"/><background color="-1"/></properties></component><component id="ui_signupPasswordLabel" class="javax.swing.JLabel"><constraints><grid row="7" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="Password (8+ characters)"/><foreground color="-10204356"/><font name="Arial" size="14" style="0"/></properties></component><component id="ui_signupPassword" class="javax.swing.JPasswordField" binding="txtSignupPassword"><constraints><grid row="8" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><foreground color="-14145496"/><background color="-1"/></properties></component><component id="ui_signupConfirmLabel" class="javax.swing.JLabel"><constraints><grid row="9" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="Confirm password"/><foreground color="-10204356"/><font name="Arial" size="14" style="0"/></properties></component><component id="ui_signupConfirm" class="javax.swing.JPasswordField" binding="txtSignupConfirm"><constraints><grid row="10" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><foreground color="-14145496"/><background color="-1"/></properties></component><component id="ui_signupButton" class="javax.swing.JButton" binding="btnSignup"><constraints><grid row="11" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="SIGN UP"/><font name="Arial" size="13" style="1"/></properties></component></children></grid></children></grid><component id="ui_guest" class="javax.swing.JButton" binding="btnGuest"><constraints><grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><text value="BROWSE PUBLIC BINDERS AS GUEST"/><font name="Arial" size="13" style="1"/></properties></component></children></grid></form>
+  <grid id="ui_auth_root" binding="mainPanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="12">
+    <margin top="25" left="20" bottom="25" right="20"/>
+    <constraints>
+      <xy x="20" y="20" width="980" height="740"/>
+    </constraints>
+    <properties>
+      <background color="-14874087"/>
+      <opaque value="true"/>
+      <preferredSize width="980" height="740"/>
+    </properties>
+    <border type="none"/>
+    <children>
+      <grid id="ui_auth_cols" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="true" same-size-vertically="false" hgap="18" vgap="0">
+        <margin top="10" left="18" bottom="10" right="18"/>
+        <constraints>
+          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <background color="-14874087"/>
+          <opaque value="true"/>
+        </properties>
+        <border type="none"/>
+        <children>
+          <grid id="ui_loginPanel" layout-manager="GridLayoutManager" row-count="6" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="12">
+            <margin top="22" left="24" bottom="22" right="24"/>
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <background color="-12315604"/>
+              <opaque value="true"/>
+            </properties>
+            <border type="none"/>
+            <children>
+              <component id="ui_loginHeading" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="20" style="1"/>
+                  <foreground color="-1"/>
+                  <text value="SIGN IN"/>
+                </properties>
+              </component>
+              <component id="ui_loginEmailLabel" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="14" style="0"/>
+                  <foreground color="-2774076"/>
+                  <text value="Email address"/>
+                </properties>
+              </component>
+              <component id="ui_loginEmail" class="javax.swing.JTextField" binding="txtLoginEmail">
+                <constraints>
+                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <background color="-2774076"/>
+                  <foreground color="-14874087"/>
+                </properties>
+              </component>
+              <component id="ui_loginPasswordLabel" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="14" style="0"/>
+                  <foreground color="-2774076"/>
+                  <text value="Password"/>
+                </properties>
+              </component>
+              <component id="ui_loginPassword" class="javax.swing.JPasswordField" binding="txtLoginPassword">
+                <constraints>
+                  <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <background color="-2774076"/>
+                  <foreground color="-14874087"/>
+                </properties>
+              </component>
+              <component id="ui_loginButton" class="javax.swing.JButton" binding="btnLogin">
+                <constraints>
+                  <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="13" style="1"/>
+                  <text value="LOG IN"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
+          <grid id="ui_signupPanel" layout-manager="GridLayoutManager" row-count="12" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="12">
+            <margin top="22" left="24" bottom="22" right="24"/>
+            <constraints>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <background color="-12315604"/>
+              <opaque value="true"/>
+            </properties>
+            <border type="none"/>
+            <children>
+              <component id="ui_signupHeading" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="20" style="1"/>
+                  <foreground color="-1"/>
+                  <text value="CREATE AN ACCOUNT"/>
+                </properties>
+              </component>
+              <component id="ui_signupNameLabel" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="14" style="0"/>
+                  <foreground color="-2774076"/>
+                  <text value="Seller / collector display name"/>
+                </properties>
+              </component>
+              <component id="ui_signupName" class="javax.swing.JTextField" binding="txtSignupName">
+                <constraints>
+                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <background color="-2774076"/>
+                  <foreground color="-14874087"/>
+                </properties>
+              </component>
+              <component id="ui_signupContactLabel" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="14" style="0"/>
+                  <foreground color="-2774076"/>
+                  <text value="Contact (phone or email shown to buyers)"/>
+                </properties>
+              </component>
+              <component id="ui_signupContact" class="javax.swing.JTextField" binding="txtSignupContact">
+                <constraints>
+                  <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <background color="-2774076"/>
+                  <foreground color="-14874087"/>
+                </properties>
+              </component>
+              <component id="ui_signupEmailLabel" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="14" style="0"/>
+                  <foreground color="-2774076"/>
+                  <text value="Login email (private)"/>
+                </properties>
+              </component>
+              <component id="ui_signupEmail" class="javax.swing.JTextField" binding="txtSignupEmail">
+                <constraints>
+                  <grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <background color="-2774076"/>
+                  <foreground color="-14874087"/>
+                </properties>
+              </component>
+              <component id="ui_signupPasswordLabel" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="7" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="14" style="0"/>
+                  <foreground color="-2774076"/>
+                  <text value="Password (8+ characters)"/>
+                </properties>
+              </component>
+              <component id="ui_signupPassword" class="javax.swing.JPasswordField" binding="txtSignupPassword">
+                <constraints>
+                  <grid row="8" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <background color="-2774076"/>
+                  <foreground color="-14874087"/>
+                </properties>
+              </component>
+              <component id="ui_signupConfirmLabel" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="9" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="14" style="0"/>
+                  <foreground color="-2774076"/>
+                  <text value="Confirm password"/>
+                </properties>
+              </component>
+              <component id="ui_signupConfirm" class="javax.swing.JPasswordField" binding="txtSignupConfirm">
+                <constraints>
+                  <grid row="10" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <background color="-2774076"/>
+                  <foreground color="-14874087"/>
+                </properties>
+              </component>
+              <component id="ui_signupButton" class="javax.swing.JButton" binding="btnSignup">
+                <constraints>
+                  <grid row="11" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="13" style="1"/>
+                  <text value="SIGN UP"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
+        </children>
+      </grid>
+    </children>
+  </grid>
+</form>
