@@ -34,7 +34,7 @@ public final class AuthForm {
 
 
     // 1.0 = fully visible wallpaper (0% transparency).
-    private static final float BACKGROUND_OPACITY = 0.10f;
+    private static final float BACKGROUND_OPACITY = 0.05f;
     private static final int AUTH_CARD_WIDTH = 480;
     private static final int AUTH_CONTENT_WIDTH = 380;
     private static final int FIELD_HEIGHT = 38;
