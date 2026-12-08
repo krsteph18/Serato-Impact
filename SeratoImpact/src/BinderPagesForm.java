@@ -60,6 +60,7 @@ public final class BinderPagesForm {
     private Binder binder;
     private boolean sellerMode;
     private boolean catalogMode;
+    private boolean catalogManager;
     private int currentPage;
 
     private final Consumer<InventoryItem> onOpenCard;
@@ -358,6 +359,8 @@ public final class BinderPagesForm {
         rightPanel.add(btnAddCard);
 
         // Add Card and View Cart are mutually exclusive in setBinder().
+        // Reserve enough width for the longer reference-card action too.
+        btnAddCard.setText("+ Add reference card");
         int sideWidth = Math.max(
                 btnBackToBinders.getPreferredSize().width,
                 Math.max(btnAddCard.getPreferredSize().width,
@@ -368,6 +371,7 @@ public final class BinderPagesForm {
                 Math.max(btnAddCard.getPreferredSize().height,
                         btnViewCart.getPreferredSize().height)
         );
+        btnAddCard.setText("+ Add card");
         Dimension sideSize = new Dimension(sideWidth, sideHeight);
         leftPanel.setPreferredSize(sideSize);
         rightPanel.setPreferredSize(new Dimension(sideSize));
@@ -396,18 +400,32 @@ public final class BinderPagesForm {
     // ==================== BINDER MANAGEMENT ====================
 
     public void setBinder(Binder binder, boolean sellerMode, boolean catalogMode) {
+        setBinder(binder, sellerMode, catalogMode, false);
+    }
+
+    public void setBinder(Binder binder, boolean sellerMode, boolean catalogMode,
+                          boolean catalogManager) {
 
         this.binder = binder;
         this.sellerMode = sellerMode;
         this.catalogMode = catalogMode;
+        this.catalogManager = catalogMode && catalogManager;
         // Reuse the cover's image; never randomize on page turns or repaint.
         pageBackground = BinderCoverForm.backgroundFor(binder, catalogMode);
 
         currentPage = 0;
 
-        btnAddCard.setVisible(sellerMode && !catalogMode);
+        btnAddCard.setText(this.catalogManager ? "+ Add reference card" : "+ Add card");
+        btnAddCard.setVisible(this.catalogManager || (sellerMode && !catalogMode));
         btnViewCart.setVisible(!sellerMode && !catalogMode);
 
+        displayPage();
+    }
+
+    public void refreshCatalogBinder(Binder updated, boolean showLastPage) {
+        if (!catalogMode || updated == null) return;
+        binder = updated;
+        if (showLastPage) currentPage = getTotalPages() - 1;
         displayPage();
     }
 
@@ -454,7 +472,7 @@ public final class BinderPagesForm {
 
         lblSection.setText(
                 "SERATO IMPACT / " +
-                        (catalogMode ? "CARD CATALOG" : (sellerMode ? "MY COLLECTION" : "FOR SALE"))
+                        (catalogManager ? "CATALOG MANAGEMENT" : (catalogMode ? "CARD CATALOG" : (sellerMode ? "MY COLLECTION" : "FOR SALE")))
         );
 
         int start = currentPage * PAGE_SIZE;
@@ -718,7 +736,7 @@ public final class BinderPagesForm {
 
         String price = "";
 
-        if (item.isAvailableForSale() &&
+        if (!catalogMode && item.isAvailableForSale() &&
                 item.getListing() != null &&
                 item.getListing().getPrice() != null) {
 

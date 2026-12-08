@@ -19,6 +19,9 @@ public final class Main {
     private AuthenticationService authentication;
     private final Cart cart = new Cart();
     private boolean catalogMode;
+    // Only this authenticated account can manage the reference catalog.
+    private static final String CATALOG_MANAGERS =
+            "paradero@gmail.com,roden@gmail.com,montanes@gmail.com";
 
 
     public static void main(String[] args){
@@ -38,8 +41,8 @@ public final class Main {
             try { repository.backupBeforeMigration(); }
             catch (IOException ex) {
                 JOptionPane.showMessageDialog(null,
-                    "The saved marketplace could not be backed up, so migration was not saved:\n" + ex.getMessage(),
-                    "Data Backup Failed", JOptionPane.ERROR_MESSAGE);
+                        "The saved marketplace could not be backed up, so migration was not saved:\n" + ex.getMessage(),
+                        "Data Backup Failed", JOptionPane.ERROR_MESSAGE);
                 return;
             }
             save();
@@ -138,7 +141,7 @@ public final class Main {
     }
     private void showPages() {
         if (currentBinder == null) { showHome(); return; }
-        pages.setBinder(currentBinder, sellerMode && !catalogMode, catalogMode);
+        pages.setBinder(currentBinder, sellerMode && !catalogMode, catalogMode, canManageCatalog());
         navigation.show(screens, "PAGES");
     }
     private void toggleMode(){
@@ -150,6 +153,29 @@ public final class Main {
     }
     private boolean canManage(){return sellerMode && !catalogMode && currentSeller!=null && currentBinder!=null &&
             currentBinder.getOwnerId().equals(currentSeller.getUserId());}
+    private boolean canManageCatalog() {
+        if (!catalogMode || currentSeller == null || currentBinder == null
+                || !marketplace.isCatalogBinder(currentBinder)) return false;
+        for (Account account : marketplace.getAccounts()) {
+            if (!currentSeller.getUserId().equals(account.getOwnerId())) continue;
+            for (String email : CATALOG_MANAGERS.split(",")) {
+                if (!email.isBlank() && account.getEmail().equalsIgnoreCase(email.trim())) return true;
+            }
+        }
+        return false;
+    }
+
+    private String referenceCategory() {
+        return Marketplace.normalizeCategory(currentBinder.getName());
+    }
+
+    private void refreshCatalogPages(boolean showLastPage) {
+        // Catalog binders are virtual snapshots; rebuild after every mutation.
+        currentBinder = marketplace.catalogBinder(referenceCategory());
+        home.refresh();
+        pages.refreshCatalogBinder(currentBinder, showLastPage);
+    }
+
     private void createBinder(){
         if(!sellerMode)return;
         BinderEditorForm editor=BinderEditorForm.show(frame,null);
@@ -175,6 +201,17 @@ public final class Main {
         marketplace.removeBinder(currentBinder);currentBinder=null;save();showHome();
     }
     private void addCard() {
+        if (catalogMode) {
+            if (!canManageCatalog()) return;
+            CardEditorForm editor = CardEditorForm.showReference(frame, null, referenceCategory());
+            if (editor == null) return;
+            try {
+                marketplace.addReferenceCard(editor.createReferenceCard());
+                save();
+                refreshCatalogPages(true);
+            } catch (IOException | IllegalArgumentException ex) { error(ex); }
+            return;
+        }
 
         if (!canManage()) return;
 
@@ -202,11 +239,31 @@ public final class Main {
         Card card = item.getCard();
         JPanel details = new CardDetailsForm(item, owner).getPanel();
         if (catalogMode) {
-            showStyledCardDialog(
-                    details,
-                    "Catalog Card — Not For Sale",
-                    "Close"
-            );
+            if (!canManageCatalog()) {
+                showStyledCardDialog(details, "Catalog Card — Not For Sale", "Close");
+                return;
+            }
+            int option = showStyledCardDialog(details, "Reference Card Details",
+                    "Edit card", "Remove card", "Close");
+            if (option == 0 && canManageCatalog()) {
+                CardEditorForm editor = CardEditorForm.showReference(frame, item, referenceCategory());
+                if (editor != null) {
+                    try {
+                        marketplace.replaceReferenceCard(card, editor.createReferenceCard());
+                        save();
+                        refreshCatalogPages(false);
+                    } catch (IOException | IllegalArgumentException ex) { error(ex); }
+                }
+            } else if (option == 1 && canManageCatalog()) {
+                int confirmation = JOptionPane.showConfirmDialog(frame,
+                        "Remove '" + card.getName() + "' from the reference catalog?\nSeller inventory will not be removed.",
+                        "Remove Reference Card", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                if (confirmation == JOptionPane.YES_OPTION) {
+                    marketplace.removeReferenceCard(card);
+                    save();
+                    refreshCatalogPages(false);
+                }
+            }
             return;
         }
         if (!sellerMode) {

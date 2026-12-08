@@ -3,6 +3,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
 public final class Marketplace implements Searchable, Serializable {
     private static final long serialVersionUID = 1L;
     private final List<User> sellers = new ArrayList<>();
@@ -14,6 +16,8 @@ public final class Marketplace implements Searchable, Serializable {
     // Global card definitions have no owner, sale price, or inventory quantity.
     // Non-final so marketplaces serialized by previous versions can be loaded.
     private List<Card> catalogCards = new ArrayList<>();
+    // Keep explicitly removed references from being auto-indexed again at startup.
+    private Set<String> removedReferenceKeys = new HashSet<>();
     public static final List<String> CATALOG_CATEGORIES = List.of(
             "Character", "Equipment", "Event", "Support", "Other");
 
@@ -22,16 +26,67 @@ public final class Marketplace implements Searchable, Serializable {
         return catalogCards;
     }
     public List<Card> getCatalogCards() { return Collections.unmodifiableList(catalog()); }
+    private Set<String> removedReferences() {
+        if (removedReferenceKeys == null) removedReferenceKeys = new HashSet<>();
+        return removedReferenceKeys;
+    }
+
+    private static String keyPart(String value) {
+        String normalized = value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+        return normalized.length() + ":" + normalized;
+    }
+
+    private static String referenceKey(Card card) {
+        return keyPart(card.getName()) + keyPart(card.getSetName())
+                + keyPart(normalizeCategory(card.getCategory()));
+    }
+
+    private static Card referenceCopy(Card card) {
+        return new CardBuilder().name(card.getName()).category(card.getCategory())
+                .setName(card.getSetName()).rarity(card.getRarity())
+                .imagePath(card.getImagePath()).build();
+    }
+
+    private boolean hasReferenceKey(String key, Card except) {
+        for (Card entry : catalog()) {
+            if (entry != except && referenceKey(entry).equals(key)) return true;
+        }
+        return false;
+    }
+
     public synchronized void indexCard(Card card) {
         if (card == null) return;
-        // Cards can be offered by more than one seller without duplicate catalog entries.
-        for (Card entry : catalog()) {
-            if (entry.getName().equalsIgnoreCase(card.getName()) &&
-                entry.getSetName().equalsIgnoreCase(card.getSetName()) &&
-                normalizeCategory(entry.getCategory()).equals(normalizeCategory(card.getCategory()))) return;
-        }
-        catalog().add(card);
+        String key = referenceKey(card);
+        if (removedReferences().contains(key) || hasReferenceKey(key, null)) return;
+        // Reference definitions must not share mutable seller Card objects.
+        catalog().add(referenceCopy(card));
     }
+
+    public synchronized void addReferenceCard(Card card) {
+        if (card == null) throw new IllegalArgumentException("Card is required.");
+        String key = referenceKey(card);
+        if (hasReferenceKey(key, null)) throw new IllegalArgumentException("This reference card already exists.");
+        Card copy = referenceCopy(card);
+        catalog().add(copy);
+        removedReferences().remove(key);
+    }
+
+    public synchronized void replaceReferenceCard(Card oldCard, Card replacement) {
+        int index = catalog().indexOf(oldCard);
+        if (index < 0 || replacement == null) throw new IllegalArgumentException("Reference card not found.");
+        String oldKey = referenceKey(oldCard);
+        String newKey = referenceKey(replacement);
+        if (hasReferenceKey(newKey, oldCard)) throw new IllegalArgumentException("This reference card already exists.");
+        Card copy = referenceCopy(replacement);
+        catalog().set(index, copy);
+        if (!oldKey.equals(newKey)) removedReferences().add(oldKey);
+        removedReferences().remove(newKey);
+    }
+
+    public synchronized void removeReferenceCard(Card card) {
+        if (card != null && catalog().remove(card)) removedReferences().add(referenceKey(card));
+    }
+
     public static String normalizeCategory(String text) {
         if (text == null) return "Other";
         String q = text.trim().toLowerCase(Locale.ROOT);
@@ -41,7 +96,7 @@ public final class Marketplace implements Searchable, Serializable {
         if (q.contains("support")) return "Support";
         return "Other";
     }
-    /** Read-only virtual catalog binder, never persisted as a seller's property. */
+    /** Virtual catalog view, rebuilt from persisted reference definitions. */
     public Binder catalogBinder(String category) {
         Binder binder = new Binder(null, category + " Cards", "Card reference catalog — no seller", true);
         for (Card card : catalog()) if (normalizeCategory(card.getCategory()).equals(category)) {
@@ -53,20 +108,20 @@ public final class Marketplace implements Searchable, Serializable {
         return binder != null && binder.getOwnerId() == null && !binders.contains(binder);
     }
     /** Identifies templates created by the original four-binder starter project.
-        Names alone are NOT sufficient: a seller may intentionally create a binder
-        called "Character Cards". The original description is an additional signature. */
+     Names alone are NOT sufficient: a seller may intentionally create a binder
+     called "Character Cards". The original description is an additional signature. */
     public static boolean isOriginalStarterTemplate(Binder binder) {
         if (binder == null) return false;
         for (String type : List.of("Character", "Equipment", "Event", "Support")) {
             if (binder.getName().equalsIgnoreCase(type + " Cards") &&
-                binder.getDescription().equalsIgnoreCase(type + " card collection")) return true;
+                    binder.getDescription().equalsIgnoreCase(type + " card collection")) return true;
         }
         return false;
     }
 
     /** Migrate the unauthenticated Sample Seller's original category cards into the
-        seller-neutral catalog. Remove EMPTY original starter templates left attached
-        to later seller accounts. Never delete a seller binder containing any cards. */
+     seller-neutral catalog. Remove EMPTY original starter templates left attached
+     to later seller accounts. Never delete a seller binder containing any cards. */
     public synchronized boolean migrateLegacyCatalog() {
         boolean changed = false;
         List<Binder> obsolete = new ArrayList<>();
@@ -92,9 +147,19 @@ public final class Marketplace implements Searchable, Serializable {
         }
         // Preserve sample-seller accounts or independent seller binders when present.
         sellers.removeIf(user -> "Sample Seller".equals(user.getDisplayName())
-            && accounts().stream().noneMatch(a -> a.getOwnerId().equals(user.getUserId()))
-            && binders.stream().noneMatch(b -> user.getUserId().equals(b.getOwnerId()))
-            && getOrders().stream().noneMatch(o -> user.getUserId().equals(o.getSellerId())));
+                && accounts().stream().noneMatch(a -> a.getOwnerId().equals(user.getUserId()))
+                && binders.stream().noneMatch(b -> user.getUserId().equals(b.getOwnerId()))
+                && getOrders().stream().noneMatch(o -> user.getUserId().equals(o.getSellerId())));
+        // Detach legacy catalog entries which still share mutable seller cards.
+        for (int i = 0; i < catalog().size(); i++) {
+            Card entry = catalog().get(i);
+            boolean shared = binders.stream().flatMap(b -> b.getItems().stream())
+                    .anyMatch(item -> item.getCard() == entry);
+            if (shared) {
+                catalog().set(i, referenceCopy(entry));
+                changed = true;
+            }
+        }
         // Catalog also tracks cards which existing sellers have listed.
         int oldCount = catalog().size();
         for (Binder binder : binders) for (InventoryItem item : binder.getItems()) indexCard(item.getCard());
@@ -172,7 +237,7 @@ public final class Marketplace implements Searchable, Serializable {
         return result;
     }
     /** Buyer marketplace: only seller-owned binders with at least one card currently
-        listed for sale. Empty/private/non-sellable collections never appear here. */
+     listed for sale. Empty/private/non-sellable collections never appear here. */
     public List<Binder> availableSellerBinders() {
         List<Binder> result = new ArrayList<>();
         for (Binder binder : binders) {
