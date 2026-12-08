@@ -1,8 +1,11 @@
-
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.net.URL;
+import javax.imageio.ImageIO;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Arrays;
@@ -30,6 +33,8 @@ public final class AuthForm {
     private static final Color MUTED = new Color(0xBA91A9);
 
 
+    // 1.0 = fully visible wallpaper (0% transparency).
+    private static final float BACKGROUND_OPACITY = 0.10f;
     private static final int AUTH_CARD_WIDTH = 480;
     private static final int AUTH_CONTENT_WIDTH = 380;
     private static final int FIELD_HEIGHT = 38;
@@ -87,13 +92,19 @@ public final class AuthForm {
 
         mainPanel.removeAll();
 
-        mainPanel.setLayout(new BorderLayout(0, 12));
+        mainPanel.setLayout(new BorderLayout());
         mainPanel.setBackground(BASE);
         mainPanel.setOpaque(true);
+        mainPanel.setBorder(null);
 
-        mainPanel.setBorder(
+        // Keep the Swing Designer's bound mainPanel as the root.
+        // Paint the wallpaper underneath all authentication screens.
+        JPanel background = new BackgroundPanel();
+        background.setLayout(new BorderLayout(0, 12));
+        background.setBorder(
                 BorderFactory.createEmptyBorder(24, 30, 20, 30)
         );
+        mainPanel.add(background, BorderLayout.CENTER);
 
         JPanel heading = transparentPanel(null);
 
@@ -139,7 +150,7 @@ public final class AuthForm {
         headerArea.add(heading, BorderLayout.CENTER);
         headerArea.add(divider(), BorderLayout.SOUTH);
 
-        mainPanel.add(headerArea, BorderLayout.NORTH);
+        background.add(headerArea, BorderLayout.NORTH);
 
         screenLayout = new CardLayout();
 
@@ -149,7 +160,7 @@ public final class AuthForm {
         screenContainer.add(createLoginScreen(), LOGIN);
         screenContainer.add(createSignupScreen(), SIGNUP);
 
-        mainPanel.add(screenContainer, BorderLayout.CENTER);
+        background.add(screenContainer, BorderLayout.CENTER);
 
         screenLayout.show(screenContainer, WELCOME);
 
@@ -818,6 +829,62 @@ public final class AuthForm {
         return line;
     }
 
+
+    // Responsive center-cropped wallpaper. No extra .form binding needed.
+    private static final class BackgroundPanel extends JPanel {
+        private final BufferedImage wallpaper;
+
+        BackgroundPanel() {
+            setOpaque(true);
+            setBackground(BASE);
+            wallpaper = loadWallpaper();
+        }
+
+        private static BufferedImage loadWallpaper() {
+            String[] paths = {
+                    "/images/genshin-background.jpg",
+                    "/images/genshin-background.png",
+                    "/images/genshin-background.jpeg"
+            };
+            for (String path : paths) {
+                URL resource = AuthForm.class.getResource(path);
+                if (resource == null) continue;
+                try {
+                    BufferedImage image = ImageIO.read(resource);
+                    if (image != null) return image;
+                } catch (IOException ex) {
+                    System.err.println("Cannot load wallpaper: " + path);
+                }
+            }
+            System.err.println("Genshin wallpaper not found; using plum background.");
+            return null;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (wallpaper == null || getWidth() <= 0 || getHeight() <= 0) return;
+
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                        RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                double scale = Math.max(
+                        (double) getWidth() / wallpaper.getWidth(),
+                        (double) getHeight() / wallpaper.getHeight());
+                int width = (int) Math.ceil(wallpaper.getWidth() * scale);
+                int height = (int) Math.ceil(wallpaper.getHeight() * scale);
+                int x = (getWidth() - width) / 2;
+                int y = (getHeight() - height) / 2;
+
+                g2.setComposite(AlphaComposite.getInstance(
+                        AlphaComposite.SRC_OVER, BACKGROUND_OPACITY));
+                g2.drawImage(wallpaper, x, y, width, height, this);
+            } finally {
+                g2.dispose();
+            }
+        }
+    }
 
     private static final class RoundedPanel extends JPanel {
 
