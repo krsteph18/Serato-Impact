@@ -1,5 +1,6 @@
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicPanelUI;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import javax.swing.plaf.basic.BasicScrollPaneUI;
 import javax.swing.plaf.basic.BasicTextFieldUI;
@@ -40,6 +41,12 @@ public final class SeratoImpactLook {
     private User seller;
     private boolean sellerMode=true;
     private boolean reflowQueued;
+    private boolean heroEnabled;
+    // Change this path to use a different banner in src/images.
+    private static final String HERO_IMAGE_PATH = "/images/banner.jpg";
+    private static final float HERO_IMAGE_OPACITY = 0.70f;
+    private static final int HERO_PADDING = 20;
+    private static final int HERO_RADIUS = 24;
 
     public SeratoImpactLook(Marketplace marketplace, Consumer<Binder> onOpen,
                             Runnable newBinder, Runnable newSeller, Runnable switchSeller,
@@ -95,8 +102,8 @@ public final class SeratoImpactLook {
         boolean showCatalog=!sellerMode;
         lblCatalogHeading.setVisible(showCatalog);
         catalogScrollPane.setVisible(showCatalog);
-        lblSellerHeading.setText(sellerMode ? "MY BINDERS — " + seller.getDisplayName() :
-                "SELLER BINDERS — AVAILABLE TO BUY");
+        lblSellerHeading.setText(sellerMode ? "My Binders — " + seller.getDisplayName() :
+                "<html>Seller Binders<br><span style='font-size:10px;font-weight:normal;color:#D5ABC4'>Discover cards from fellow collectors</span></html>");
         int total;
         if(sellerMode){
             clearRow(catalogTilesPanel);
@@ -178,11 +185,28 @@ public final class SeratoImpactLook {
         return shown;
     }
     private void addEmptyMessage(JPanel panel,String message){
-        JLabel label=new JLabel(message);
-        label.setForeground(LIGHT_WINE);
-        label.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        label.setBorder(BorderFactory.createEmptyBorder(10, 8, 10, 8));
-        panel.add(label);
+        JPanel empty = new JPanel(new GridBagLayout());
+        empty.setOpaque(false);
+        empty.putClientProperty("emptyCollection", Boolean.TRUE);
+        JLabel heading = new JLabel(message.contains("search") ? "No matching collections" :
+                panel == catalogTilesPanel ? "No categories found" : "No seller binders yet");
+        if (sellerMode && panel == sellerTilesPanel && !message.contains("search")) {
+            heading.setText("Your collection is empty");
+        }
+        heading.setForeground(WHITE);
+        heading.setFont(new Font("SansSerif", Font.BOLD, 16));
+        JLabel detail = new JLabel(message);
+        detail.setForeground(LIGHT_WINE);
+        detail.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0; gbc.gridy = 0;
+        gbc.insets = new Insets(0, 0, 7, 0);
+        gbc.gridy++; gbc.insets = new Insets(0, 0, 4, 0);
+        empty.add(heading, gbc);
+        gbc.gridy++; gbc.insets = new Insets(0, 0, 0, 0);
+        empty.add(detail, gbc);
+        empty.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        panel.add(empty);
         reflowRow(panel);
     }
 
@@ -205,7 +229,7 @@ public final class SeratoImpactLook {
     private static final int COVER_MAX_HEIGHT = 275;
     private static final int ROW_GAP = 20;
     private static final int ROW_PADDING = 20;
-    private static final int ROW_RADIUS = 50;
+    private static final int ROW_RADIUS = 28;
     private static final Color CATALOG_SURFACE = new Color(0x44152B);
     private static final Color CATALOG_SCROLL_THUMB = new Color(0xD9AAC0);
     private static final int LOGO_WIDTH = 260;
@@ -216,10 +240,12 @@ public final class SeratoImpactLook {
                 ? catalogScrollPane : sellerScrollPane;
 
         // Use the complete one-row width, never compress the individual tiles.
-        panel.setPreferredSize(null);
         Dimension content = panel.getLayout().preferredLayoutSize(panel);
         int rowHeight = Math.max(48, content.height);
-        panel.setPreferredSize(new Dimension(content.width, rowHeight));
+        Dimension rowSize = new Dimension(content.width, rowHeight);
+        if (!rowSize.equals(panel.getPreferredSize()) || !panel.isPreferredSizeSet()) {
+            panel.setPreferredSize(rowSize);
+        }
 
         Insets insets = scroll.getInsets();
         int availableWidth = scroll.getWidth() - insets.left - insets.right;
@@ -279,8 +305,9 @@ public final class SeratoImpactLook {
         }
 
         // Individual tiles are transparent so the collection has one surface.
-        tile.setBorder(BorderFactory.createEmptyBorder());
+        tile.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         tile.setOpaque(false);
+        installTileHover(tile);
         tile.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         // Preserve the original tile itself, including all its listeners.
         Dimension pref = tile.getPreferredSize();
@@ -372,6 +399,41 @@ public final class SeratoImpactLook {
                 left, top, right - left + 1, bottom - top + 1);
     }
 
+    // Keep the original PNG pixels instead of creating a low-resolution icon.
+    // Swing's Graphics2D transform handles the monitor's HiDPI scale.
+    private static final class HighQualityLogoIcon implements Icon {
+        private final BufferedImage source;
+        private final int width;
+        private final int height;
+
+        HighQualityLogoIcon(BufferedImage source, int maxWidth, int maxHeight) {
+            this.source = source;
+            double scale = Math.min((double) maxWidth / source.getWidth(),
+                    (double) maxHeight / source.getHeight());
+            width = Math.max(1, (int) Math.round(source.getWidth() * scale));
+            height = Math.max(1, (int) Math.round(source.getHeight() * scale));
+        }
+
+        @Override public int getIconWidth() { return width; }
+        @Override public int getIconHeight() { return height; }
+
+        @Override public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                        RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                g2.setRenderingHint(RenderingHints.KEY_RENDERING,
+                        RenderingHints.VALUE_RENDER_QUALITY);
+                g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION,
+                        RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
+                // Draw directly from the full-resolution artwork, once, at paint time.
+                g2.drawImage(source, x, y, width, height, c);
+            } finally {
+                g2.dispose();
+            }
+        }
+    }
+
     private void setTitleImage() {
         java.net.URL imageURL = getClass().getResource("/images/serato-title.png");
         if (imageURL == null) {
@@ -383,7 +445,8 @@ public final class SeratoImpactLook {
         try {
             BufferedImage original = javax.imageio.ImageIO.read(imageURL);
             if (original == null) return;
-            ImageIcon logo = scaleImage(trimTransparentLogo(original), LOGO_WIDTH, LOGO_HEIGHT);
+            Icon logo = new HighQualityLogoIcon(
+                    trimTransparentLogo(original), LOGO_WIDTH, LOGO_HEIGHT);
             lblMainTitle.setText("");
             lblMainTitle.setIcon(logo);
             lblMainTitle.setHorizontalAlignment(SwingConstants.LEFT);
@@ -455,6 +518,7 @@ public final class SeratoImpactLook {
 
         // Static labels already exist in the .form, without field bindings.
         styleIntroLabels(mainPanel);
+        installHeroBanner();
         styleSearchField();
 
         styleHeading(lblMyBinders);
@@ -462,7 +526,7 @@ public final class SeratoImpactLook {
         lblMyBinders.setFont(new Font("SansSerif", Font.BOLD, 12));
         styleHeading(lblCatalogHeading);
         lblCatalogHeading.setText("<html>General Card Catalog<br>"
-                + "<span style='font-size:10px;font-weight:normal;color:#D5ABC4'>No Seller</span></html>");
+                + "<span style='font-size:10px;font-weight:normal;color:#D5ABC4'>Explore the reference collections</span></html>");
         styleHeading(lblSellerHeading);
 
         if (homeToolbar != null) {
@@ -631,6 +695,188 @@ public final class SeratoImpactLook {
         }
     }
 
+    // Paint the banner behind the actual designer-bound heading/search components.
+    // No new .form field is required and the search Document is left untouched.
+    private void installHeroBanner() {
+        JLabel eyebrow = findIntroLabel(mainPanel, "SERATO IMPACT / MARKETPLACE");
+        JLabel heading = findIntroLabel(mainPanel, "Explore Collections");
+        if (eyebrow == null || heading == null) return;
+        JPanel host = null;
+        for (Container p = eyebrow.getParent(); p != null; p = p.getParent()) {
+            if (p instanceof JPanel panel && SwingUtilities.isDescendingFrom(heading, panel)
+                    && SwingUtilities.isDescendingFrom(txtSearch, panel)) {
+                host = panel;
+                break;
+            }
+        }
+        if (host == null) return;
+        final JPanel surface = host;
+        final BufferedImage wallpaper = loadHeroImage();
+        heroEnabled = true;
+        eyebrow.setBorder(BorderFactory.createEmptyBorder(20, HERO_PADDING, 0, HERO_PADDING));
+        heading.setBorder(BorderFactory.createEmptyBorder(2, HERO_PADDING, 6, HERO_PADDING));
+        eyebrow.setFont(new Font("SansSerif", Font.BOLD, 12));
+        heading.setFont(new Font("SansSerif", Font.BOLD, 30));
+        eyebrow.setPreferredSize(null);
+        heading.setPreferredSize(null);
+        for (Component c : new Component[]{eyebrow, heading, txtSearch}) {
+            for (Container p = c.getParent(); p != null && p != surface; p = p.getParent()) {
+                if (p instanceof JPanel panel) panel.setOpaque(false);
+            }
+        }
+        surface.setUI(new BasicPanelUI() {
+            @Override public void paint(Graphics g, JComponent c) {
+                super.paint(g, c);
+                if (!eyebrow.isVisible() || !heading.isVisible() || !txtSearch.isVisible()) return;
+                Rectangle a = SwingUtilities.convertRectangle(eyebrow.getParent(), eyebrow.getBounds(), surface);
+                Rectangle b = SwingUtilities.convertRectangle(heading.getParent(), heading.getBounds(), surface);
+                Rectangle d = SwingUtilities.convertRectangle(txtSearch.getParent(), txtSearch.getBounds(), surface);
+                Rectangle r = a.union(b).union(d);
+                if (r.width <= 0 || r.height <= 0) return;
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                java.awt.geom.RoundRectangle2D shape = new java.awt.geom.RoundRectangle2D.Double(
+                        r.x, r.y, r.width, r.height, HERO_RADIUS, HERO_RADIUS);
+                g2.clip(shape);
+                g2.setColor(PLUM);
+                g2.fill(shape);
+                if (wallpaper != null) {
+                    double scale = Math.max((double) r.width / wallpaper.getWidth(),
+                            (double) r.height / wallpaper.getHeight());
+                    int w = (int) Math.ceil(wallpaper.getWidth() * scale);
+                    int h = (int) Math.ceil(wallpaper.getHeight() * scale);
+                    g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                    g2.setComposite(AlphaComposite.SrcOver.derive(HERO_IMAGE_OPACITY));
+                    g2.drawImage(wallpaper, r.x + (r.width - w) / 2,
+                            r.y + (r.height - h) / 2, w, h, null);
+                    g2.setComposite(AlphaComposite.SrcOver);
+                }
+                // Stronger shade on the text side, lighter on the artwork side.
+                g2.setPaint(new LinearGradientPaint(r.x, r.y, r.x + r.width, r.y,
+                        new float[]{0f, .45f, 1f}, new Color[]{
+                        new Color(32, 13, 27, 238), new Color(32, 13, 27, 190),
+                        new Color(32, 13, 27, 38)}));
+                g2.fill(shape);
+                g2.dispose();
+            }
+        });
+        surface.setBackground(BASE);
+        surface.setOpaque(true);
+    }
+
+    private BufferedImage loadHeroImage() {
+        java.net.URL url = getClass().getResource(HERO_IMAGE_PATH);
+        if (url == null) {
+            System.err.println("Optional banner image not found: " + HERO_IMAGE_PATH);
+            return null;
+        }
+        try { return javax.imageio.ImageIO.read(url); }
+        catch (java.io.IOException ex) {
+            System.err.println("Cannot read banner: " + ex.getMessage());
+            return null;
+        }
+    }
+
+    private static JLabel findIntroLabel(Container parent, String text) {
+        for (Component c : parent.getComponents()) {
+            if (c instanceof JLabel label && text.equalsIgnoreCase(label.getText())) return label;
+            if (c instanceof Container nested) {
+                JLabel result = findIntroLabel(nested, text);
+                if (result != null) return result;
+            }
+        }
+        return null;
+    }
+
+    // One left-aligned row with fixed gaps; no squeezing or wrapping on overflow.
+    private static final class CollectionRowLayout extends FlowLayout {
+        CollectionRowLayout() { super(FlowLayout.LEFT, ROW_GAP, 0); }
+        @Override public void layoutContainer(Container parent) {
+            synchronized (parent.getTreeLock()) {
+                Insets in = parent.getInsets();
+                List<Component> children = new ArrayList<>();
+                for (Component c : parent.getComponents()) {
+                    if (!c.isVisible()) continue;
+                    children.add(c);
+                }
+                if (children.isEmpty()) return;
+                int n = children.size();
+                int width = parent.getWidth() - in.left - in.right;
+                int height = parent.getHeight() - in.top - in.bottom;
+                if (n == 1 && children.get(0) instanceof JComponent jc
+                        && Boolean.TRUE.equals(jc.getClientProperty("emptyCollection"))) {
+                    Dimension p = jc.getPreferredSize();
+                    jc.setBounds(in.left, in.top + Math.max(0, (height-p.height)/2),
+                            Math.max(width, p.width), p.height);
+                    return;
+                }
+                int gap = ROW_GAP;
+                int x = in.left + gap;
+                for (Component c : children) {
+                    Dimension p = c.getPreferredSize();
+                    c.setBounds(x, in.top + Math.max(0, (height - p.height)/2),
+                            p.width, p.height);
+                    x += p.width + gap;
+                }
+            }
+        }
+    }
+
+    // Paint a subtle hover/focus highlight without changing tile dimensions or handlers.
+    private static void installTileHover(JPanel tile) {
+        tile.setUI(new BasicPanelUI() {
+            @Override public void paint(Graphics g, JComponent c) {
+                super.paint(g, c);
+                if (!Boolean.TRUE.equals(tile.getClientProperty("binderHover")) && !tile.hasFocus()) return;
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(213, 171, 196, 24));
+                g2.fillRoundRect(1, 1, c.getWidth()-2, c.getHeight()-2, 18, 18);
+                g2.setColor(LIGHT_WINE);
+                g2.drawRoundRect(1, 1, c.getWidth()-3, c.getHeight()-3, 18, 18);
+                g2.dispose();
+            }
+        });
+        java.awt.event.MouseAdapter mouse = new java.awt.event.MouseAdapter() {
+            private void update(java.awt.event.MouseEvent e) {
+                Point p = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), tile);
+                tile.putClientProperty("binderHover", tile.contains(p));
+                tile.repaint();
+            }
+            @Override public void mouseEntered(java.awt.event.MouseEvent e) { update(e); }
+            @Override public void mouseExited(java.awt.event.MouseEvent e) { update(e); }
+        };
+        addHoverListener(tile, mouse);
+        tile.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override public void focusGained(java.awt.event.FocusEvent e) { tile.repaint(); }
+            @Override public void focusLost(java.awt.event.FocusEvent e) { tile.repaint(); }
+        });
+    }
+
+    private static void addHoverListener(Component c, java.awt.event.MouseAdapter mouse) {
+        c.addMouseListener(mouse);
+        if (c instanceof Container nested) {
+            for (Component child : nested.getComponents()) addHoverListener(child, mouse);
+        }
+    }
+
+    private static final class CollectionIcon implements Icon {
+        @Override public int getIconWidth() { return 34; }
+        @Override public int getIconHeight() { return 30; }
+        @Override public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.translate(x, y);
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(LIGHT_WINE);
+            g2.setStroke(new BasicStroke(1.8f));
+            g2.drawRoundRect(3, 3, 20, 24, 5, 5);
+            g2.drawLine(8, 4, 8, 26);
+            g2.drawRoundRect(25, 6, 6, 21, 3, 3);
+            g2.drawLine(12, 10, 19, 10);
+            g2.dispose();
+        }
+    }
+
     private void styleSearchField() {
         if (searchContainer != null) {
             searchContainer.setBackground(BASE);
@@ -641,15 +887,19 @@ public final class SeratoImpactLook {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 int w = txtSearch.getWidth(), h = txtSearch.getHeight();
+                int side = heroEnabled ? HERO_PADDING : 0;
+                int bottom = heroEnabled ? 16 : 0;
+                int fieldWidth = Math.max(1, w - side * 2);
+                int fieldHeight = Math.max(1, h - bottom);
                 g2.setColor(PLUM);
-                g2.fillRoundRect(0, 0, w, h, 14, 14);
+                g2.fillRoundRect(side, 0, fieldWidth, fieldHeight, 14, 14);
                 g2.setColor(txtSearch.hasFocus() ? LIGHT_WINE : BORDER);
-                g2.drawRoundRect(0, 0, w - 1, h - 1, 14, 14);
+                g2.drawRoundRect(side, 0, fieldWidth - 1, fieldHeight - 1, 14, 14);
                 g2.setColor(LIGHT_WINE);
                 g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-                int cy = h / 2;
-                g2.drawOval(13, cy - 7, 11, 11);
-                g2.drawLine(22, cy + 2, 27, cy + 7);
+                int cy = fieldHeight / 2;
+                g2.drawOval(side + 13, cy - 7, 11, 11);
+                g2.drawLine(side + 22, cy + 2, side + 27, cy + 7);
                 g2.dispose();
                 super.paintSafely(g);
                 if (txtSearch.getText().isEmpty()) {
@@ -657,9 +907,9 @@ public final class SeratoImpactLook {
                     hint.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
                             RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                     hint.setFont(txtSearch.getFont());
-                    hint.setColor(LIGHT_WINE);
+                    hint.setColor(new Color(240, 220, 233, 49));
                     FontMetrics fm = hint.getFontMetrics();
-                    int y = (h - fm.getHeight()) / 2 + fm.getAscent();
+                    int y = (fieldHeight - fm.getHeight()) / 2 + fm.getAscent();
                     // A painted hint never becomes part of the search query.
                     hint.drawString("Search binders or cards...",
                             txtSearch.getInsets().left + (txtSearch.hasFocus() ? 3 : 0), y);
@@ -674,10 +924,13 @@ public final class SeratoImpactLook {
         txtSearch.setSelectionColor(WINE);
         txtSearch.setSelectedTextColor(WHITE);
         txtSearch.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        txtSearch.setBorder(BorderFactory.createEmptyBorder(7, 36, 7, 12));
-        txtSearch.setPreferredSize(new Dimension(240, 40));
-        txtSearch.setMinimumSize(new Dimension(150, 40));
-        txtSearch.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        int side = heroEnabled ? HERO_PADDING : 0;
+        int bottom = heroEnabled ? 16 : 0;
+        int height = 40 + bottom;
+        txtSearch.setBorder(BorderFactory.createEmptyBorder(7, 36 + side, 7 + bottom, 12 + side));
+        txtSearch.setPreferredSize(new Dimension(240, height));
+        txtSearch.setMinimumSize(new Dimension(150, height));
+        txtSearch.setMaximumSize(new Dimension(Integer.MAX_VALUE, height));
         txtSearch.getAccessibleContext().setAccessibleName("Search binders or cards");
         txtSearch.addFocusListener(new java.awt.event.FocusAdapter() {
             @Override public void focusGained(java.awt.event.FocusEvent e) { txtSearch.repaint(); }
@@ -715,7 +968,7 @@ public final class SeratoImpactLook {
         row.setMaximumSize(null);
         row.setOpaque(false);
         row.setBorder(BorderFactory.createEmptyBorder());
-        row.setLayout(new FlowLayout(FlowLayout.LEFT, ROW_GAP, 0));
+        row.setLayout(new CollectionRowLayout());
         scroll.setMinimumSize(new Dimension(0, 0));
         scroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
     }
@@ -838,4 +1091,3 @@ public final class SeratoImpactLook {
 
     public JPanel getMainPanel(){return mainPanel;}
 }
-

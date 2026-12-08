@@ -34,7 +34,9 @@ public final class AuthForm {
 
 
     // 1.0 = fully visible wallpaper (0% transparency).
-    private static final float BACKGROUND_OPACITY = 0.05f;
+    private static final float BACKGROUND_OPACITY = 0.10f;
+    private static final int WELCOME_LOGO_WIDTH = 290;
+    private static final int WELCOME_LOGO_HEIGHT = 88;
     private static final int AUTH_CARD_WIDTH = 480;
     private static final int AUTH_CONTENT_WIDTH = 380;
     private static final int FIELD_HEIGHT = 38;
@@ -183,17 +185,12 @@ public final class AuthForm {
         );
 
         card.setBorder(
-                BorderFactory.createEmptyBorder(35, 45, 35, 45)
+                BorderFactory.createEmptyBorder(24, 45, 24, 45)
         );
 
-        // Heading
+        JLabel logo = createWelcomeLogo();
 
-        JLabel welcome = label(
-                "WELCOME TO SERATO IMPACT",
-                LIGHT_WINE,
-                Font.BOLD,
-                12
-        );
+
 
         JLabel title = label(
                 "Your collection starts here.",
@@ -212,9 +209,12 @@ public final class AuthForm {
                 13
         );
 
-        welcome.setAlignmentX(Component.CENTER_ALIGNMENT);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         description.setAlignmentX(Component.CENTER_ALIGNMENT);
+        description.setHorizontalAlignment(SwingConstants.CENTER);
+        description.setPreferredSize(new Dimension(AUTH_CONTENT_WIDTH, 34));
+        description.setMinimumSize(new Dimension(AUTH_CONTENT_WIDTH, 34));
+        description.setMaximumSize(new Dimension(AUTH_CONTENT_WIDTH, 34));
 
         // Buttons
 
@@ -263,32 +263,112 @@ public final class AuthForm {
             }
         });
 
-        // Add components
 
-        card.add(welcome);
-        card.add(Box.createVerticalStrut(12));
+        card.add(Box.createVerticalGlue());
+        card.add(logo);
+        card.add(Box.createVerticalStrut(28));
 
         card.add(title);
-        card.add(Box.createVerticalStrut(10));
+        card.add(Box.createVerticalStrut(12));
 
         card.add(description);
-        card.add(Box.createVerticalStrut(35));
+        card.add(Box.createVerticalStrut(22));
 
         card.add(login);
         card.add(Box.createVerticalStrut(12));
 
         card.add(signup);
-        card.add(Box.createVerticalStrut(20));
+        card.add(Box.createVerticalStrut(16));
 
         card.add(lblGuest);
+        card.add(Box.createVerticalGlue());
 
-        setCardSize(card, 390);
+        setCardSize(card, 410);
 
         page.add(card);
 
         return page;
     }
 
+
+    private static JLabel createWelcomeLogo() {
+        JLabel logo = label("Serato Impact", LIGHT_WINE, Font.BOLD, 25);
+        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
+        logo.setHorizontalAlignment(SwingConstants.CENTER);
+        logo.setVerticalAlignment(SwingConstants.CENTER);
+        logo.setOpaque(false);
+        Dimension size = new Dimension(WELCOME_LOGO_WIDTH, WELCOME_LOGO_HEIGHT);
+        logo.setPreferredSize(size);
+        logo.setMinimumSize(size);
+        logo.setMaximumSize(size);
+        URL resource = AuthForm.class.getResource("/images/serato-title.png");
+        if (resource != null) {
+            try {
+                BufferedImage image = ImageIO.read(resource);
+                if (image != null) {
+                    logo.setIcon(new HighQualityLogoIcon(trimTransparentLogo(image),
+                            WELCOME_LOGO_WIDTH, WELCOME_LOGO_HEIGHT));
+                    logo.setText("");
+                    logo.getAccessibleContext().setAccessibleName("Serato Impact");
+                }
+            } catch (IOException ex) {
+                System.err.println("Cannot load welcome logo: " + ex.getMessage());
+            }
+        }
+        return logo;
+    }
+
+    private static BufferedImage trimTransparentLogo(BufferedImage source) {
+        int left = source.getWidth(), top = source.getHeight();
+        int right = -1, bottom = -1;
+        for (int y = 0; y < source.getHeight(); y++) {
+            for (int x = 0; x < source.getWidth(); x++) {
+                if ((source.getRGB(x, y) >>> 24) > 8) {
+                    left = Math.min(left, x);
+                    right = Math.max(right, x);
+                    top = Math.min(top, y);
+                    bottom = Math.max(bottom, y);
+                }
+            }
+        }
+        return right < left || bottom < top ? source : source.getSubimage(
+                left, top, right - left + 1, bottom - top + 1);
+    }
+
+    // Keep the original PNG pixels instead of creating a low-resolution icon.
+    // Swing's Graphics2D transform handles the monitor's HiDPI scale.
+    private static final class HighQualityLogoIcon implements Icon {
+        private final BufferedImage source;
+        private final int width;
+        private final int height;
+
+        HighQualityLogoIcon(BufferedImage source, int maxWidth, int maxHeight) {
+            this.source = source;
+            double scale = Math.min((double) maxWidth / source.getWidth(),
+                    (double) maxHeight / source.getHeight());
+            width = Math.max(1, (int) Math.round(source.getWidth() * scale));
+            height = Math.max(1, (int) Math.round(source.getHeight() * scale));
+        }
+
+        @Override public int getIconWidth() { return width; }
+        @Override public int getIconHeight() { return height; }
+
+        @Override public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            try {
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                        RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                g2.setRenderingHint(RenderingHints.KEY_RENDERING,
+                        RenderingHints.VALUE_RENDER_QUALITY);
+                g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION,
+                        RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
+                // Draw directly from the full-resolution artwork, once, at paint time.
+                g2.drawImage(source, x, y, width, height, c);
+            } finally {
+                g2.dispose();
+            }
+        }
+    }
 
     private JPanel createLoginScreen() {
 

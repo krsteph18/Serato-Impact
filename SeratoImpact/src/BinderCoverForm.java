@@ -1,6 +1,10 @@
-
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicPanelUI;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.util.concurrent.ThreadLocalRandom;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 import java.net.URL;
@@ -17,6 +21,45 @@ public final class BinderCoverForm {
     private static final Color WHITE = Color.WHITE;
     private static final Color LIGHT_WINE = new Color(0xD5ABC4);
     private static final Color BORDER = new Color(0xA46B8A);
+
+    // ==================== PAGE BACKGROUNDS ====================
+
+    // 0.25 = 25% image opacity (75% transparent).
+    private static final float BACKGROUND_OPACITY = 0.05f;
+
+    private static final String CHARACTER_BACKGROUND = "/images/character-bg.jpg";
+    private static final String EQUIPMENT_BACKGROUND = "/images/equipment-bg.jpg";
+    private static final String EVENT_BACKGROUND = "/images/event-bg.jpg";
+    private static final String SUPPORT_BACKGROUND = "/images/support-bg.jpg";
+    private static final String OTHER_BACKGROUND = "/images/other-bg.jpg";
+
+    private static final String[] SCENERY_BACKGROUNDS = {
+            "/images/scenery1.jpg",
+            "/images/scenery2.jpg",
+            "/images/scenery3.jpg",
+            "/images/scenery4.jpg",
+            "/images/scenery5.jpg"
+    };
+
+    private BufferedImage pageBackground;
+
+    // Share the selected wallpaper between cover and pages. A custom binder
+    // keeps its random scenery until a different binder is selected.
+    private static Binder backgroundBinder;
+    private static boolean backgroundCatalogMode;
+    private static BufferedImage sharedBackground;
+    private static String sharedBackgroundPath;
+
+    static BufferedImage backgroundFor(Binder binder, boolean catalogMode) {
+        if (binder == null) return null;
+        if (backgroundBinder != binder || backgroundCatalogMode != catalogMode) {
+            backgroundBinder = binder;
+            backgroundCatalogMode = catalogMode;
+            sharedBackgroundPath = chooseBackgroundPath(binder.getName(), catalogMode);
+            sharedBackground = loadPageBackground(sharedBackgroundPath);
+        }
+        return sharedBackground;
+    }
 
     // ==================== SWING FORM COMPONENTS ====================
 
@@ -82,6 +125,7 @@ public final class BinderCoverForm {
         coverMainPanel.setLayout(new BorderLayout(0, 14));
         coverMainPanel.setBackground(BASE);
         coverMainPanel.setOpaque(true);
+        installPageBackground();
 
         coverMainPanel.setBorder(
                 BorderFactory.createEmptyBorder(18, 24, 12, 24)
@@ -505,6 +549,10 @@ public final class BinderCoverForm {
 
         this.binder = binder;
 
+        // Use the actual catalog flag, not the name alone. A seller can
+        // name a custom binder "Character Cards" and still get scenery.
+        pageBackground = backgroundFor(binder, catalogMode);
+
         // Load the correct artwork and binder name
 
         lblCoverImage.setIcon(
@@ -598,7 +646,7 @@ public final class BinderCoverForm {
         );
 
         // ==================== SELLER MANAGEMENT ====================
-        
+
         btnEditBinder.setVisible(canManage);
         btnDeleteBinder.setVisible(canManage);
 
@@ -606,6 +654,96 @@ public final class BinderCoverForm {
 
         coverMainPanel.revalidate();
         coverMainPanel.repaint();
+    }
+
+    // ==================== PAGE BACKGROUND HELPERS ====================
+
+    private void installPageBackground() {
+        // Paint on the existing GUI Designer root panel, behind its children.
+        // The rounded center surface and buttons keep their original colors.
+        coverMainPanel.setUI(new BasicPanelUI() {
+            @Override
+            public void paint(Graphics g, JComponent c) {
+                super.paint(g, c);
+                paintPageBackground(g, c.getWidth(), c.getHeight(), pageBackground);
+            }
+        });
+        coverMainPanel.setBackground(BASE);
+        coverMainPanel.setOpaque(true);
+    }
+
+    private static String chooseBackgroundPath(String binderName, boolean catalogMode) {
+        if (!catalogMode) {
+            // Pick once when a different binder is selected, never during repaint.
+            int index = ThreadLocalRandom.current().nextInt(SCENERY_BACKGROUNDS.length);
+            return SCENERY_BACKGROUNDS[index];
+        }
+
+        String name = binderName == null ? "" : binderName.trim().toLowerCase(Locale.ROOT);
+        return switch (name) {
+            case "character cards", "character" -> CHARACTER_BACKGROUND;
+            case "equipment cards", "equipment" -> EQUIPMENT_BACKGROUND;
+            case "event cards", "event" -> EVENT_BACKGROUND;
+            case "support cards", "support" -> SUPPORT_BACKGROUND;
+            default -> OTHER_BACKGROUND;
+        };
+    }
+
+    private static BufferedImage loadPageBackground(String path) {
+        URL resource = BinderCoverForm.class.getResource(path);
+        if (resource == null) {
+            System.err.println("Binder background not found: " + path);
+            return null;
+        }
+        try {
+            BufferedImage image = ImageIO.read(resource);
+            if (image == null) {
+                System.err.println("Unsupported binder background: " + path);
+            }
+            return image;
+        } catch (IOException ex) {
+            System.err.println("Cannot load binder background: " + path + " - " + ex.getMessage());
+            return null;
+        }
+    }
+
+    static void paintPageBackground(Graphics g, int width, int height,
+                                    BufferedImage image) {
+        if (width <= 0 || height <= 0) return;
+        Graphics2D g2 = (Graphics2D) g.create();
+        try {
+            g2.setColor(BASE);
+            g2.fillRect(0, 0, width, height);
+            paintWallpaper(g2, width, height, image);
+        } finally {
+            g2.dispose();
+        }
+    }
+
+    // Also used by the inner binder surface, so its wallpaper stays aligned
+    // with the outer page rather than restarting or stretching at its edges.
+    static void paintWallpaper(Graphics g, int width, int height,
+                               BufferedImage image) {
+        if (image == null || width <= 0 || height <= 0) return;
+        Graphics2D g2 = (Graphics2D) g.create();
+        try {
+            // Cover the page while preserving the wallpaper's aspect ratio.
+            double scale = Math.max((double) width / image.getWidth(),
+                    (double) height / image.getHeight());
+            int drawWidth = (int) Math.ceil(image.getWidth() * scale);
+            int drawHeight = (int) Math.ceil(image.getHeight() * scale);
+            int x = (width - drawWidth) / 2;
+            int y = (height - drawHeight) / 2;
+
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING,
+                    RenderingHints.VALUE_RENDER_QUALITY);
+            g2.setComposite(AlphaComposite.SrcOver.derive(BACKGROUND_OPACITY));
+            g2.drawImage(image, x, y, drawWidth, drawHeight, null);
+        } finally {
+            g2.dispose();
+        }
     }
 
     // ==================== STAT CARD ====================

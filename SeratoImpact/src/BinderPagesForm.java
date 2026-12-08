@@ -1,5 +1,7 @@
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicPanelUI;
+import java.awt.image.BufferedImage;
 import java.awt.*;
 import java.awt.geom.RoundRectangle2D;
 import java.util.List;
@@ -52,6 +54,8 @@ public final class BinderPagesForm {
 
     private JLabel lblSection;
     private JLabel lblSlotCount;
+
+    private BufferedImage pageBackground;
 
     private Binder binder;
     private boolean sellerMode;
@@ -131,6 +135,15 @@ public final class BinderPagesForm {
         pagesMainPanel.setLayout(new BorderLayout(0, 8));
         pagesMainPanel.setBackground(BASE);
         pagesMainPanel.setOpaque(true);
+        pagesMainPanel.setUI(new BasicPanelUI() {
+            @Override
+            public void paint(Graphics g, JComponent c) {
+                super.paint(g, c);
+                BinderCoverForm.paintPageBackground(
+                        g, c.getWidth(), c.getHeight(), pageBackground
+                );
+            }
+        });
 
         pagesMainPanel.setBorder(
                 BorderFactory.createEmptyBorder(12, 24, 10, 24)
@@ -250,6 +263,8 @@ public final class BinderPagesForm {
         cardsPanel.setMinimumSize(null);
         cardsPanel.setMaximumSize(null);
 
+        // Keep the inner binder surface solid plum.
+        // Only the outer page background uses the wallpaper opacity.
         RoundedPanel binderSurface = new RoundedPanel(
                 PLUM, null, false, 22
         );
@@ -385,6 +400,8 @@ public final class BinderPagesForm {
         this.binder = binder;
         this.sellerMode = sellerMode;
         this.catalogMode = catalogMode;
+        // Reuse the cover's image; never randomize on page turns or repaint.
+        pageBackground = BinderCoverForm.backgroundFor(binder, catalogMode);
 
         currentPage = 0;
 
@@ -942,7 +959,7 @@ public final class BinderPagesForm {
 
     // ==================== ROUNDED PANEL ====================
 
-    private static final class RoundedPanel extends JPanel {
+    private static class RoundedPanel extends JPanel {
 
         private final Color fill;
         private final Color outline;
