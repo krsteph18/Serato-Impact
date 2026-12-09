@@ -1,7 +1,6 @@
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Shares bounded image proxies between binder page flips and details screens. */
 public final class CardImageProxies {
     private static final int MAX_ENTRIES = 120;
     private static final Map<String, ImageProxy> CACHE = new LinkedHashMap<String, ImageProxy>(64, 0.75f, true) {

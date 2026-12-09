@@ -7,7 +7,6 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** Authentication identity separate from the legacy seller User object. */
 public final class Account implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
@@ -57,14 +56,13 @@ public final class Account implements Serializable {
         // Java deserialization supplies null for the new field in older marketplace.dat files.
         return role == null ? AccountRole.SELLER : role;
     }
-    /** Upgrade an existing buyer without replacing their account, email, or password hash. */
+
     void promoteToSeller() {
         if (getRole() != AccountRole.BUYER)
             throw new IllegalStateException("Only buyer accounts can be upgraded.");
         role = AccountRole.SELLER;
     }
 
-    /** Only used to roll back an upgrade if writing the data file fails. */
     void rollbackSellerPromotion() {
         if (getRole() != AccountRole.SELLER)
             throw new IllegalStateException("The account is not a seller.");

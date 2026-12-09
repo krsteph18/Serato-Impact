@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
-/** Images are optional; thumbnails are read from local files. */
 public final class CardImage {
     private CardImage() { }
     public static ImageIcon load(String path, int maxW, int maxH) {

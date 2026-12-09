@@ -1,4 +1,3 @@
-/** Builds a new binder with a stable owner, validated by Binder itself. */
 public final class BinderBuilder implements Builder<Binder> {
     private String ownerId, name, description = "";
     private boolean publicVisible;

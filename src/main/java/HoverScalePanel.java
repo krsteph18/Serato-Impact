@@ -2,7 +2,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-/** Wraps an existing Swing component and gently scales it on hover. */
 public final class HoverScalePanel extends JPanel {
     private float scale = 1f;
     private float target = 1f;

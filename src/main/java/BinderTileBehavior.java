@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Click and image-loading behavior for the static, editable IntelliJ binder tile forms. */
 public final class BinderTileBehavior {
     private static final String CLICK_LISTENER_KEY = "serato.click.listener";
     private static final String COVER_SOURCE_KEY = "serato.cover.original";
@@ -26,7 +25,6 @@ public final class BinderTileBehavior {
     };
     private BinderTileBehavior() { }
 
-    /** Existing legacy signature preserved for compatibility with old UI callers. */
     public static void bind(JPanel panel, JLabel title, JLabel count,
                             JLabel seller, JLabel openLabel, Binder binder, User owner,
                             int cardCount, boolean sellerMode, Runnable open) {
@@ -39,7 +37,6 @@ public final class BinderTileBehavior {
         installClick(panel,open);
     }
 
-    /** Loaded cover image is a value in the form-bound JLabel; sizes/colors/layout stay in .form. */
     public static void bindImageTile(JPanel panel, JLabel cover,
                                      JLabel title, JLabel seller, JLabel count,
                                      Binder binder, User owner, int cardCount,
@@ -65,7 +62,6 @@ public final class BinderTileBehavior {
         installClick(panel,open);
     }
 
-    /** Runtime sizing is behavior: appearance, fonts, spacing and artwork stay in .form. */
     public static void resizeImageTile(JPanel tile, int tileWidth) {
         Object object=tile.getClientProperty(COVER_LABEL_KEY);
         if(!(object instanceof JLabel cover)) return;

@@ -32,7 +32,6 @@ public final class CheckoutService {
 
     }
 
-    /** Read-only resolved cart reference for the buyer's cart screen. */
     public static final class ResolvedCartItem {
         public final Binder binder;
         public final InventoryItem item;
@@ -45,8 +44,6 @@ public final class CheckoutService {
         return new ResolvedCartItem(line.binder,line.item);
     }
 
-    /** Return the registered account contact, with login email as a fallback.
-     *  Never require a logged-in buyer to retype information at checkout. */
     public static String contactForSignedInUser(Marketplace marketplace, User buyer) {
         if (marketplace == null || buyer == null ||
                 marketplace.findUserById(buyer.getUserId()) != buyer)

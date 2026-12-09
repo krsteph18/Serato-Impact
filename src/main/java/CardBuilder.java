@@ -1,4 +1,3 @@
-/** Builds a new card. Never use a builder to edit an existing card ID. */
 public final class CardBuilder implements Builder<Card> {
     private String name, category = "", setName = "", rarity = "", imagePath = "";
     public CardBuilder name(String value) { name = value; return this; }

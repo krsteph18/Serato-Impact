@@ -36,12 +36,7 @@ public final class Binder implements Serializable {
         int n = getVisibleItems(sellerMode).size();
         return Math.max(1, (n + 14) / 15);
     }
-    /**
-     * An owner can view all their cards, including in private binders.
-     * Visitors may browse every card in a PUBLIC binder, even if it is not
-     * currently listed for sale. Purchase eligibility is checked separately
-     * by InventoryItem.isAvailableForSale() and the cart/checkout services.
-     */
+
     public List<InventoryItem> getVisibleItems(boolean ownerView) {
         if (ownerView || isPublic) return getItems();
         return Collections.emptyList();

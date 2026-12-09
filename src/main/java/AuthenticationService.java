@@ -1,6 +1,5 @@
 import java.util.Arrays;
 
-/** User signup and login. All passwords remain char[] and are never serialized as plaintext. */
 public final class AuthenticationService {
     private final Marketplace marketplace;
     public AuthenticationService(Marketplace marketplace) { this.marketplace = marketplace; }
@@ -18,7 +17,7 @@ public final class AuthenticationService {
             if (confirmation != null) Arrays.fill(confirmation, '\0');
         }
     }
-    /** Upgrade the currently authenticated buyer (the UI supplies the signed-in profile). */
+
     public void becomeSeller(User signedInUser) {
         marketplace.promoteBuyerToSeller(signedInUser);
     }
