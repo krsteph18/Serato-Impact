@@ -2,13 +2,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-/**
- * Reusable transitions for the application's CardLayout screens.
- *
- * play(...) keeps the original screenshot-overlay fade for polished auth/home
- * and seller/buyer transitions. playVeil(...) performs a screenshot-free
- * transition by fading a solid plum veil over the real Swing components.
- */
 public final class ScreenTransition {
     public enum Effect { FADE, SLIDE, ZOOM }
 
@@ -16,12 +9,10 @@ public final class ScreenTransition {
     private static final int SCREENSHOT_FADE_DURATION_MS = 180;
     private static final int VEIL_HALF_DURATION_MS = 110;
     private static final float VEIL_MAX_OPACITY = 0.92f;
-    // Matches Serato Impact's PLUM palette (#44142C).
     private static final Color PLUM = new Color(0x44142C);
 
     private ScreenTransition() { }
 
-    /** Original screenshot-based transition, retained for the home screen. */
     public static void play(JFrame frame, JComponent content,
                             Runnable switchPage, Effect effect) {
         if (switchPage == null) return;
@@ -48,7 +39,6 @@ public final class ScreenTransition {
         overlay.start(() -> restoreGlassPane(frame, previousGlass, previousGlassVisible));
     }
 
-    /** Screenshot-free plum veil transition for binder navigation. */
     public static void playVeil(JFrame frame, JComponent content, Runnable switchPage) {
         if (switchPage == null) return;
         if (frame == null || content == null || !frame.isShowing()

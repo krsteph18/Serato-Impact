@@ -16,11 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 
-/**
- * Explicit, sanitized Git-exportable snapshot of public seller binders and catalog cards.
- * No Account, password hashes, contact info, buyer details, or orders are written.
- * The repository's seed-data/ folder is NOT a synchronized live marketplace database.
- */
+
 public final class SharedBinderData {
     public static final String IMAGE_PREFIX = "seed:images/";
     private static final String SCHEMA = "1";
@@ -29,7 +25,6 @@ public final class SharedBinderData {
 
     private SharedBinderData() { }
 
-    /** Override via -Dserato.projectRoot=... for unusual IntelliJ run configurations. */
     public static Path projectRoot() {
         String override = System.getProperty("serato.projectRoot");
         if (override != null && !override.isBlank()) return Path.of(override).toAbsolutePath().normalize();
@@ -37,7 +32,6 @@ public final class SharedBinderData {
         for (int i = 0; i < 9 && dir != null; i++, dir = dir.getParent()) {
             if (Files.isDirectory(dir.resolve("src/main/java")) || Files.isDirectory(dir.resolve(".git")))
                 return dir;
-            // Sometimes the extracted project has one additional folder level.
             if (Files.isDirectory(dir.resolve("SeratoImpact/src/main/java"))) return dir.resolve("SeratoImpact");
         }
         throw new IllegalStateException("Cannot find the IntelliJ project folder. "
@@ -56,7 +50,6 @@ public final class SharedBinderData {
         return image;
     }
 
-    /** Writes one explicit public-only snapshot into the Git working tree. */
     public static ExportSummary exportPublic(Marketplace marketplace) throws IOException {
         Path root = projectRoot();
         Path seedDir = root.resolve("seed-data");
@@ -67,8 +60,6 @@ public final class SharedBinderData {
         List<Binder> publicBinders = new ArrayList<>();
         for (Binder binder : marketplace.getBinders()) {
             User seller = marketplace.getOwner(binder);
-            // Include previously imported public demo binders too. Otherwise a second
-            // developer's export would accidentally delete the first developer's work.
             if (binder.isPublic() && !binder.getItems().isEmpty() && seller != null) {
                 publicBinders.add(binder);
             }
@@ -88,7 +79,6 @@ public final class SharedBinderData {
                     sellerIndices.put(sourceSellerId, i);
                     p.setProperty("seller." + i + ".sourceId", sourceSellerId);
                     p.setProperty("seller." + i + ".displayName", seller.getDisplayName());
-                    // Explicitly NEVER export seller contact, email, Account, or credentials.
                 }
                 int bi = publicBinders.indexOf(binder);
                 String prefix = "binder." + bi + ".";
@@ -111,10 +101,9 @@ public final class SharedBinderData {
             }
             p.setProperty("seller.count", Integer.toString(sellerIndices.size()));
             p.setProperty("binder.count", Integer.toString(publicBinders.size()));
-            // The global catalog also indexes PRIVATE seller cards. Do not export it:
-            // shared categories are automatically populated from public binder cards on import.
+
             p.setProperty("catalog.count", "0");
-            // Stable file output: identical public data must not cause needless Git diffs.
+
             java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
             p.store(buffer, "public seed only");
             String sorted = buffer.toString(StandardCharsets.ISO_8859_1).lines()
@@ -185,7 +174,6 @@ public final class SharedBinderData {
         Path marker = repository.getFile().getParent().resolve(MARKER);
         if (Files.isRegularFile(marker)
                 && Files.readString(marker, StandardCharsets.UTF_8).trim().equals(hash)) return false;
-        // Parse and validate EVERYTHING before modifying the live marketplace.
         SeedSnapshot snapshot = readSnapshot(manifest);
         repository.backupBeforeSeedImport();
         merge(marketplace, snapshot);
@@ -275,7 +263,6 @@ public final class SharedBinderData {
         return value;
     }
 
-    /** Returns number of shared binders created or refreshed. Never touches personal binders. */
     private static int merge(Marketplace marketplace, SeedSnapshot snapshot) {
         int updated = 0;
         Set<String> currentKeys = new HashSet<>();

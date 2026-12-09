@@ -19,7 +19,8 @@ public final class Main {
     private AuthenticationService authentication;
     private final Cart cart = new Cart();
     private boolean catalogMode;
-    // Only this authenticated account can manage the reference catalog.
+
+    // Authenticated accountss
     private static final String CATALOG_MANAGERS =
             "paradero@gmail.com,roden@gmail.com,montanes@gmail.com";
 
@@ -47,8 +48,8 @@ public final class Main {
             }
             save();
         }
-        // Import only versioned public demo binders from Git, never account credentials.
-        // Existing personal binders, users, and orders are not replaced.
+
+
         try {
             SharedBinderData.importIfChanged(marketplace, repository);
         } catch (IOException | IllegalArgumentException ex) {
@@ -58,7 +59,6 @@ public final class Main {
                     "Shared Demo Import", JOptionPane.WARNING_MESSAGE);
         }
         authentication = new AuthenticationService(marketplace);
-        // No account is trusted until login; seller tools require a SELLER role.
         currentUser = null;
         sellerMode = false;
         navigation=new CardLayout();screens=new JPanel(navigation);
@@ -76,7 +76,7 @@ public final class Main {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setContentPane(screens);
 
-        // Start within the usable monitor area, then let the Swing forms resize naturally.
+
         Rectangle workArea=GraphicsEnvironment.getLocalGraphicsEnvironment()
                 .getMaximumWindowBounds();
         int preferredWidth=Math.min(1220,Math.max(780,workArea.width-60));
@@ -99,13 +99,11 @@ public final class Main {
         navigation.show(screens, "AUTH");
     }
 
-    /** Direct home refresh for ordinary navigation and non-transition updates. */
     private void showHome() {
         home.show(currentUser, sellerMode, marketplace.roleForUser(currentUser));
         navigation.show(screens, "HOME");
     }
 
-    /** Screenshot-based fade used when entering Home and switching marketplace views. */
     private void showHomeWithFade() {
         ScreenTransition.play(frame, screens, () -> {
             home.show(currentUser, sellerMode, marketplace.roleForUser(currentUser));
@@ -119,7 +117,7 @@ public final class Main {
             currentBinder = null;
             catalogMode = false;
             cart.clear();
-            sellerMode = false; // Both account roles enter the public marketplace first.
+            sellerMode = false;
             showHomeWithFade();
         } catch (IllegalArgumentException | IllegalStateException ex) { error(ex); }
     }
@@ -130,7 +128,7 @@ public final class Main {
             currentBinder = null;
             catalogMode = false;
             cart.clear();
-            sellerMode = false; // Signup does not silently grant Seller View.
+            sellerMode = false;
             save();
             showHomeWithFade();
         } catch (IllegalArgumentException | IllegalStateException ex) { error(ex); }
@@ -158,7 +156,8 @@ public final class Main {
         boolean owned = currentUser != null && binder.getOwnerId() != null
                 && binder.getOwnerId().equals(currentUser.getUserId())
                 && marketplace.roleForUser(currentUser) == AccountRole.SELLER;
-        // Browsing someone else's private binder must never be permitted.
+
+        // Browsing or looking at someone else's private binder must never be permitted. ;>
         if (!reference && !owned && (!binder.isPublic() ||
                 binder.getVisibleItems(false).isEmpty())) return;
         catalogMode = reference;
@@ -184,7 +183,7 @@ public final class Main {
         pages.setBinder(currentBinder, canManage(), catalogMode, canManageCatalog());
         navigation.show(screens, "PAGES");
     }
-    /** One view control: buyers may upgrade to seller, and sellers may browse or manage. */
+
     private void toggleSellerView() {
         if (currentUser == null) { showAuth(); auth.openLogin(); return; }
         if (sellerMode) {
@@ -202,7 +201,7 @@ public final class Main {
             if (answer != JOptionPane.YES_OPTION) return;
             try {
                 authentication.becomeSeller(currentUser);
-                // Persist the upgrade before exposing seller editing controls.
+
                 try {
                     repository.save(marketplace);
                 } catch (IOException ex) {
@@ -245,7 +244,6 @@ public final class Main {
     }
 
     private void refreshCatalogPages(boolean showLastPage) {
-        // Catalog binders are virtual snapshots; rebuild after every mutation.
         currentBinder = marketplace.catalogBinder(referenceCategory());
         home.refresh();
         pages.refreshCatalogBinder(currentBinder, showLastPage);
@@ -408,7 +406,6 @@ public final class Main {
         home.refresh();
     }
     private void newSeller() {
-        // Each seller must use their own login. No one-click unrestricted seller creation.
         if (currentUser != null) {
             int answer = JOptionPane.showConfirmDialog(frame,
                     "Sign out to register another account?", "New Account",
@@ -470,7 +467,6 @@ public final class Main {
         Color LIGHT_WINE = new Color(0xD5ABC4);
         Color BORDER = new Color(0xA46B8A);
 
-        // Custom popup window
         JDialog dialog = new JDialog(frame, title, true);
 
         dialog.setUndecorated(true);
@@ -481,7 +477,6 @@ public final class Main {
 
         int[] selected = {-1};
 
-        // Main popup panel
         JPanel container = new JPanel(
                 new BorderLayout(0, 6)
         );
@@ -497,7 +492,7 @@ public final class Main {
                 )
         );
 
-        // ==================== HEADER ====================
+        // header part
 
         JPanel header = new JPanel(
                 new BorderLayout()
@@ -552,7 +547,6 @@ public final class Main {
 
         container.add(headerArea, BorderLayout.NORTH);
 
-        // ==================== CARD DETAILS ====================
 
         JPanel contentHolder = new JPanel(new BorderLayout());
         contentHolder.setOpaque(false);
@@ -560,7 +554,7 @@ public final class Main {
 
         container.add(contentHolder, BorderLayout.CENTER);
 
-        // ==================== FOOTER ====================
+        // footer part
 
         JPanel buttons = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 8, 0)
@@ -626,7 +620,6 @@ public final class Main {
 
         container.add(footer, BorderLayout.SOUTH);
 
-        // Close popup using Escape
         dialog.getRootPane().registerKeyboardAction(
                 e -> dialog.dispose(),
                 KeyStroke.getKeyStroke(

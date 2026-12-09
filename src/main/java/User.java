@@ -6,7 +6,6 @@ public final class User implements Serializable {
     private final String userId;
     private String displayName;
     private String contact;
-    // Identifies imported GitHub demo records, not personal seller data.
     private String sharedSeedId;
     public User(String displayName, String contact) {
         this.userId = UUID.randomUUID().toString();

@@ -8,17 +8,12 @@ import java.util.Set;
 public final class Marketplace implements Searchable, Serializable {
     private static final long serialVersionUID = 1L;
     private final List<User> sellers = new ArrayList<>();
-    // Separate from seller inventory. Non-final for backward-compatible deserialization.
     private List<User> buyers = new ArrayList<>();
     private final List<Binder> binders = new ArrayList<>();
 
     private List<Order> orders = new ArrayList<>();
-    // Non-final to support legacy marketplace.dat files created before signup existed.
     private List<Account> accounts = new ArrayList<>();
-    // Global card definitions have no owner, sale price, or inventory quantity.
-    // Non-final so marketplaces serialized by previous versions can be loaded.
     private List<Card> catalogCards = new ArrayList<>();
-    // Keep explicitly removed references from being auto-indexed again at startup.
     private Set<String> removedReferenceKeys = new HashSet<>();
     public static final List<String> CATALOG_CATEGORIES = List.of(
             "Character", "Equipment", "Event", "Support", "Other");
@@ -60,7 +55,6 @@ public final class Marketplace implements Searchable, Serializable {
         if (card == null) return;
         String key = referenceKey(card);
         if (removedReferences().contains(key) || hasReferenceKey(key, null)) return;
-        // Reference definitions must not share mutable seller Card objects.
         catalog().add(referenceCopy(card));
     }
 
@@ -98,7 +92,6 @@ public final class Marketplace implements Searchable, Serializable {
         if (q.contains("support")) return "Support";
         return "Other";
     }
-    /** Virtual catalog view, rebuilt from persisted reference definitions. */
     public Binder catalogBinder(String category) {
         Binder binder = new Binder(null, category + " Cards", "Card reference catalog — no seller", true);
         for (Card card : catalog()) if (normalizeCategory(card.getCategory()).equals(category)) {
@@ -109,9 +102,7 @@ public final class Marketplace implements Searchable, Serializable {
     public boolean isCatalogBinder(Binder binder) {
         return binder != null && binder.getOwnerId() == null && !binders.contains(binder);
     }
-    /** Identifies templates created by the original four-binder starter project.
-     Names alone are NOT sufficient: a seller may intentionally create a binder
-     called "Character Cards". The original description is an additional signature. */
+
     public static boolean isOriginalStarterTemplate(Binder binder) {
         if (binder == null) return false;
         for (String type : List.of("Character", "Equipment", "Event", "Support")) {
@@ -121,9 +112,7 @@ public final class Marketplace implements Searchable, Serializable {
         return false;
     }
 
-    /** Migrate the unauthenticated Sample Seller's original category cards into the
-     seller-neutral catalog. Remove EMPTY original starter templates left attached
-     to later seller accounts. Never delete a seller binder containing any cards. */
+
     public synchronized boolean migrateLegacyCatalog() {
         boolean changed = false;
         List<Binder> obsolete = new ArrayList<>();
@@ -134,25 +123,20 @@ public final class Marketplace implements Searchable, Serializable {
                     "Sample Seller".equals(owner.getDisplayName()) &&
                     accounts().stream().noneMatch(a -> a.getOwnerId().equals(owner.getUserId()));
             if (sampleWithoutAccount) {
-                // Old sample content belongs in the reference catalog, never to a seller.
                 for (InventoryItem item : binder.getItems()) indexCard(item.getCard());
                 obsolete.add(binder);
             } else if (binder.getItems().isEmpty()) {
-                // Empty old starter placeholders do not belong under any seller.
                 obsolete.add(binder);
             }
-            // Preserve nonempty binders belonging to real sellers, regardless of name.
         }
         if (!obsolete.isEmpty()) {
             binders.removeAll(obsolete);
             changed = true;
         }
-        // Preserve sample-seller accounts or independent seller binders when present.
         sellers.removeIf(user -> "Sample Seller".equals(user.getDisplayName())
                 && accounts().stream().noneMatch(a -> a.getOwnerId().equals(user.getUserId()))
                 && binders.stream().noneMatch(b -> user.getUserId().equals(b.getOwnerId()))
                 && getOrders().stream().noneMatch(o -> user.getUserId().equals(o.getSellerId())));
-        // Detach legacy catalog entries which still share mutable seller cards.
         for (int i = 0; i < catalog().size(); i++) {
             Card entry = catalog().get(i);
             boolean shared = binders.stream().flatMap(b -> b.getItems().stream())
@@ -162,7 +146,6 @@ public final class Marketplace implements Searchable, Serializable {
                 changed = true;
             }
         }
-        // Catalog also tracks cards which existing sellers have listed.
         int oldCount = catalog().size();
         for (Binder binder : binders) for (InventoryItem item : binder.getItems()) indexCard(item.getCard());
         return changed || catalog().size() != oldCount;
@@ -203,10 +186,7 @@ public final class Marketplace implements Searchable, Serializable {
             if (account.getOwnerId().equals(user.getUserId())) return account.getRole();
         return null;
     }
-    /**
-     * Promote an authenticated buyer profile into a seller profile while preserving its ID.
-     * The caller (AuthenticationService/UI) must ensure that this is the signed-in user.
-     */
+
     public synchronized void promoteBuyerToSeller(User buyer) {
         if (buyer == null) throw new IllegalArgumentException("Sign in to become a seller.");
         Account account = null;
@@ -225,7 +205,6 @@ public final class Marketplace implements Searchable, Serializable {
         sellers.add(buyer);
     }
 
-    /** Revert an upgrade when the save fails; do not call after a successful save. */
     synchronized void rollbackBuyerPromotion(User user) {
         if (user == null || !sellers.contains(user) || !bindersFor(user).isEmpty())
             throw new IllegalStateException("Cannot roll back a seller with inventory.");
@@ -243,8 +222,7 @@ public final class Marketplace implements Searchable, Serializable {
         for (User user : sellers) if (user.getUserId().equals(ownerId)) return user;
         return null;
     }
-    /** New accounts can manage only their own User profile and binders. */
-    /** Old API registers a seller; preserved for older clients and tests. */
+
     public synchronized User registerAccount(String name, String contact, String email, char[] password) {
         return registerAccount(name, contact, email, password, AccountRole.SELLER);
     }
@@ -263,8 +241,7 @@ public final class Marketplace implements Searchable, Serializable {
     public List<Account> getAccounts() { return Collections.unmodifiableList(accounts()); }
 
     public Marketplace() {
-        // New installations begin with four *virtual* reference categories,
-        // not four inventory binders assigned to a fictional seller.
+
     }
     public User addSeller(String name, String contact) {
         User seller = new User(name, contact); sellers.add(seller); return seller;
@@ -298,12 +275,7 @@ public final class Marketplace implements Searchable, Serializable {
         for (Binder b : binders) if (b.isPublic()) result.add(b);
         return result;
     }
-    /**
-     * Public seller collections shown to buyers: only real seller-owned binders
-     * with cards. Individual cards may be for sale, display-only, or sold out.
-     * We keep the existing method name for compatibility with older callers.
-     * Legacy empty starter binders are excluded by the nonempty condition.
-     */
+
     public List<Binder> availableSellerBinders() {
         List<Binder> result = new ArrayList<>();
         for (Binder binder : binders) {
@@ -312,9 +284,7 @@ public final class Marketplace implements Searchable, Serializable {
         }
         return result;
     }
-    /** Public binders from other sellers, excluding the viewer's own binders.
-     * Non-sale cards may be browsed but cannot be added to the cart.
-     */
+
     public List<Binder> otherSellerBinders(User viewer) {
         List<Binder> result = new ArrayList<>();
         for (Binder binder : availableSellerBinders()) {

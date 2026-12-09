@@ -28,7 +28,6 @@ public final class Order implements Serializable {
         total = t;
     }
 
-    /** Compatibility for code generated against the old, unused orderId argument. */
     @Deprecated
     public Order(String sellerId, String ignoredOrderId, String buyerName,
                  String buyerContact, List<OrderItem> items) {

@@ -1,5 +1,5 @@
 import java.math.BigDecimal;
-/** Only creates new inventory; use InventoryItem.update to preserve existing item IDs. */
+
 public final class InventoryItemBuilder implements Builder<InventoryItem> {
     private Card card;
     private String condition = "";

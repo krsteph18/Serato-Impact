@@ -22,18 +22,15 @@ public final class ImageProxy implements ImageSource {
         this.thumbnailHeight = thumbnailHeight;
     }
 
-    // Loads only the low-resolution thumbnail
     public ImageIcon getThumbnail() {
 
         if (thumbnail == null) {
-            // Keeps full card artwork visible; thumbnail is cached for binder page flips.
             thumbnail = CardImage.load(path, thumbnailWidth, thumbnailHeight);
         }
 
         return thumbnail;
     }
 
-    // Loads the full-resolution image only when requested
     @Override public BufferedImage getFullImage() throws IOException {
 
         if (realImage == null) {
