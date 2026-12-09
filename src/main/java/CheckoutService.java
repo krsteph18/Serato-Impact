@@ -45,6 +45,31 @@ public final class CheckoutService {
         return new ResolvedCartItem(line.binder,line.item);
     }
 
+    /** Return the registered account contact, with login email as a fallback.
+     *  Never require a logged-in buyer to retype information at checkout. */
+    public static String contactForSignedInUser(Marketplace marketplace, User buyer) {
+        if (marketplace == null || buyer == null ||
+                marketplace.findUserById(buyer.getUserId()) != buyer)
+            throw new IllegalArgumentException("Sign in with a registered account to check out.");
+        Account account = null;
+        for (Account candidate : marketplace.getAccounts()) {
+            if (candidate.getOwnerId().equals(buyer.getUserId())) {
+                account = candidate;
+                break;
+            }
+        }
+        if (account == null)
+            throw new IllegalArgumentException("Your account is no longer registered. Please sign in again.");
+        String contact = buyer.getContact();
+        return contact == null || contact.isBlank() ? account.getEmail() : contact.trim();
+    }
+
+    public static List<Order> checkoutForSignedInUser(Marketplace marketplace, Cart cart, User buyer) {
+        // Both BUYER and SELLER registered accounts retain buying privileges.
+        String contact = contactForSignedInUser(marketplace, buyer);
+        return checkout(marketplace, cart, buyer.getDisplayName(), contact);
+    }
+
     public static BigDecimal currentTotal(Marketplace marketplace, Cart cart) {
             BigDecimal total = BigDecimal.ZERO;
 

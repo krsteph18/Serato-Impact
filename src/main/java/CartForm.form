@@ -1,90 +1,186 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="CartForm">
-  <grid id="CartForm_root" binding="mainPanel" layout-manager="GridLayoutManager" row-count="8" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="8" vgap="8">
-    <margin top="20" left="20" bottom="20" right="20"/>
+  <grid id="cart_root" layout-manager="GridLayoutManager" row-count="7" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="8" vgap="10" binding="mainPanel">
+    <margin top="20" left="24" bottom="20" right="24"/>
     <constraints>
-      <xy x="20" y="20" width="640" height="470"/>
+      <xy x="20" y="20" width="780" height="570"/>
     </constraints>
     <properties>
-      <background color="-14874087"/>
+      <background color="-14676709"/>
       <opaque value="true"/>
-      <preferredSize width="640" height="470"/>
+      <preferredSize width="780" height="570"/>
     </properties>
     <border type="none"/>
     <children>
-      <component id="form_lblHeading" class="javax.swing.JLabel" binding="lblHeading">
+      <component id="cart_brand" class="javax.swing.JLabel">
         <constraints>
           <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
-          <font name="Arial" size="13" style="1"/>
-          <foreground color="-1"/>
-          <text value="SHOPPING CART - SELLER CARDS ONLY"/>
+          <foreground color="-2774076"/>
+          <text value="SERATO IMPACT / MARKETPLACE"/>
+          <font name="Arial" size="11" style="1"/>
         </properties>
       </component>
-      <scrollpane id="form_scroll">
+      <component id="cart_heading" binding="lblHeading" class="javax.swing.JLabel">
         <constraints>
-          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
         </constraints>
-        <properties/>
-        <border type="none"/>
-        <children>
-          <component id="form_table" class="javax.swing.JTable" binding="tblItems">
-            <constraints/>
-            <properties/>
-          </component>
-        </children>
-      </scrollpane>
-      <component id="form_lblTotal" class="javax.swing.JLabel" binding="lblTotal">
+        <properties>
+          <foreground color="-1"/>
+          <text value="Shopping Cart"/>
+          <font name="Arial" size="26" style="1"/>
+        </properties>
+      </component>
+      <component id="cart_subheading" class="javax.swing.JLabel">
         <constraints>
           <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
-          <font name="Arial" size="13" style="1"/>
-          <foreground color="-1"/>
-          <text value="Total: PHP 0.00"/>
+          <foreground color="-2774076"/>
+          <text value="Your selected seller cards"/>
+          <font name="Arial" size="13" style="0"/>
         </properties>
       </component>
-      <component id="form_btnIncrease" class="javax.swing.JButton" binding="btnIncrease">
+      <scrollpane id="cart_items_scroll">
         <constraints>
-          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
-          <text value="+ INCREASE QUANTITY"/>
+          <background color="-12315604"/>
         </properties>
-      </component>
-      <component id="form_btnDecrease" class="javax.swing.JButton" binding="btnDecrease">
+        <border type="none"/>
+        <children>
+          <component id="cart_table" binding="tblItems" class="javax.swing.JTable">
+            <constraints/>
+            <properties>
+              <foreground color="-1"/>
+              <background color="-12315604"/>
+              <font name="Arial" size="13" style="0"/>
+            </properties>
+          </component>
+        </children>
+      </scrollpane>
+      <grid id="cart_actions" layout-manager="GridLayoutManager" row-count="1" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="10" vgap="0">
+        <margin top="0" left="0" bottom="0" right="0"/>
         <constraints>
-          <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+          <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
-          <text value="- DECREASE QUANTITY"/>
+          <background color="-14676709"/>
+          <opaque value="true"/>
         </properties>
-      </component>
-      <component id="form_btnRemove" class="javax.swing.JButton" binding="btnRemove">
+        <border type="none"/>
+        <children>
+          <component id="cart_decrease" binding="btnDecrease" class="javax.swing.JButton">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <text value="− DECREASE"/>
+              <font name="Arial" size="12" style="1"/>
+              <preferredSize width="130" height="38"/>
+            </properties>
+          </component>
+          <component id="cart_increase" binding="btnIncrease" class="javax.swing.JButton">
+            <constraints>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <text value="+ INCREASE"/>
+              <font name="Arial" size="12" style="1"/>
+              <preferredSize width="130" height="38"/>
+            </properties>
+          </component>
+          <component id="cart_remove" binding="btnRemove" class="javax.swing.JButton">
+            <constraints>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <text value="REMOVE CARD"/>
+              <font name="Arial" size="12" style="1"/>
+              <preferredSize width="160" height="38"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+      <grid id="cart_total_box" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="6">
+        <margin top="14" left="18" bottom="14" right="18"/>
         <constraints>
-          <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+          <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
-          <text value="REMOVE SELECTED CARD"/>
+          <background color="-10214332"/>
+          <opaque value="true"/>
         </properties>
-      </component>
-      <component id="form_btnCheckout" class="javax.swing.JButton" binding="btnCheckout">
+        <border type="none"/>
+        <children>
+          <component id="cart_total_caption" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <foreground color="-2774076"/>
+              <text value="ORDER TOTAL"/>
+              <font name="Arial" size="12" style="1"/>
+            </properties>
+          </component>
+          <component id="cart_total_value" binding="lblTotal" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <foreground color="-1"/>
+              <text value="PHP 0.00"/>
+              <font name="Arial" size="25" style="1"/>
+              <preferredSize width="350" height="38"/>
+            </properties>
+          </component>
+          <component id="cart_total_note" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <foreground color="-2774076"/>
+              <text value="Your final price is verified again during checkout"/>
+              <font name="Arial" size="12" style="0"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+      <grid id="cart_footer" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="10" vgap="0">
+        <margin top="8" left="0" bottom="0" right="0"/>
         <constraints>
-          <grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+          <grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
-          <text value="CHECKOUT"/>
+          <background color="-14676709"/>
+          <opaque value="true"/>
         </properties>
-      </component>
-      <component id="form_btnClose" class="javax.swing.JButton" binding="btnClose">
-        <constraints>
-          <grid row="7" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <text value="CLOSE"/>
-        </properties>
-      </component>
+        <border type="none"/>
+        <children>
+          <component id="cart_close" binding="btnClose" class="javax.swing.JButton">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <text value="CONTINUE SHOPPING"/>
+              <font name="Arial" size="12" style="1"/>
+              <preferredSize width="185" height="40"/>
+            </properties>
+          </component>
+          <component id="cart_checkout" binding="btnCheckout" class="javax.swing.JButton">
+            <constraints>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <text value="CHECKOUT"/>
+              <font name="Arial" size="12" style="1"/>
+              <preferredSize width="200" height="40"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
     </children>
   </grid>
 </form>

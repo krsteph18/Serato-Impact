@@ -398,7 +398,7 @@ public final class Main {
     private void openCheckout() {
         if (cart.isEmpty()) { JOptionPane.showMessageDialog(frame,"Your cart is empty."); return; }
         try {
-            boolean done = new CheckoutForm(marketplace,cart,this::save).showDialog(frame);
+            boolean done = new CheckoutForm(marketplace,cart,this::save,currentUser).showDialog(frame);
             if (done) { home.refresh(); if (currentBinder != null) pages.refresh(); }
         } catch (IllegalArgumentException ex) { error(ex); }
     }
