@@ -1,53 +1,53 @@
-# Serato Impact — Optimized Digital Binder Marketplace
+# Serato Impact — Public seller binder visibility fix
 
-A Java Swing / IntelliJ GUI Designer project for card catalogs, seller collections, buyer accounts, and cash-on-pickup shopping.
+## Why seller binders were missing for buyers
+`Marketplace.availableSellerBinders()` previously required one *currently saleable* card,
+and `Binder.getVisibleItems(false)` excluded display-only and sold-out cards. The global
+card catalog tracks card definitions separately, so cards could appear in the catalog
+without their seller binder appearing on the buyer dashboard.
 
-## What's new
+## New behavior
+- Public seller-owned binders containing cards appear to buyers, regardless of whether the cards are for sale.
+- Buyers can flip through display-only and sold-out cards. These cards are labelled `NOT FOR SALE`.
+- Only stock explicitly marked for sale and with quantity > 0 can be added to the cart or checked out.
+- Private seller binders are never exposed to other users.
+- Empty seller binders remain hidden from the public marketplace to avoid old empty template clutter.
+- Buyer search can find binders by seller display name, binder name, description, or card metadata.
+- Sellers retain access to their own binders and other sellers' public collections.
+- Card catalog remains seller-neutral; a reference card alone does not imply that any seller owns a copy.
 
-- **Seller View** includes three independently scrollable rows: **General Card Catalog** (seller-neutral), **My Binders** (owned and editable), and **Other Sellers' Binders** (public, in stock, and view-only). Sellers can add cards from other sellers to the cart and check out.
-- Buyer / guest marketplace remains the original two rows: catalog and sellable seller binders.
-- All edit, add and delete operations still require ownership and the Seller role; a seller cannot edit another seller's binder, including a public one.
-- Original burgundy/pink styling, binder artwork, Image Proxy and Builder patterns remain intact.
-- Binder cover artworks are decoded once and held in a small bounded cache, avoiding repeated disk reads during searches and refreshes.
+## Apply to existing IntelliJ/Git project
+1. Back up `%USERPROFILE%\.serato-impact\marketplace.dat` and commit/backup your current source.
+2. Extract this patch and copy the files under `src/` into the *matching paths* in your IntelliJ repository.
+   Do not place `src` inside `src`. If your working root is `SeratoImpact/`, place `src/main/java/Binder.java` there.
+3. Keep `.git`, `.idea`, and your existing serialized marketplace file untouched.
+4. Build > Rebuild Project (IntelliJ Swing UI Designer must be enabled; generate GUI into binary class files).
+5. In Seller View, make a binder public and give it one card. In Buyer View it should appear with the seller's name.
 
-## IntelliJ project structure
+### Files changed
+- `Binder.java`: visitor visibility of public binder cards
+- `Marketplace.java`: buyer/seller binder listing filters
+- `SeratoImpactLook.java`: buyer and seller section labels, search by seller name
+- `BinderTileBehavior.java`: accurate card-count wording
+- `BinderPagesForm.java`: `NOT FOR SALE` label for display-only cards
+- `SeratoImpactLook.form`: section headings (editable in IntelliJ)
+- Regression tests for browsing and checkout restrictions
 
-```text
-src/
-  main/
-    java/          Java classes + paired IntelliJ .form files
-    resources/
-      images/      Artwork actually referenced by the application
-  test/
-    java/          RoleRegressionTest and SellerBrowsingRegressionTest
-docs/             UML diagram
-.idea/            Minimal project / UI Designer configuration
-SeratoImpact.iml  Java, resources and test source roots
+### Compile and run model tests
+On Windows PowerShell from the project root:
 ```
-
-**Why all Java classes share one source directory:** The saved `marketplace.dat` file uses default-package Java serialization class names. Renaming those types to `model.*` or `ui.*` would make older saved files unreadable. The project is instead organized into conventional Java source, resources, tests and documentation folders without altering those serialized class names. GUI Designer `.form` files remain beside their bound `.java` classes.
-
-Removed unused root files, old previews, duplicated JPEGs, two empty card-archive placeholders, the ~9 MB Tumblr GIF, and an unreferenced SVG. None of these are loaded by the app. All 17 referenced PNG/JPG image assets remain available. **The `.serato-impact` data directory is untouched.**
-
-## Start in IntelliJ IDEA
-
-1. Back up `%USERPROFILE%\.serato-impact\marketplace.dat` before upgrading.
-2. Open this **folder** as an IntelliJ project.
-3. Set **Project SDK to JDK 17 or newer**. Enable the Swing UI Designer plugin.
-4. Settings → Editor → GUI Designer → Generate GUI into **Binary class files**.
-5. Build → Rebuild Project and run `Main.java`.
-6. Sign in as a Seller and select **SWITCH TO SELLER VIEW**. Confirm all three rows display and only owned binders show management controls. Search, add to cart and check out from other sellers as normal.
-
-This is still a **local desktop** app using Java serialization (`%USERPROFILE%\.serato-impact\marketplace.dat`), not an online synchronized marketplace. The project ZIP does **not** contain `.git`; use the patch or copy your committed source into an existing Git checkout rather than replacing its `.git` folder.
-
-## Model and form tests
-
-Run locally with Java 17+ (replace `:` with `;` for the classpath on Windows):
-
-```sh
 javac -encoding UTF-8 -d build src/main/java/*.java src/test/java/*.java
-java -ea -cp build:src/main/resources RoleRegressionTest
-java -ea -cp build:src/main/resources SellerBrowsingRegressionTest
+java -ea -cp "build;src/main/resources" PublicSellerBinderVisibilityTest
+java -ea -cp "build;src/main/resources" SellerBrowsingRegressionTest
+java -ea -cp "build;src/main/resources" RoleRegressionTest
+java -ea -cp "build;src/main/resources" BuyerToSellerUpgradeTest
 ```
 
-The Java source and headless model tests have been verified. IntelliJ's Windows GUI Designer binary form compilation must be verified on the development machine.
+These tests pass with plain Java. Native IntelliJ GUI Designer rendering still needs local verification.
+
+This full project includes all source, resources and IntelliJ settings from the previous version.
+
+
+## GitHub shared demo binders (new)
+
+Sellers can open **MY ACCOUNT > EXPORT PUBLIC BINDERS FOR GITHUB**. The app writes a sanitized, portable public snapshot to `seed-data/` for Git tracking. Pulling developers import this snapshot automatically on startup. Account credentials, private binders, contacts, and orders are never serialized into the Git snapshot. See [`INSTALL_GITHUB_SHARING.md`](INSTALL_GITHUB_SHARING.md) and [`docs/GITHUB_SHARED_BINDERS.md`](docs/GITHUB_SHARED_BINDERS.md).
