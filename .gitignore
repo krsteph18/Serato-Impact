@@ -1,0 +1,17 @@
+# IntelliJ and generated class files
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+*.iws
+out/
+build/
+*.class
+*.log
+.DS_Store
+# Local exports/backups (saved marketplace data is outside the project)
+*.tmp
+
+# Never commit a live personal marketplace file or backup
+marketplace.dat
+*.bak
+.serato-impact/
