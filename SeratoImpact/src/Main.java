@@ -6,9 +6,9 @@ import java.util.List;
 public final class Main {
     private final MarketplaceRepository repository=new MarketplaceRepository();
     private Marketplace marketplace;
-    private User currentSeller;
+    private User currentUser;
     private Binder currentBinder;
-    private boolean sellerMode=true;
+    private boolean sellerMode=false;
     private JFrame frame;
     private CardLayout navigation;
     private JPanel screens;
@@ -48,15 +48,15 @@ public final class Main {
             save();
         }
         authentication = new AuthenticationService(marketplace);
-        // No seller is trusted until they log in. Legacy profiles stay read-only until migrated.
-        currentSeller = null;
+        // No account is trusted until login; seller tools require a SELLER role.
+        currentUser = null;
         sellerMode = false;
         navigation=new CardLayout();screens=new JPanel(navigation);
         auth = new AuthForm(this::signIn, this::signUp, this::browseGuest);
         pages=new BinderPagesForm(this::showCover,this::showHome,this::addCard,this::showCardDetails,this::openCart);
         cover=new BinderCoverForm(this::showPages,this::showHome,this::addCard,this::editBinder,this::deleteBinder);
         home=new SeratoImpactLook(marketplace,this::openBinder,this::createBinder,
-                this::newSeller,this::switchOrEditSeller,this::toggleMode,
+                this::newSeller,this::switchOrEditSeller,this::enterSellerView,
                 this::openCart,this::openSellerOrders,cart::totalQuantity);
         screens.add(auth.getMainPanel(), "AUTH");
         screens.add(home.getMainPanel(),"HOME");
@@ -85,57 +85,33 @@ public final class Main {
                     "Save Failed",JOptionPane.ERROR_MESSAGE);
         }
     }
-    private void transitionTo(String page, ScreenTransition.Effect effect) {
-        transitionTo(page, effect, () -> { });
-    }
-
-    // Screenshot-based transitions are retained for auth/home and view switching.
-    private void transitionTo(String page, ScreenTransition.Effect effect, Runnable beforeShow) {
-        ScreenTransition.play(frame, screens, () -> {
-            beforeShow.run();
-            navigation.show(screens, page);
-        }, effect);
-    }
-
-    // Binder navigation uses the screenshot-free dark-plum veil instead.
-    private void transitionToVeil(String page) {
-        ScreenTransition.playVeil(frame, screens, () -> navigation.show(screens, page));
-    }
-
-    private void showAuth() {
-        transitionTo("AUTH", ScreenTransition.Effect.FADE);
-    }
-
-    private void showHome(){
-        // Refresh the home view at the midpoint of the fade, so switching
-        // between Seller and Buyer views is covered by the same transition.
-        transitionTo("HOME", ScreenTransition.Effect.FADE,
-                () -> home.show(currentSeller, sellerMode));
-    }
+    private void showAuth() { navigation.show(screens, "AUTH"); }
+    private void showHome(){home.show(currentUser,sellerMode, marketplace.roleForUser(currentUser));navigation.show(screens,"HOME");}
 
     private void signIn(String email, char[] password) {
         try {
-            currentSeller = authentication.logIn(email, password);
+            currentUser = authentication.logIn(email, password);
             currentBinder = null;
             catalogMode = false;
             cart.clear();
-            sellerMode = true;
+            sellerMode = false; // Both account roles enter the public marketplace first.
             showHome();
         } catch (IllegalArgumentException | IllegalStateException ex) { error(ex); }
     }
-    private void signUp(String name, String contact, String email, char[] password, char[] confirmation) {
+    private void signUp(String name, String contact, String email, char[] password,
+                        char[] confirmation, AccountRole role) {
         try {
-            currentSeller = authentication.signUp(name, contact, email, password, confirmation);
+            currentUser = authentication.signUp(name, contact, email, password, confirmation, role);
             currentBinder = null;
             catalogMode = false;
             cart.clear();
-            sellerMode = true;
+            sellerMode = false; // Signup does not silently grant Seller View.
             save();
             showHome();
         } catch (IllegalArgumentException | IllegalStateException ex) { error(ex); }
     }
     private void browseGuest() {
-        currentSeller = null;
+        currentUser = null;
         currentBinder = null;
         catalogMode = false;
         cart.clear();
@@ -143,46 +119,55 @@ public final class Main {
         showHome();
     }
     private void logout() {
-        currentSeller = null;
+        currentUser = null;
         currentBinder = null;
         catalogMode = false;
         cart.clear();
         sellerMode = false;
+        auth.openWelcome();
         showAuth();
     }
     private void openBinder(Binder binder) {
         catalogMode = marketplace.isCatalogBinder(binder);
         if (!catalogMode && !sellerMode && !binder.isPublic()) return;
-        if (!catalogMode && sellerMode && currentSeller == null) { showAuth(); return; }
+        if (!catalogMode && sellerMode && currentUser == null) { showAuth(); return; }
         if (!catalogMode && sellerMode &&
-                !binder.getOwnerId().equals(currentSeller.getUserId())) return;
+                !binder.getOwnerId().equals(currentUser.getUserId())) return;
         currentBinder = binder;
         showCover();
     }
     private void showCover(){
         if(currentBinder==null){showHome();return;}
         cover.setBinder(currentBinder,marketplace.getOwner(currentBinder),sellerMode,catalogMode);
-        transitionToVeil("COVER");
+        navigation.show(screens,"COVER");
     }
     private void showPages() {
         if (currentBinder == null) { showHome(); return; }
         pages.setBinder(currentBinder, sellerMode && !catalogMode, catalogMode, canManageCatalog());
-        transitionToVeil("PAGES");
+        navigation.show(screens, "PAGES");
     }
-    private void toggleMode(){
-        if (!sellerMode && currentSeller == null) { showAuth(); return; }
-        sellerMode=!sellerMode;
-        currentBinder=null;
-        catalogMode=false;
+    /** Seller View is accessible only to authenticated seller accounts. */
+    private void enterSellerView(){
+        if (currentUser == null) { showAuth(); auth.openLogin(); return; }
+        if (marketplace.roleForUser(currentUser) != AccountRole.SELLER) {
+            JOptionPane.showMessageDialog(frame, "Seller View requires a Seller account.",
+                    "Seller access only", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        sellerMode = true;
+        currentBinder = null;
+        catalogMode = false;
         showHome();
     }
-    private boolean canManage(){return sellerMode && !catalogMode && currentSeller!=null && currentBinder!=null &&
-            currentBinder.getOwnerId().equals(currentSeller.getUserId());}
+    private boolean canManage(){return sellerMode && !catalogMode && currentUser!=null &&
+            marketplace.roleForUser(currentUser)==AccountRole.SELLER && currentBinder!=null &&
+            currentBinder.getOwnerId().equals(currentUser.getUserId());}
     private boolean canManageCatalog() {
-        if (!catalogMode || currentSeller == null || currentBinder == null
+        if (marketplace.roleForUser(currentUser) != AccountRole.SELLER) return false;
+        if (!catalogMode || currentUser == null || currentBinder == null
                 || !marketplace.isCatalogBinder(currentBinder)) return false;
         for (Account account : marketplace.getAccounts()) {
-            if (!currentSeller.getUserId().equals(account.getOwnerId())) continue;
+            if (!currentUser.getUserId().equals(account.getOwnerId())) continue;
             for (String email : CATALOG_MANAGERS.split(",")) {
                 if (!email.isBlank() && account.getEmail().equalsIgnoreCase(email.trim())) return true;
             }
@@ -202,11 +187,11 @@ public final class Main {
     }
 
     private void createBinder(){
-        if(!sellerMode)return;
+        if(!sellerMode || currentUser == null || marketplace.roleForUser(currentUser) != AccountRole.SELLER)return;
         BinderEditorForm editor=BinderEditorForm.show(frame,null);
         if(editor==null)return;
         try {
-            Binder b=marketplace.addBinder(currentSeller,editor.getName(),editor.getDescription(),editor.isPublic());
+            Binder b=marketplace.addBinder(currentUser,editor.getName(),editor.getDescription(),editor.isPublic());
             save();openBinder(b);
         }catch(IllegalArgumentException ex){error(ex);}
     }
@@ -342,7 +327,7 @@ public final class Main {
         }
     }
     private void openCart() {
-        if (sellerMode) { JOptionPane.showMessageDialog(frame, "Switch to Buyer View to shop."); return; }
+        if (sellerMode) { JOptionPane.showMessageDialog(frame, "Shopping is available only in the marketplace screen."); return; }
         new CartForm(marketplace,cart,this::openCheckout,home::refresh).showDialog(frame);
         home.refresh();
     }
@@ -354,33 +339,34 @@ public final class Main {
         } catch (IllegalArgumentException ex) { error(ex); }
     }
     private void openSellerOrders() {
-        if (currentSeller == null || !sellerMode) { showAuth(); return; }
-        new OrdersForm(marketplace,currentSeller,this::save).showDialog(frame);
+        if (currentUser == null || !sellerMode || marketplace.roleForUser(currentUser) != AccountRole.SELLER) { showAuth(); return; }
+        new OrdersForm(marketplace,currentUser,this::save).showDialog(frame);
         home.refresh();
     }
     private void newSeller() {
         // Each seller must use their own login. No one-click unrestricted seller creation.
-        if (currentSeller != null) {
+        if (currentUser != null) {
             int answer = JOptionPane.showConfirmDialog(frame,
-                    "Sign out to register another seller account?", "New Account",
+                    "Sign out to register another account?", "New Account",
                     JOptionPane.YES_NO_OPTION);
             if (answer != JOptionPane.YES_OPTION) return;
         }
         logout();
+        auth.openSignup();
     }
     private void switchOrEditSeller() {
-        if (currentSeller == null || !sellerMode) { showAuth(); return; }
+        if (currentUser == null) { showAuth(); auth.openLogin(); return; }
         String[] choices = {"EDIT MY PROFILE", "LOG OUT", "CANCEL"};
         int action = JOptionPane.showOptionDialog(frame,
-                "Signed in as " + currentSeller.getDisplayName(), "My Account",
+                "Signed in as " + currentUser.getDisplayName(), "My Account",
                 JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
                 null, choices, choices[0]);
         if (action == 1) { logout(); return; }
         if (action == 0) {
-            SellerEditorForm form = SellerEditorForm.show(frame, currentSeller);
+            SellerEditorForm form = SellerEditorForm.show(frame, currentUser);
             if (form != null) {
                 try {
-                    currentSeller.update(form.getName(), form.getContact());
+                    currentUser.update(form.getName(), form.getContact());
                     save(); showHome();
                 } catch (IllegalArgumentException ex) { error(ex); }
             }

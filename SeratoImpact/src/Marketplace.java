@@ -8,6 +8,8 @@ import java.util.Set;
 public final class Marketplace implements Searchable, Serializable {
     private static final long serialVersionUID = 1L;
     private final List<User> sellers = new ArrayList<>();
+    // Separate from seller inventory. Non-final for backward-compatible deserialization.
+    private List<User> buyers = new ArrayList<>();
     private final List<Binder> binders = new ArrayList<>();
 
     private List<Order> orders = new ArrayList<>();
@@ -184,17 +186,41 @@ public final class Marketplace implements Searchable, Serializable {
         for (Account account : accounts()) if (account.getEmail().equals(normalizedEmail)) return account;
         return null;
     }
+    private List<User> buyers() {
+        if (buyers == null) buyers = new ArrayList<>();
+        return buyers;
+    }
+    public List<User> getBuyers() { return Collections.unmodifiableList(buyers()); }
+    public User findUserById(String userId) {
+        User seller = findSellerById(userId);
+        if (seller != null) return seller;
+        for (User buyer : buyers()) if (buyer.getUserId().equals(userId)) return buyer;
+        return null;
+    }
+    public AccountRole roleForUser(User user) {
+        if (user == null) return null;
+        for (Account account : accounts())
+            if (account.getOwnerId().equals(user.getUserId())) return account.getRole();
+        return null;
+    }
     public User findSellerById(String ownerId) {
         for (User user : sellers) if (user.getUserId().equals(ownerId)) return user;
         return null;
     }
     /** New accounts can manage only their own User profile and binders. */
+    /** Old API registers a seller; preserved for older clients and tests. */
     public synchronized User registerAccount(String name, String contact, String email, char[] password) {
+        return registerAccount(name, contact, email, password, AccountRole.SELLER);
+    }
+    public synchronized User registerAccount(String name, String contact, String email,
+                                             char[] password, AccountRole role) {
         String normalized = Account.normalizeEmail(email);
         if (findAccount(normalized) != null) throw new IllegalArgumentException("Email is already registered.");
+        if (role == null) throw new IllegalArgumentException("Choose Buyer or Seller.");
         User newUser = new User(name, contact);
-        Account account = new Account(newUser.getUserId(), normalized, password);
-        sellers.add(newUser);
+        Account account = new Account(newUser.getUserId(), normalized, password, role);
+        if (role == AccountRole.SELLER) sellers.add(newUser);
+        else buyers().add(newUser);
         accounts().add(account);
         return newUser;
     }

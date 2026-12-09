@@ -13,16 +13,21 @@ public final class Account implements Serializable {
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final int ITERATIONS = 210_000;
     private final String ownerId;
+    private final AccountRole role;
     private final String email;
     private final byte[] salt;
     private final byte[] passwordHash;
     private final int rounds;
 
     public Account(String ownerId, String email, char[] password) {
+        this(ownerId, email, password, AccountRole.SELLER);
+    }
+    public Account(String ownerId, String email, char[] password, AccountRole role) {
         if (ownerId == null || ownerId.isBlank()) throw new IllegalArgumentException("Account must have an owner.");
         this.email = normalizeEmail(email);
         if (password == null || password.length < 8) throw new IllegalArgumentException("Password must be at least 8 characters.");
         this.ownerId = ownerId;
+        this.role = java.util.Objects.requireNonNull(role, "Account role is required.");
         this.rounds = ITERATIONS;
         this.salt = new byte[16];
         new SecureRandom().nextBytes(salt);
@@ -47,6 +52,10 @@ public final class Account implements Serializable {
         byte[] check = derive(candidate, salt, rounds);
         try { return MessageDigest.isEqual(passwordHash, check); }
         finally { Arrays.fill(check, (byte) 0); }
+    }
+    public AccountRole getRole() {
+        // Java deserialization supplies null for the new field in older marketplace.dat files.
+        return role == null ? AccountRole.SELLER : role;
     }
     public String getOwnerId() { return ownerId; }
     public String getEmail() { return email; }

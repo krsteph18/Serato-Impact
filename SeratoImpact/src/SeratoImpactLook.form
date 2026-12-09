@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="SeratoImpactLook">
   <grid id="home_root" binding="mainPanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
     <margin top="15" left="15" bottom="15" right="15"/>
@@ -199,10 +199,10 @@
                 <properties/>
                 <border type="none"/>
                 <children>
-                  <component id="ui_btnToggleMode" class="javax.swing.JButton" binding="btnToggleMode">
+                  <component id="ui_btnSellerView" class="javax.swing.JButton" binding="btnSellerView">
                     <constraints>
                       <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="0" indent="0" use-parent-layout="false">
-                        <preferred-size width="115" height="36"/>
+                        <preferred-size width="170" height="36"/>
                       </grid>
                     </constraints>
                     <properties>
@@ -210,7 +210,7 @@
                       <font name="SansSerif" size="12" style="0"/>
                       <foreground color="-529678"/>
                       <opaque value="true"/>
-                      <text value="SELLER LOGIN"/>
+                      <text value="SWITCH TO SELLER VIEW"/>
                     </properties>
                   </component>
                   <component id="ui_btnSwitchSeller" class="javax.swing.JButton" binding="btnSwitchSeller">

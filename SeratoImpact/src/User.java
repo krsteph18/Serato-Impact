@@ -12,7 +12,7 @@ public final class User implements Serializable {
     }
     public void update(String displayName, String contact) {
         if (displayName == null || displayName.trim().isEmpty())
-            throw new IllegalArgumentException("Seller name is required.");
+            throw new IllegalArgumentException("Display name is required.");
         this.displayName = displayName.trim();
         this.contact = contact == null ? "" : contact.trim();
     }

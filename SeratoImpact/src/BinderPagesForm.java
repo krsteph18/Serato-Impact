@@ -526,12 +526,9 @@ public final class BinderPagesForm {
     // ==================== GRID POSITIONING ====================
 
     private void addPocket(JPanel pocket, int index) {
-        // Only occupied card pockets get the scale-on-hover treatment.
-        if (Boolean.TRUE.equals(pocket.getClientProperty("animateCardHover"))) {
-            cardsPanel.add(new HoverScalePanel(pocket), index);
-        } else {
-            cardsPanel.add(pocket, index);
-        }
+
+        // The responsive layout positions pockets in insertion order.
+        cardsPanel.add(pocket, index);
     }
 
     // ==================== RESPONSIVE 5 x 3 GRID ====================
@@ -657,7 +654,7 @@ public final class BinderPagesForm {
 
         RoundedPanel pocket = new RoundedPanel(
                 WINE,
-                null,
+                BORDER,
                 false,
                 14
         );
@@ -710,7 +707,6 @@ public final class BinderPagesForm {
         );
 
         pocket.add(imageButton, BorderLayout.CENTER);
-        pocket.putClientProperty("animateCardHover", Boolean.TRUE);
 
         // ==================== CARD DETAILS ====================
 

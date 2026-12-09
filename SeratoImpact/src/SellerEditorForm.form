@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="SellerEditorForm">
   <grid id="editor_root" binding="mainPanel" layout-manager="GridLayoutManager" row-count="2" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="9" vgap="9">
     <margin top="12" left="12" bottom="12" right="12"/>
@@ -17,7 +17,7 @@
         </constraints>
         <properties>
           <foreground color="-2774076"/>
-          <text value="Seller display name"/>
+          <text value="Display name"/>
         </properties>
       </component>
       <component id="field_txtName" class="javax.swing.JTextField" binding="txtName">

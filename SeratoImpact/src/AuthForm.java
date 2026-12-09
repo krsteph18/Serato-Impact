@@ -20,7 +20,7 @@ public final class AuthForm {
     @FunctionalInterface
     public interface SignupAction {
         void accept(String name, String contact, String email,
-                    char[] password, char[] confirmation);
+                    char[] password, char[] confirmation, AccountRole role);
     }
 
     private static final Color BASE = new Color(0x200D1B);
@@ -54,6 +54,8 @@ public final class AuthForm {
     private JTextField txtSignupName;
     private JTextField txtSignupContact;
     private JTextField txtSignupEmail;
+    // Bound in AuthForm.form so the role control is editable in IntelliJ GUI Designer.
+    private JComboBox<AccountRole> cmbSignupRole;
 
     private JPasswordField txtSignupPassword;
     private JPasswordField txtSignupConfirm;
@@ -466,7 +468,7 @@ public final class AuthForm {
     }
 
 
-    private JPanel createSignupScreen() {
+    private JComponent createSignupScreen() {
 
         JPanel page = transparentPanel(
                 new GridBagLayout()
@@ -488,6 +490,14 @@ public final class AuthForm {
         txtSignupName = createTextField();
         txtSignupContact = createTextField();
         txtSignupEmail = createTextField();
+        if (cmbSignupRole == null) throw new IllegalStateException(
+                "cmbSignupRole is missing from AuthForm.form. Rebuild with Swing GUI Designer.");
+        cmbSignupRole.setModel(new DefaultComboBoxModel<>(AccountRole.values()));
+        cmbSignupRole.setSelectedItem(AccountRole.BUYER);
+        cmbSignupRole.setToolTipText("Buyer: shop and checkout. Seller: publish binders and manage sales.");
+        cmbSignupRole.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        cmbSignupRole.setBackground(MIST);
+        cmbSignupRole.setForeground(BASE);
 
         txtSignupPassword = createPasswordField();
         txtSignupConfirm = createPasswordField();
@@ -524,7 +534,8 @@ public final class AuthForm {
                         txtSignupContact.getText().trim(),
                         txtSignupEmail.getText().trim(),
                         password,
-                        confirm
+                        confirm,
+                        (AccountRole) cmbSignupRole.getSelectedItem()
                 );
 
             } finally {
@@ -554,13 +565,14 @@ public final class AuthForm {
 
         addField(
                 card,
-                "Seller / collector display name",
+                "Display name",
                 txtSignupName
         );
+        addField(card, "Register as", cmbSignupRole);
 
         addField(
                 card,
-                "Contact (phone or email shown to buyers)",
+                "Contact (public for Sellers)",
                 txtSignupContact
         );
 
@@ -591,12 +603,23 @@ public final class AuthForm {
         card.add(Box.createVerticalStrut(10));
         card.add(btnBack);
 
-        setCardSize(card, 650);
+        setCardSize(card, 725);
 
         page.add(card);
 
-        return page;
+        // The full form is taller than some laptop windows. Keep it scrollable.
+        JScrollPane scroll = new JScrollPane(page);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getVerticalScrollBar().setUnitIncrement(22);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        return scroll;
     }
+
+    public void openSignup() { showScreen(SIGNUP); }
+    public void openLogin() { showScreen(LOGIN); }
+    public void openWelcome() { showScreen(WELCOME); }
 
     private void showScreen(String screen) {
 

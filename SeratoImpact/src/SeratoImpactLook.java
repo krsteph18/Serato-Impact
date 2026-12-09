@@ -33,13 +33,14 @@ public final class SeratoImpactLook {
     private JScrollPane sellerScrollPane;
     private JPanel catalogTilesPanel;
     private JPanel sellerTilesPanel;
-    private JButton btnCreateBinder,btnNewSeller,btnSwitchSeller,btnToggleMode,btnCart,btnOrders;
+    private JButton btnCreateBinder,btnNewSeller,btnSwitchSeller,btnSellerView,btnCart,btnOrders;
 
     private final Marketplace marketplace;
     private final Consumer<Binder> onOpen;
     private final IntSupplier cartQuantity;
     private User seller;
-    private boolean sellerMode=true;
+    private boolean sellerMode=false;
+    private AccountRole accountRole;
     private boolean reflowQueued;
     private boolean heroEnabled;
     // Change this path to use a different banner in src/images.
@@ -50,7 +51,7 @@ public final class SeratoImpactLook {
 
     public SeratoImpactLook(Marketplace marketplace, Consumer<Binder> onOpen,
                             Runnable newBinder, Runnable newSeller, Runnable switchSeller,
-                            Runnable toggleMode, Runnable openCart, Runnable openOrders,
+                            Runnable enterSellerView, Runnable openCart, Runnable openOrders,
                             IntSupplier cartQuantity){
         this.marketplace=marketplace;
         this.onOpen=onOpen;
@@ -59,14 +60,14 @@ public final class SeratoImpactLook {
                 catalogTilesPanel==null || sellerTilesPanel==null ||
                 catalogScrollPane==null || sellerScrollPane==null ||
                 lblCatalogHeading==null || lblSellerHeading==null ||
-                btnCart==null || btnOrders==null || bindersScrollPane==null)
+                btnCart==null || btnOrders==null || btnSellerView==null || bindersScrollPane==null)
             throw new IllegalStateException("SeratoImpactLook.form bindings missing. Enable Swing GUI Designer and rebuild.");
         applyVisualStyle();
         setTitleImage();
         btnCreateBinder.addActionListener(e->newBinder.run());
         btnNewSeller.addActionListener(e->newSeller.run());
         btnSwitchSeller.addActionListener(e->switchSeller.run());
-        btnToggleMode.addActionListener(e->toggleMode.run());
+        btnSellerView.addActionListener(e->enterSellerView.run());
         btnCart.addActionListener(e->openCart.run());
         btnOrders.addActionListener(e->openOrders.run());
         txtSearch.getDocument().addDocumentListener(new DocumentListener(){
@@ -85,9 +86,10 @@ public final class SeratoImpactLook {
         sellerScrollPane.getViewport().addComponentListener(reflowListener);
     }
 
-    public void show(User seller,boolean sellerMode){
+    public void show(User seller,boolean sellerMode, AccountRole role){
         this.seller=seller;
         this.sellerMode=sellerMode;
+        this.accountRole=role;
         refresh();
         SwingUtilities.invokeLater(() -> {
             bindersScrollPane.getVerticalScrollBar().setValue(0);
@@ -123,15 +125,17 @@ public final class SeratoImpactLook {
             if(sellerCount==0) addEmptyMessage(sellerTilesPanel,term.isEmpty()?
                     "No seller binders with available cards yet.":"No available seller binders match your search.");
         }
-        btnToggleMode.setText(sellerMode?"BUYER VIEW":(seller==null?"SELLER LOGIN":"SELLER VIEW"));
+        // Seller View is accessible through a one-way button only.
+        btnSellerView.setText("SWITCH TO SELLER VIEW");
+        btnSellerView.setVisible(!sellerMode && (seller == null || accountRole == AccountRole.SELLER));
         btnCreateBinder.setVisible(sellerMode);
         btnCart.setVisible(!sellerMode);
         btnCart.setText("CART ("+cartQuantity.getAsInt()+")");
         btnOrders.setVisible(sellerMode);
         if (homeToolbar != null) homeToolbar.setVisible(sellerMode);
-        btnNewSeller.setText(sellerMode?"+ NEW ACCOUNT":"SIGN UP");
-        btnSwitchSeller.setText(sellerMode?"MY ACCOUNT":"LOG IN");
-        btnNewSeller.setVisible(true);
+        btnNewSeller.setText("SIGN UP");
+        btnSwitchSeller.setText(seller == null ? "LOG IN" : "MY ACCOUNT");
+        btnNewSeller.setVisible(seller == null);
         btnSwitchSeller.setVisible(true);
         reflowRows();
         mainPanel.revalidate();
@@ -178,7 +182,7 @@ public final class SeratoImpactLook {
                 case 3->new BinderTileSupportForm(binder,owner,count,editing,open).getPanel();
                 default->new BinderTileForm(binder,owner,count,editing,open).getPanel();
             };
-            panel.add(new HoverScalePanel(styleBinderTile(tile, open)));
+            panel.add(styleBinderTile(tile, open));
             shown++;
         }
         reflowRow(panel);
@@ -307,6 +311,7 @@ public final class SeratoImpactLook {
         // Individual tiles are transparent so the collection has one surface.
         tile.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         tile.setOpaque(false);
+        installTileHover(tile);
         tile.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         // Preserve the original tile itself, including all its listeners.
         Dimension pref = tile.getPreferredSize();
@@ -501,7 +506,7 @@ public final class SeratoImpactLook {
         }
 
         // Style the actual existing account panel; keep its form placement.
-        Container accountParent = btnToggleMode.getParent();
+        Container accountParent = btnSellerView.getParent();
         if (accountParent instanceof JPanel accountPanel
                 && accountParent == btnSwitchSeller.getParent()
                 && accountParent == btnNewSeller.getParent()
@@ -536,7 +541,7 @@ public final class SeratoImpactLook {
         styleButton(btnCreateBinder, true);
         styleButton(btnNewSeller, true);
         styleButton(btnSwitchSeller, false);
-        styleButton(btnToggleMode, false);
+        styleButton(btnSellerView, false);
         styleButton(btnCart, false);
         styleButton(btnOrders, false);
 

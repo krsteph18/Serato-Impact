@@ -1,114 +1,122 @@
-# Revised UML: Binder Marketplace Only
+# Serato Impact — role-based binder marketplace (December 2026)
 
 ```mermaid
 classDiagram
     direction TB
-
-    class Card {
-        -String cardId
-        -String name
-        -String category
-        -String setName
-        -String rarity
-        -String imagePath
-        +update(...) void
+    class AccountRole {
+        <<enumeration>>
+        BUYER
+        SELLER
     }
-    class InventoryItem {
-        -String itemId
-        -Card card
-        -String condition
-        -int quantity
-        -Listing listing
-        +update(...) void
-        +isAvailableForSale() boolean
-    }
-    class Listing {
-        -BigDecimal price
-        -boolean forSale
-        +update(price, forSale) void
-    }
-    class Binder {
-        -String binderId
+    class Account {
         -String ownerId
-        -String name
-        -String description
-        -boolean isPublic
-        -List~InventoryItem~ items
-        +addCard(item) void
-        +removeCard(item) void
-        +getVisibleItems(sellerMode) List~InventoryItem~
-        +getTotalPages(sellerMode) int
+        -String email
+        -byte[] salt
+        -byte[] passwordHash
+        -AccountRole role
+        +verify(char[] password) boolean
+        +getRole() AccountRole
     }
     class User {
         -String userId
         -String displayName
         -String contact
-        +update(name, contact) void
+        +update(String name, String contact) void
     }
-    class Searchable {
-        <<interface>>
-        +searchCards(keyword) List~InventoryItem~
+    class AuthenticationService {
+        +signUp(name, contact, email, password, confirmation, role) User
+        +logIn(email, password) User
     }
     class Marketplace {
         -List~User~ sellers
+        -List~User~ buyers
+        -List~Account~ accounts
         -List~Binder~ binders
-        +addSeller(name, contact) User
-        +addBinder(seller, name, description, isPublic) Binder
-        +publicBinders() List~Binder~
-        +bindersFor(seller) List~Binder~
-        +searchCards(keyword) List~InventoryItem~
+        -List~Order~ orders
+        +registerAccount(name, contact, email, password, role) User
+        +findUserById(String id) User
+        +roleForUser(User user) AccountRole
+        +addBinder(User seller, ...) Binder
+        +availableSellerBinders() List~Binder~
+    }
+    class Binder {
+        -String binderId
+        -String ownerId
+        -List~InventoryItem~ items
+        +addCard(InventoryItem item) void
+    }
+    class InventoryItem {
+        -Card card
+        -int quantity
+        -Listing listing
+    }
+    class Card {
+        -String name
+        -String category
+        -String rarity
+    }
+    class Listing {
+        -BigDecimal price
+        -boolean forSale
+    }
+    class Cart {
+        -List~CartItem~ items
+    }
+    class Order {
+        -String sellerId
+        -String buyerName
+        -List~OrderItem~ items
+    }
+    class CheckoutService {
+        +checkout(Marketplace, Cart, String, String) List~Order~
+    }
+    class AuthForm {
+        -JComboBox~AccountRole~ cmbSignupRole
+        +LoginAction
+        +SignupAction
+    }
+    class SeratoImpactLook {
+        -JButton btnSellerView
+        +show(User, boolean, AccountRole) void
+    }
+    class Main {
+        -User currentUser
+        -boolean sellerMode
+        +enterSellerView() void
     }
     class MarketplaceRepository {
         +load() Marketplace
-        +save(marketplace) void
-    }
-    class Main {
-        -Marketplace marketplace
-        -CardLayout navigation
-        +main(args) void
-    }
-    class SeratoImpactLook {
-        +show(seller, sellerMode) void
-        +refresh() void
-    }
-    class BinderCoverForm {
-        +setBinder(binder, owner, sellerMode) void
-    }
-    class BinderPagesForm {
-        +setBinder(binder, sellerMode) void
-        +refresh() void
-    }
-    class BinderEditorForm {
-        +show(parent, existing) BinderEditorForm
-    }
-    class CardEditorForm {
-        +show(parent, existing) CardEditorForm
-    }
-    class SellerEditorForm {
-        +show(parent, existing) SellerEditorForm
+        +save(Marketplace) void
     }
 
-    Searchable <|.. Marketplace
-    Marketplace "1" o-- "0..*" User : stores
-    Marketplace "1" o-- "0..*" Binder : indexes
-    User "1" --> "0..*" Binder : owns
-    Binder "1" *-- "0..*" InventoryItem : contains
-    InventoryItem "1" *-- "1" Card : describes
-    InventoryItem "1" *-- "1" Listing : pricing and sale status
-    MarketplaceRepository ..> Marketplace : persists
-    Main ..> Marketplace : manages
-    Main ..> SeratoImpactLook : navigates
-    Main ..> BinderCoverForm : navigates
-    Main ..> BinderPagesForm : navigates
-    Main ..> BinderEditorForm : edits
-    Main ..> CardEditorForm : edits
-    Main ..> SellerEditorForm : edits
+    Account --> AccountRole : persists role
+    Account --> User : ownerId
+    Marketplace "1" o-- "0..*" Account : authenticates
+    Marketplace "1" o-- "0..*" User : buyers / sellers
+    Marketplace "1" o-- "0..*" Binder : inventories
+    User "1" --> "0..*" Binder : sellers only
+    Binder "1" *-- "0..*" InventoryItem
+    InventoryItem --> Card
+    InventoryItem --> Listing
+    Cart "1" *-- "0..*" CartItem
+    Order "1" *-- "1..*" OrderItem
+    CheckoutService ..> Cart
+    CheckoutService ..> Marketplace
+    CheckoutService ..> Order
+    AuthenticationService ..> Marketplace
+    AuthForm ..> AccountRole : signup selection
+    Main ..> AuthenticationService
+    Main ..> SeratoImpactLook
+    Main ..> AuthForm
+    MarketplaceRepository ..> Marketplace : serialize
 ```
 
-## Important notes
+## Access and navigation rules
 
-- Card is now a **concrete data class**. No combat or action-card inheritance is required to catalog cards.
-- Card type/group is descriptive metadata (`category`); there is no `play()`, `takeDamage()`, dice, skill or summon method.
-- InventoryItem owns a card description and a listing, and tracks stock and condition. A listing that is not marked for sale remains visible to the owner but hidden from buyers.
-- Buyer and seller are **view modes** of the same local prototype. No buyer authentication, reservation, transaction, or checkout subsystem exists.
-- Page number is derived from the ordered inventory, nine cards at a time. It is not stored as a separate entity.
+- **Buyer registration** creates a buyer profile and a login account, **not** seller inventory.
+- **Seller registration** creates a seller profile and a login account. Only authenticated sellers can create or manage seller-owned binders.
+- Both roles initially open the public catalog and seller marketplace after registration/login.
+- Authenticated sellers can select **SWITCH TO SELLER VIEW**. This one-way entry is not offered to buyer accounts. Guests can use it to open the login screen.
+- There is no **SWITCH TO BUYER VIEW** button/action; to return to the public marketplace from Seller View, sign out and log back in.
+- The historical `Account` records without a serialized role are treated as `SELLER`, preserving older data.
+- Shopping cart, cash-on-pickup checkout, Builder and Proxy implementations remain part of the application.

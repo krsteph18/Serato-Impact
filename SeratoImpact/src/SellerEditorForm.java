@@ -81,14 +81,14 @@ public final class SellerEditorForm {
         );
 
         JLabel title = label(
-                "Seller Profile",
+                "Account Profile",
                 WHITE,
                 Font.BOLD,
                 24
         );
 
         JLabel subtitle = label(
-                "Manage your seller information.",
+                "Manage your account information.",
                 MIST,
                 Font.PLAIN,
                 13
@@ -128,7 +128,7 @@ public final class SellerEditorForm {
         // Seller name
 
         JLabel lblName = label(
-                "Seller display name",
+                "Display name",
                 MIST,
                 Font.PLAIN,
                 13
@@ -253,8 +253,8 @@ public final class SellerEditorForm {
                 : SwingUtilities.getWindowAncestor(parent);
 
         String title = existing == null
-                ? "New Seller Profile"
-                : "Edit Seller Profile";
+                ? "New Account Profile"
+                : "Edit Account Profile";
 
         JDialog dialog = new JDialog(
                 owner,
