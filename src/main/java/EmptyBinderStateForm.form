@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="EmptyBinderStateForm">
+  <grid id="EmptyBinderStateForm_root" binding="mainPanel" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="7" vgap="8">
+    <margin top="8" left="10" bottom="8" right="10"/>
+    <constraints>
+      <xy x="20" y="20" width="360" height="125"/>
+    </constraints>
+    <properties>
+      <background color="-12315604"/>
+      <opaque value="true"/>
+      <preferredSize width="360" height="125"/>
+    </properties>
+    <border type="none"/>
+    <children>
+      <component id="emptyTitle" class="javax.swing.JLabel" binding="lblTitle">
+        <constraints>
+          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="No matching collections"/>
+          <foreground color="-1"/>
+          <font name="SansSerif" size="16" style="1"/>
+        </properties>
+      </component>
+      <component id="emptyMessage" class="javax.swing.JLabel" binding="lblDescription">
+        <constraints>
+          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <text value="There are no cards to display."/>
+          <foreground color="-2774076"/>
+          <font name="SansSerif" size="12" style="0"/>
+        </properties>
+      </component>
+    </children>
+  </grid>
+</form>
