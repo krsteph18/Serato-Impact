@@ -10,7 +10,7 @@ public final class CheckoutForm {
     private JPanel guestFieldsPanel;
     private JLabel lblHeading, lblName, lblContact, lblTotal, lblAccountDetails;
     private JTextField txtBuyerName, txtBuyerContact;
-    private JButton btnPlaceOrder, btnCancel;
+    private JButton btnPlaceOrder, btnCancel, btnDismiss;
 
     private final Marketplace marketplace;
     private final Cart cart;
@@ -32,6 +32,7 @@ public final class CheckoutForm {
         requireForm();
         btnPlaceOrder.addActionListener(e -> placeOrder());
         btnCancel.addActionListener(e -> closeDialog());
+        btnDismiss.addActionListener(e -> closeDialog());
     }
 
     public boolean showDialog(JFrame parent) {
@@ -52,6 +53,7 @@ public final class CheckoutForm {
 
         dialog = new JDialog(parent, "Checkout", true);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setUndecorated(true); // Modal behavior; panel design lives in CheckoutForm.form.
         dialog.setContentPane(mainPanel);
         dialog.getRootPane().registerKeyboardAction(e -> closeDialog(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
@@ -114,7 +116,7 @@ public final class CheckoutForm {
         if (mainPanel == null || guestFieldsPanel == null || lblHeading == null
                 || lblName == null || lblContact == null || lblTotal == null
                 || lblAccountDetails == null || txtBuyerName == null || txtBuyerContact == null
-                || btnPlaceOrder == null || btnCancel == null) {
+                || btnPlaceOrder == null || btnCancel == null || btnDismiss == null) {
             throw new IllegalStateException("CheckoutForm.form bindings missing; rebuild with IntelliJ GUI Designer.");
         }
     }

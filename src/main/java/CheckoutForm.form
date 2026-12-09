@@ -1,160 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="CheckoutForm">
-  <grid id="checkout_root" layout-manager="GridLayoutManager" row-count="7" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="8" vgap="10" binding="mainPanel">
-    <margin top="20" left="24" bottom="20" right="24"/>
+  <grid id="CheckoutForm_root" layout-manager="GridLayoutManager" row-count="8" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="8" binding="mainPanel">
+    <margin top="15" left="18" bottom="15" right="18"/>
     <constraints>
-      <xy x="20" y="20" width="660" height="530"/>
+      <xy x="20" y="20" width="560" height="458"/>
     </constraints>
     <properties>
       <background color="-14676709"/>
       <opaque value="true"/>
-      <preferredSize width="660" height="530"/>
+      <preferredSize width="560" height="458"/>
     </properties>
     <border type="none"/>
     <children>
-      <component id="checkout_eyebrow" class="javax.swing.JLabel">
+      <grid id="checkout_header" layout-manager="GridLayoutManager" row-count="2" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+        <margin top="0" left="0" bottom="0" right="0"/>
         <constraints>
           <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <foreground color="-2774076"/>
-          <text value="SERATO IMPACT / MARKETPLACE"/>
-          <font name="Arial" size="11" style="1"/>
-        </properties>
-      </component>
-      <component id="checkout_heading" binding="lblHeading" class="javax.swing.JLabel">
-        <constraints>
-          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <foreground color="-1"/>
-          <text value="Checkout"/>
-          <font name="Arial" size="26" style="1"/>
-        </properties>
-      </component>
-      <component id="checkout_subheading" class="javax.swing.JLabel">
-        <constraints>
-          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <foreground color="-2774076"/>
-          <text value="Cash on Pickup  •  No online payment is collected"/>
-          <font name="Arial" size="13" style="0"/>
-        </properties>
-      </component>
-      <grid id="checkout_guest_fields" layout-manager="GridLayoutManager" row-count="4" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="6" vgap="9" binding="guestFieldsPanel">
-        <margin top="14" left="16" bottom="14" right="16"/>
-        <constraints>
-          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <background color="-12315604"/>
-          <opaque value="true"/>
-        </properties>
-        <border type="none"/>
-        <children>
-          <component id="checkout_name_label" binding="lblName" class="javax.swing.JLabel">
-            <constraints>
-              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <foreground color="-2774076"/>
-              <text value="Buyer name"/>
-              <font name="Arial" size="13" style="1"/>
-            </properties>
-          </component>
-          <component id="checkout_name_input" binding="txtBuyerName" class="javax.swing.JTextField">
-            <constraints>
-              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <foreground color="-13298395"/>
-              <background color="-1592114"/>
-              <font name="Arial" size="14" style="0"/>
-              <preferredSize width="400" height="38"/>
-            </properties>
-          </component>
-          <component id="checkout_contact_label" binding="lblContact" class="javax.swing.JLabel">
-            <constraints>
-              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <foreground color="-2774076"/>
-              <text value="Buyer contact (email or mobile)"/>
-              <font name="Arial" size="13" style="1"/>
-            </properties>
-          </component>
-          <component id="checkout_contact_input" binding="txtBuyerContact" class="javax.swing.JTextField">
-            <constraints>
-              <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <foreground color="-13298395"/>
-              <background color="-1592114"/>
-              <font name="Arial" size="14" style="0"/>
-              <preferredSize width="400" height="38"/>
-            </properties>
-          </component>
-        </children>
-      </grid>
-      <component id="checkout_account_details" binding="lblAccountDetails" class="javax.swing.JLabel">
-        <constraints>
-          <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <foreground color="-2774076"/>
-          <text value="Buying with signed-in account"/>
-          <font name="Arial" size="13" style="1"/>
-        </properties>
-      </component>
-      <grid id="checkout_total_box" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="6">
-        <margin top="14" left="18" bottom="14" right="18"/>
-        <constraints>
-          <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
-        </constraints>
-        <properties>
-          <background color="-10214332"/>
-          <opaque value="true"/>
-        </properties>
-        <border type="none"/>
-        <children>
-          <component id="checkout_total_caption" class="javax.swing.JLabel">
-            <constraints>
-              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <foreground color="-2774076"/>
-              <text value="ORDER TOTAL"/>
-              <font name="Arial" size="12" style="1"/>
-            </properties>
-          </component>
-          <component id="checkout_total_amount" binding="lblTotal" class="javax.swing.JLabel">
-            <constraints>
-              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <foreground color="-1"/>
-              <text value="PHP 0.00"/>
-              <font name="Arial" size="28" style="1"/>
-              <preferredSize width="320" height="40"/>
-            </properties>
-          </component>
-          <component id="checkout_payment_note" class="javax.swing.JLabel">
-            <constraints>
-              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
-            </constraints>
-            <properties>
-              <foreground color="-2774076"/>
-              <text value="Review the total before confirming your purchase"/>
-              <font name="Arial" size="12" style="0"/>
-            </properties>
-          </component>
-        </children>
-      </grid>
-      <grid id="checkout_footer" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="12" vgap="0">
-        <margin top="8" left="0" bottom="0" right="0"/>
-        <constraints>
-          <grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
         </constraints>
         <properties>
           <background color="-14676709"/>
@@ -162,26 +23,279 @@
         </properties>
         <border type="none"/>
         <children>
-          <component id="checkout_cancel" binding="btnCancel" class="javax.swing.JButton">
+          <component id="checkout_brand" class="javax.swing.JLabel">
             <constraints>
-              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
             </constraints>
             <properties>
-              <text value="CANCEL"/>
-              <font name="Arial" size="13" style="1"/>
-              <preferredSize width="140" height="40"/>
+              <foreground color="-2774076"/>
+              <font name="SansSerif" size="10" style="1"/>
+              <text value="SERATO IMPACT / MARKETPLACE"/>
             </properties>
           </component>
-          <component id="checkout_confirm" binding="btnPlaceOrder" class="javax.swing.JButton">
+          <component id="checkout_heading" class="javax.swing.JLabel" binding="lblHeading">
             <constraints>
-              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
             </constraints>
             <properties>
-              <text value="CONFIRM PURCHASE"/>
-              <font name="Arial" size="13" style="1"/>
-              <preferredSize width="220" height="40"/>
+              <foreground color="-1"/>
+              <font name="SansSerif" size="22" style="1"/>
+              <text value="Checkout"/>
             </properties>
           </component>
+          <grid id="checkout_dismiss_paint" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+            <margin top="0" left="0" bottom="0" right="0"/>
+            <constraints>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <background color="-14676709"/>
+              <opaque value="true"/>
+            </properties>
+            <border type="none"/>
+            <children>
+              <component id="checkout_dismiss" class="javax.swing.JButton" binding="btnDismiss">
+                <constraints>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false">
+                    <preferred-size width="30" height="30"/>
+                  </grid>
+                </constraints>
+                <properties>
+                  <foreground color="-2774076"/>
+                  <font name="SansSerif" size="12" style="0"/>
+                  <text value="×"/>
+                  <preferredSize width="30" height="30"/>
+                  <contentAreaFilled value="false"/>
+                  <borderPainted value="false"/>
+                  <focusPainted value="false"/>
+                  <opaque value="false"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
+        </children>
+      </grid>
+      <component id="checkout_top_separator" class="javax.swing.JSeparator">
+        <constraints>
+          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+            <preferred-size width="-1" height="1"/>
+          </grid>
+        </constraints>
+        <properties>
+          <foreground color="-6001782"/>
+          <preferredSize width="-1" height="1"/>
+        </properties>
+      </component>
+      <component id="checkout_description" class="javax.swing.JLabel">
+        <constraints>
+          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <foreground color="-2774076"/>
+          <font name="SansSerif" size="12" style="0"/>
+          <text value="Cash on pickup  •  Payment is arranged with seller"/>
+        </properties>
+      </component>
+      <grid id="checkout_guest_fields" layout-manager="GridLayoutManager" row-count="4" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="6" binding="guestFieldsPanel">
+        <margin top="10" left="12" bottom="10" right="12"/>
+        <constraints>
+          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <background color="-12315604"/>
+          <opaque value="true"/>
+        </properties>
+        <border type="none"/>
+        <children>
+          <component id="checkout_name_label" class="javax.swing.JLabel" binding="lblName">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <foreground color="-2774076"/>
+              <font name="SansSerif" size="12" style="1"/>
+              <text value="Buyer name"/>
+            </properties>
+          </component>
+          <component id="checkout_name_text" class="javax.swing.JTextField" binding="txtBuyerName">
+            <constraints>
+              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                <preferred-size width="400" height="30"/>
+              </grid>
+            </constraints>
+            <properties>
+              <background color="-2054"/>
+              <foreground color="-14676709"/>
+              <font name="SansSerif" size="13" style="0"/>
+              <preferredSize width="400" height="30"/>
+            </properties>
+          </component>
+          <component id="checkout_contact_label" class="javax.swing.JLabel" binding="lblContact">
+            <constraints>
+              <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <foreground color="-2774076"/>
+              <font name="SansSerif" size="12" style="1"/>
+              <text value="Contact number or email"/>
+            </properties>
+          </component>
+          <component id="checkout_contact_text" class="javax.swing.JTextField" binding="txtBuyerContact">
+            <constraints>
+              <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+                <preferred-size width="400" height="30"/>
+              </grid>
+            </constraints>
+            <properties>
+              <background color="-2054"/>
+              <foreground color="-14676709"/>
+              <font name="SansSerif" size="13" style="0"/>
+              <preferredSize width="400" height="30"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+      <component id="checkout_signedin" class="javax.swing.JLabel" binding="lblAccountDetails">
+        <constraints>
+          <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <foreground color="-2774076"/>
+          <font name="SansSerif" size="12" style="1"/>
+          <text value="Buying with signed-in account"/>
+        </properties>
+      </component>
+      <grid id="checkout_total" layout-manager="GridLayoutManager" row-count="2" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="5" vgap="0">
+        <margin top="12" left="12" bottom="12" right="12"/>
+        <constraints>
+          <grid row="5" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <background color="-12315604"/>
+          <opaque value="true"/>
+        </properties>
+        <border type="none"/>
+        <children>
+          <component id="checkout_total_label" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <foreground color="-2774076"/>
+              <font name="SansSerif" size="10" style="1"/>
+              <text value="ORDER TOTAL"/>
+            </properties>
+          </component>
+          <component id="checkout_total_value" class="javax.swing.JLabel" binding="lblTotal">
+            <constraints>
+              <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <foreground color="-1"/>
+              <font name="SansSerif" size="22" style="1"/>
+              <text value="PHP 0.00"/>
+            </properties>
+          </component>
+          <component id="checkout_total_note" class="javax.swing.JLabel">
+            <constraints>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <foreground color="-2774076"/>
+              <font name="SansSerif" size="11" style="0"/>
+              <text value="Cash on pickup"/>
+              <horizontalAlignment value="4"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+      <component id="checkout_bottom_sep" class="javax.swing.JSeparator">
+        <constraints>
+          <grid row="6" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false">
+            <preferred-size width="-1" height="1"/>
+          </grid>
+        </constraints>
+        <properties>
+          <foreground color="-6001782"/>
+          <preferredSize width="-1" height="1"/>
+        </properties>
+      </component>
+      <grid id="checkout_footer" layout-manager="GridLayoutManager" row-count="1" column-count="3" same-size-horizontally="false" same-size-vertically="false" hgap="8" vgap="0">
+        <margin top="0" left="0" bottom="0" right="0"/>
+        <constraints>
+          <grid row="7" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+        </constraints>
+        <properties>
+          <background color="-14676709"/>
+          <opaque value="true"/>
+        </properties>
+        <border type="none"/>
+        <children>
+          <grid id="checkout_cancel_paint" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+            <margin top="0" left="0" bottom="0" right="0"/>
+            <constraints>
+              <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <background color="-14676709"/>
+              <opaque value="true"/>
+            </properties>
+            <border type="none"/>
+            <children>
+              <component id="checkout_cancel" class="javax.swing.JButton" binding="btnCancel">
+                <constraints>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false">
+                    <preferred-size width="132" height="31"/>
+                  </grid>
+                </constraints>
+                <properties>
+                  <foreground color="-595215"/>
+                  <font name="SansSerif" size="12" style="0"/>
+                  <text value="‹ Back to cart"/>
+                  <preferredSize width="132" height="31"/>
+                  <contentAreaFilled value="false"/>
+                  <borderPainted value="false"/>
+                  <focusPainted value="false"/>
+                  <opaque value="false"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
+          <hspacer id="checkout_footer_spacer">
+            <constraints>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+            </constraints>
+          </hspacer>
+          <grid id="checkout_confirm_paint" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
+            <margin top="0" left="0" bottom="0" right="0"/>
+            <constraints>
+              <grid row="0" column="2" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+            </constraints>
+            <properties>
+              <background color="-595215"/>
+              <opaque value="true"/>
+            </properties>
+            <border type="none"/>
+            <children>
+              <component id="checkout_confirm" class="javax.swing.JButton" binding="btnPlaceOrder">
+                <constraints>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false">
+                    <preferred-size width="157" height="33"/>
+                  </grid>
+                </constraints>
+                <properties>
+                  <foreground color="-14676709"/>
+                  <font name="SansSerif" size="12" style="1"/>
+                  <text value="Confirm purchase →"/>
+                  <preferredSize width="157" height="33"/>
+                  <contentAreaFilled value="false"/>
+                  <borderPainted value="false"/>
+                  <focusPainted value="false"/>
+                  <opaque value="false"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
         </children>
       </grid>
     </children>

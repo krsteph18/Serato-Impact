@@ -11,7 +11,7 @@ public final class CartForm {
     private JPanel mainPanel;
     private JLabel lblHeading, lblTotal;
     private JTable tblItems;
-    private JButton btnIncrease, btnDecrease, btnRemove, btnCheckout, btnClose;
+    private JButton btnIncrease, btnDecrease, btnRemove, btnCheckout, btnClose, btnDismiss;
 
     private final Marketplace marketplace;
     private final Cart cart;
@@ -27,6 +27,8 @@ public final class CartForm {
         this.onCartChanged = onCartChanged;
         requireForm();
         tblItems.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        // A five-column header is already defined in CartForm.form.
+        tblItems.setTableHeader(null);
         tblItems.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) updateButtons();
         });
@@ -43,6 +45,7 @@ public final class CartForm {
             onCartChanged.run();
         });
         btnClose.addActionListener(e -> closeDialog());
+        btnDismiss.addActionListener(e -> closeDialog());
         refresh();
     }
 
@@ -50,6 +53,7 @@ public final class CartForm {
         refresh();
         dialog = new JDialog(parent, "Shopping Cart", true);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.setUndecorated(true); // Screenshot-style modal; visual styling remains in CartForm.form.
         dialog.setContentPane(mainPanel);
         dialog.getRootPane().registerKeyboardAction(e -> closeDialog(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -142,7 +146,7 @@ public final class CartForm {
     private void requireForm() {
         if (mainPanel == null || tblItems == null || lblHeading == null || lblTotal == null
                 || btnIncrease == null || btnDecrease == null || btnRemove == null
-                || btnCheckout == null || btnClose == null)
+                || btnCheckout == null || btnClose == null || btnDismiss == null)
             throw new IllegalStateException("CartForm.form bindings missing; rebuild with IntelliJ GUI Designer.");
     }
 }
