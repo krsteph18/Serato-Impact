@@ -1,53 +1,136 @@
-# Serato Impact — Public seller binder visibility fix
+# Serato Impact
 
-## Why seller binders were missing for buyers
-`Marketplace.availableSellerBinders()` previously required one *currently saleable* card,
-and `Binder.getVisibleItems(false)` excluded display-only and sold-out cards. The global
-card catalog tracks card definitions separately, so cards could appear in the catalog
-without their seller binder appearing on the buyer dashboard.
+**Digital Card Binder Marketplace**
 
-## New behavior
-- Public seller-owned binders containing cards appear to buyers, regardless of whether the cards are for sale.
-- Buyers can flip through display-only and sold-out cards. These cards are labelled `NOT FOR SALE`.
-- Only stock explicitly marked for sale and with quantity > 0 can be added to the cart or checked out.
-- Private seller binders are never exposed to other users.
-- Empty seller binders remain hidden from the public marketplace to avoid old empty template clutter.
-- Buyer search can find binders by seller display name, binder name, description, or card metadata.
-- Sellers retain access to their own binders and other sellers' public collections.
-- Card catalog remains seller-neutral; a reference card alone does not imply that any seller owns a copy.
+Serato Impact is a Java desktop application that combines a digital trading-card collection binder with a marketplace for browsing and purchasing cards offered by different sellers.
 
-## Apply to existing IntelliJ/Git project
-1. Back up `%USERPROFILE%\.serato-impact\marketplace.dat` and commit/backup your current source.
-2. Extract this patch and copy the files under `src/` into the *matching paths* in your IntelliJ repository.
-   Do not place `src` inside `src`. If your working root is `SeratoImpact/`, place `src/main/java/Binder.java` there.
-3. Keep `.git`, `.idea`, and your existing serialized marketplace file untouched.
-4. Build > Rebuild Project (IntelliJ Swing UI Designer must be enabled; generate GUI into binary class files).
-5. In Seller View, make a binder public and give it one card. In Buyer View it should appear with the seller's name.
+## Contributors
 
-### Files changed
-- `Binder.java`: visitor visibility of public binder cards
-- `Marketplace.java`: buyer/seller binder listing filters
-- `SeratoImpactLook.java`: buyer and seller section labels, search by seller name
-- `BinderTileBehavior.java`: accurate card-count wording
-- `BinderPagesForm.java`: `NOT FOR SALE` label for display-only cards
-- `SeratoImpactLook.form`: section headings (editable in IntelliJ)
-- Regression tests for browsing and checkout restrictions
+- **MONTANES, KIRSHEN STEPHEN**
+- **PARADERO, JOHANNA JAMES**
+- **RODEN, CAITLIN ALYSSA**
 
-### Compile and run model tests
-On Windows PowerShell from the project root:
+## Project Description
+
+**Serato Impact** is designed to make trading-card collections easier to organize, display, and explore. Instead of searching through physical binders at card shows or asking sellers to check every card individually, users can browse digital binders and inspect cards in one application.
+
+The system separates a **general card catalog**, which organizes reference cards by category without attributing them to a seller, from **seller-owned binders**, which contain the cards that an individual seller chooses to display or offer for sale. Users can register as buyers or sellers, and sellers can manage their collections while continuing to browse other sellers' public binders. Buyers can add eligible listings to a shopping cart and proceed through checkout. Guest checkout requires buyer contact details, whereas signed-in accounts can use their saved profile information.
+
+The project focuses on **collection management and marketplace functionality**, not on simulating the Genshin Impact trading-card game's combat mechanics.
+
+## UML Class Diagram
+
+The diagram below represents the core classes and relationships described for the project. It is a **core-domain overview**, not an exhaustive list of every Swing form or helper class.
+
+```mermaid
+classDiagram
+    direction TB
+    class AccountRole {
+        <<enumeration>>
+        BUYER
+        SELLER
+    }
+    class Account {
+        -String ownerId
+        -String email
+        -byte[] salt
+        -byte[] passwordHash
+        -AccountRole role
+        +verify(char[] password) boolean
+        +getRole() AccountRole
+    }
+    class User {
+        -String userId
+        -String displayName
+        -String contact
+        +update(String name, String contact) void
+    }
+    class AuthenticationService {
+        +signUp(name, contact, email, password, confirmation, role) User
+        +logIn(email, password) User
+    }
+    class Marketplace {
+        -List~User~ sellers
+        -List~User~ buyers
+        -List~Account~ accounts
+        -List~Binder~ binders
+        -List~Order~ orders
+        +registerAccount(name, contact, email, password, role) User
+        +findUserById(String id) User
+        +roleForUser(User user) AccountRole
+        +addBinder(User seller, ...) Binder
+        +availableSellerBinders() List~Binder~
+    }
+    class Binder {
+        -String binderId
+        -String ownerId
+        -List~InventoryItem~ items
+        +addCard(InventoryItem item) void
+    }
+    class InventoryItem {
+        -Card card
+        -int quantity
+        -Listing listing
+    }
+    class Card {
+        -String name
+        -String category
+        -String rarity
+    }
+    class Listing {
+        -BigDecimal price
+        -boolean forSale
+    }
+    class Cart {
+        -List~CartItem~ items
+    }
+    class CartItem
+    class Order {
+        -String sellerId
+        -String buyerName
+        -List~OrderItem~ items
+    }
+    class OrderItem
+    class CheckoutService {
+        +checkout(Marketplace, Cart, String, String) List~Order~
+    }
+    class AuthForm {
+        -JComboBox~AccountRole~ cmbSignupRole
+        +LoginAction
+        +SignupAction
+    }
+    class SeratoImpactLook {
+        -JButton btnSellerView
+        +show(User, boolean, AccountRole) void
+    }
+    class Main {
+        -User currentUser
+        -boolean sellerMode
+        +enterSellerView() void
+    }
+    class MarketplaceRepository {
+        +load() Marketplace
+        +save(Marketplace) void
+    }
+
+    Account --> AccountRole : persists role
+    Account --> User : ownerId
+    Marketplace "1" o-- "0..*" Account : authenticates
+    Marketplace "1" o-- "0..*" User : buyers / sellers
+    Marketplace "1" o-- "0..*" Binder : inventories
+    User "1" --> "0..*" Binder : sellers only
+    Binder "1" *-- "0..*" InventoryItem
+    InventoryItem --> Card
+    InventoryItem --> Listing
+    Cart "1" *-- "0..*" CartItem
+    Order "1" *-- "1..*" OrderItem
+    CheckoutService ..> Cart
+    CheckoutService ..> Marketplace
+    CheckoutService ..> Order
+    AuthenticationService ..> Marketplace
+    AuthForm ..> AccountRole : signup selection
+    Main ..> AuthenticationService
+    Main ..> SeratoImpactLook
+    Main ..> AuthForm
+    MarketplaceRepository ..> Marketplace : serialize
 ```
-javac -encoding UTF-8 -d build src/main/java/*.java src/test/java/*.java
-java -ea -cp "build;src/main/resources" PublicSellerBinderVisibilityTest
-java -ea -cp "build;src/main/resources" SellerBrowsingRegressionTest
-java -ea -cp "build;src/main/resources" RoleRegressionTest
-java -ea -cp "build;src/main/resources" BuyerToSellerUpgradeTest
-```
-
-These tests pass with plain Java. Native IntelliJ GUI Designer rendering still needs local verification.
-
-This full project includes all source, resources and IntelliJ settings from the previous version.
-
-
-## GitHub shared demo binders (new)
-
-Sellers can open **MY ACCOUNT > EXPORT PUBLIC BINDERS FOR GITHUB**. The app writes a sanitized, portable public snapshot to `seed-data/` for Git tracking. Pulling developers import this snapshot automatically on startup. Account credentials, private binders, contacts, and orders are never serialized into the Git snapshot. See [`INSTALL_GITHUB_SHARING.md`](INSTALL_GITHUB_SHARING.md) and [`docs/GITHUB_SHARED_BINDERS.md`](docs/GITHUB_SHARED_BINDERS.md).
