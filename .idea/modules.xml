@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project version="4">
-  <component name="ProjectModuleManager">
-    <modules>
-      <module fileurl="file://$PROJECT_DIR$/oopprojj.iml" filepath="$PROJECT_DIR$/oopprojj.iml" />
-    </modules>
-  </component>
-</project>
+<project version="4"><component name="ProjectModuleManager"><modules>
+  <module fileurl="file://$PROJECT_DIR$/SeratoImpact.iml" filepath="$PROJECT_DIR$/SeratoImpact.iml" />
+</modules></component></project>

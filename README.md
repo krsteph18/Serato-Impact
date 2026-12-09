@@ -1,31 +1,53 @@
-# Serato-Impact
-CSIT227 - Capstone
+# Serato Impact — Optimized Digital Binder Marketplace
 
-Team Members:
-Kirshen Steph R. Montanes
-Caitlin Alyssa V. Roden
-Johanna James M. Paradero
+A Java Swing / IntelliJ GUI Designer project for card catalogs, seller collections, buyer accounts, and cash-on-pickup shopping.
 
-About Serato Impact: 
-It is a binder tool, used by collectors to put their binders digitally for their target customers to be able to browse and shop which cards they would want to purchase in a systematic and organized way. 
+## What's new
 
-Class Diagram:
-<img width="2177" height="2213" alt="SeratoImpact-ClassDiagram drawio" src="https://github.com/user-attachments/assets/fa344030-e348-486b-aaaa-76173e2ad2eb" />
+- **Seller View** includes three independently scrollable rows: **General Card Catalog** (seller-neutral), **My Binders** (owned and editable), and **Other Sellers' Binders** (public, in stock, and view-only). Sellers can add cards from other sellers to the cart and check out.
+- Buyer / guest marketplace remains the original two rows: catalog and sellable seller binders.
+- All edit, add and delete operations still require ownership and the Seller role; a seller cannot edit another seller's binder, including a public one.
+- Original burgundy/pink styling, binder artwork, Image Proxy and Builder patterns remain intact.
+- Binder cover artworks are decoded once and held in a small bounded cache, avoiding repeated disk reads during searches and refreshes.
 
-## Role-based signup and Seller View (December 2026)
+## IntelliJ project structure
 
-Choose **Buyer** or **Seller** from the **Register as** dropdown in the signup form.
+```text
+src/
+  main/
+    java/          Java classes + paired IntelliJ .form files
+    resources/
+      images/      Artwork actually referenced by the application
+  test/
+    java/          RoleRegressionTest and SellerBrowsingRegressionTest
+docs/             UML diagram
+.idea/            Minimal project / UI Designer configuration
+SeratoImpact.iml  Java, resources and test source roots
+```
 
-- **Buyer**: browse the card catalog and public seller binders, add cards to cart, and check out; cannot create seller binders.
-- **Seller**: access the same public marketplace on login, then select **SWITCH TO SELLER VIEW** to create/edit your own binders, manage inventory, and view orders.
-- **Guest**: can browse the public marketplace. The Seller View entry opens authentication.
+**Why all Java classes share one source directory:** The saved `marketplace.dat` file uses default-package Java serialization class names. Renaming those types to `model.*` or `ui.*` would make older saved files unreadable. The project is instead organized into conventional Java source, resources, tests and documentation folders without altering those serialized class names. GUI Designer `.form` files remain beside their bound `.java` classes.
 
-The Seller View entry is one-way by design: **there is no SWITCH TO BUYER VIEW control**. Use **MY ACCOUNT → LOG OUT** to return to the welcome screen; logging in again opens the marketplace. Existing accounts from older saved versions are treated as Seller accounts.
+Removed unused root files, old previews, duplicated JPEGs, two empty card-archive placeholders, the ~9 MB Tumblr GIF, and an unreferenced SVG. None of these are loaded by the app. All 17 referenced PNG/JPG image assets remain available. **The `.serato-impact` data directory is untouched.**
 
-The role selector is a `JComboBox` bound in `AuthForm.form` and populated by `AccountRole.java`. The dashboard's `btnSellerView` is bound in `SeratoImpactLook.form`. The original purple/pink visual identity, artwork, card catalog, seller ownership rules, cart, checkout, Builder and Proxy are preserved.
+## Start in IntelliJ IDEA
 
-**Before installing:** copy `%USERPROFILE%\\.serato-impact\\marketplace.dat` to a backup location. This project stores accounts and binders using Java serialization. Keep your existing `.git` directory intact: apply the source-only patch inside the existing Git repository rather than replacing the repository root.
+1. Back up `%USERPROFILE%\.serato-impact\marketplace.dat` before upgrading.
+2. Open this **folder** as an IntelliJ project.
+3. Set **Project SDK to JDK 17 or newer**. Enable the Swing UI Designer plugin.
+4. Settings → Editor → GUI Designer → Generate GUI into **Binary class files**.
+5. Build → Rebuild Project and run `Main.java`.
+6. Sign in as a Seller and select **SWITCH TO SELLER VIEW**. Confirm all three rows display and only owned binders show management controls. Search, add to cart and check out from other sellers as normal.
 
-**Build:** open the existing IntelliJ IDEA project, enable Swing UI Designer (Generate GUI into **Binary class files**), then **Build → Rebuild Project** and run `Main.java`. Java 17+ is required.
+This is still a **local desktop** app using Java serialization (`%USERPROFILE%\.serato-impact\marketplace.dat`), not an online synchronized marketplace. The project ZIP does **not** contain `.git`; use the patch or copy your committed source into an existing Git checkout rather than replacing its `.git` folder.
 
-**Tests:** `RoleRegressionTest.java` in `SeratoImpact/tests` validates signup roles, login, binder permissions, account persistence, and legacy API defaults. Java source compilation and tests were run separately; native IntelliJ GUI Designer compilation on Windows has not been verified.
+## Model and form tests
+
+Run locally with Java 17+ (replace `:` with `;` for the classpath on Windows):
+
+```sh
+javac -encoding UTF-8 -d build src/main/java/*.java src/test/java/*.java
+java -ea -cp build:src/main/resources RoleRegressionTest
+java -ea -cp build:src/main/resources SellerBrowsingRegressionTest
+```
+
+The Java source and headless model tests have been verified. IntelliJ's Windows GUI Designer binary form compilation must be verified on the development machine.
