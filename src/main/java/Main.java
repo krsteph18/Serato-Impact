@@ -165,12 +165,6 @@ public final class Main {
         currentBinder = binder;
         showCover();
     }
-    /** Screenshot-free dark-plum veil for binder-to-binder navigation. */
-    private void transitionToBinderScreen(String screenName) {
-        ScreenTransition.playVeil(frame, screens,
-                () -> navigation.show(screens, screenName));
-    }
-
     private void showCover() {
         if (currentBinder == null) {
             showHome();
@@ -178,7 +172,7 @@ public final class Main {
         }
 
         cover.setBinder(currentBinder, marketplace.getOwner(currentBinder), canManage(), catalogMode);
-        transitionToBinderScreen("COVER");
+        navigation.show(screens, "COVER");
     }
 
     private void showPages() {
@@ -188,7 +182,7 @@ public final class Main {
         }
 
         pages.setBinder(currentBinder, canManage(), catalogMode, canManageCatalog());
-        transitionToBinderScreen("PAGES");
+        navigation.show(screens, "PAGES");
     }
     /** One view control: buyers may upgrade to seller, and sellers may browse or manage. */
     private void toggleSellerView() {
