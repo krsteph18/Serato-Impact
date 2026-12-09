@@ -54,7 +54,7 @@ public final class Main {
         } catch (IOException | IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(null,
                     "Shared demo binders could not be imported:\n" + ex.getMessage()
-                    + "\nYour previous local marketplace is preserved on disk.",
+                            + "\nYour previous local marketplace is preserved on disk.",
                     "Shared Demo Import", JOptionPane.WARNING_MESSAGE);
         }
         authentication = new AuthenticationService(marketplace);
@@ -95,8 +95,23 @@ public final class Main {
                     "Save Failed",JOptionPane.ERROR_MESSAGE);
         }
     }
-    private void showAuth() { navigation.show(screens, "AUTH"); }
-    private void showHome(){home.show(currentUser,sellerMode, marketplace.roleForUser(currentUser));navigation.show(screens,"HOME");}
+    private void showAuth() {
+        navigation.show(screens, "AUTH");
+    }
+
+    /** Direct home refresh for ordinary navigation and non-transition updates. */
+    private void showHome() {
+        home.show(currentUser, sellerMode, marketplace.roleForUser(currentUser));
+        navigation.show(screens, "HOME");
+    }
+
+    /** Screenshot-based fade used when entering Home and switching marketplace views. */
+    private void showHomeWithFade() {
+        ScreenTransition.play(frame, screens, () -> {
+            home.show(currentUser, sellerMode, marketplace.roleForUser(currentUser));
+            navigation.show(screens, "HOME");
+        }, ScreenTransition.Effect.FADE);
+    }
 
     private void signIn(String email, char[] password) {
         try {
@@ -105,7 +120,7 @@ public final class Main {
             catalogMode = false;
             cart.clear();
             sellerMode = false; // Both account roles enter the public marketplace first.
-            showHome();
+            showHomeWithFade();
         } catch (IllegalArgumentException | IllegalStateException ex) { error(ex); }
     }
     private void signUp(String name, String contact, String email, char[] password,
@@ -117,7 +132,7 @@ public final class Main {
             cart.clear();
             sellerMode = false; // Signup does not silently grant Seller View.
             save();
-            showHome();
+            showHomeWithFade();
         } catch (IllegalArgumentException | IllegalStateException ex) { error(ex); }
     }
     private void browseGuest() {
@@ -126,7 +141,7 @@ public final class Main {
         catalogMode = false;
         cart.clear();
         sellerMode = false;
-        showHome();
+        showHomeWithFade();
     }
     private void logout() {
         currentUser = null;
@@ -150,15 +165,30 @@ public final class Main {
         currentBinder = binder;
         showCover();
     }
-    private void showCover(){
-        if(currentBinder==null){showHome();return;}
-        cover.setBinder(currentBinder,marketplace.getOwner(currentBinder),canManage(),catalogMode);
-        navigation.show(screens,"COVER");
+    /** Screenshot-free dark-plum veil for binder-to-binder navigation. */
+    private void transitionToBinderScreen(String screenName) {
+        ScreenTransition.playVeil(frame, screens,
+                () -> navigation.show(screens, screenName));
     }
+
+    private void showCover() {
+        if (currentBinder == null) {
+            showHome();
+            return;
+        }
+
+        cover.setBinder(currentBinder, marketplace.getOwner(currentBinder), canManage(), catalogMode);
+        transitionToBinderScreen("COVER");
+    }
+
     private void showPages() {
-        if (currentBinder == null) { showHome(); return; }
+        if (currentBinder == null) {
+            showHome();
+            return;
+        }
+
         pages.setBinder(currentBinder, canManage(), catalogMode, canManageCatalog());
-        navigation.show(screens, "PAGES");
+        transitionToBinderScreen("PAGES");
     }
     /** One view control: buyers may upgrade to seller, and sellers may browse or manage. */
     private void toggleSellerView() {
@@ -167,7 +197,7 @@ public final class Main {
             sellerMode = false;
             currentBinder = null;
             catalogMode = false;
-            showHome();
+            showHomeWithFade();
             return;
         }
         if (marketplace.roleForUser(currentUser) == AccountRole.BUYER) {
@@ -198,7 +228,7 @@ public final class Main {
         sellerMode = true;
         currentBinder = null;
         catalogMode = false;
-        showHome();
+        showHomeWithFade();
     }
     private boolean canManage(){return sellerMode && !catalogMode && currentUser!=null &&
             marketplace.roleForUser(currentUser)==AccountRole.SELLER && currentBinder!=null &&
@@ -408,17 +438,17 @@ public final class Main {
         if ("EXPORT PUBLIC BINDERS FOR GITHUB".equals(choices[action])) {
             int confirmed = JOptionPane.showConfirmDialog(frame,
                     "Export ALL sellers' public binders, display names, card names, prices, and images "
-                    + "to seed-data/ in this Git project?\n"
-                    + "Private binders, account email/contact fields, passwords, and orders are excluded.\n"
-                    + "Review the generated files before pushing to GitHub.",
+                            + "to seed-data/ in this Git project?\n"
+                            + "Private binders, account email/contact fields, passwords, and orders are excluded.\n"
+                            + "Review the generated files before pushing to GitHub.",
                     "Share Public Demo Binders", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             if (confirmed != JOptionPane.YES_OPTION) return;
             try {
                 SharedBinderData.ExportSummary summary = SharedBinderData.exportPublic(marketplace);
                 JOptionPane.showMessageDialog(frame,
                         "Shared demo exported: " + summary.binders + " binders, " + summary.cards
-                        + " inventory entries, " + summary.images + " artwork files.\n"
-                        + "Folder: " + summary.folder + "\nCommit the seed-data folder to GitHub.",
+                                + " inventory entries, " + summary.images + " artwork files.\n"
+                                + "Folder: " + summary.folder + "\nCommit the seed-data folder to GitHub.",
                         "Export complete", JOptionPane.INFORMATION_MESSAGE);
             } catch (IOException | IllegalStateException ex) { error(ex); }
             return;

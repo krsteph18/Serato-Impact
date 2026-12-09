@@ -200,7 +200,7 @@ public final class SeratoImpactLook {
                 case 3->new BinderTileSupportForm(binder,owner,count,editing,open).getPanel();
                 default->new BinderTileForm(binder,owner,count,editing,open).getPanel();
             };
-            panel.add(styleBinderTile(tile, open));
+            panel.add(new HoverScalePanel(styleBinderTile(tile, open)));
             shown++;
         }
         reflowRow(panel);
@@ -332,7 +332,6 @@ public final class SeratoImpactLook {
         // Individual tiles are transparent so the collection has one surface.
         tile.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         tile.setOpaque(false);
-        installTileHover(tile);
         tile.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         // Preserve the original tile itself, including all its listeners.
         Dimension pref = tile.getPreferredSize();
@@ -847,44 +846,6 @@ public final class SeratoImpactLook {
                     x += p.width + gap;
                 }
             }
-        }
-    }
-
-    // Paint a subtle hover/focus highlight without changing tile dimensions or handlers.
-    private static void installTileHover(JPanel tile) {
-        tile.setUI(new BasicPanelUI() {
-            @Override public void paint(Graphics g, JComponent c) {
-                super.paint(g, c);
-                if (!Boolean.TRUE.equals(tile.getClientProperty("binderHover")) && !tile.hasFocus()) return;
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(213, 171, 196, 24));
-                g2.fillRoundRect(1, 1, c.getWidth()-2, c.getHeight()-2, 18, 18);
-                g2.setColor(LIGHT_WINE);
-                g2.drawRoundRect(1, 1, c.getWidth()-3, c.getHeight()-3, 18, 18);
-                g2.dispose();
-            }
-        });
-        java.awt.event.MouseAdapter mouse = new java.awt.event.MouseAdapter() {
-            private void update(java.awt.event.MouseEvent e) {
-                Point p = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), tile);
-                tile.putClientProperty("binderHover", tile.contains(p));
-                tile.repaint();
-            }
-            @Override public void mouseEntered(java.awt.event.MouseEvent e) { update(e); }
-            @Override public void mouseExited(java.awt.event.MouseEvent e) { update(e); }
-        };
-        addHoverListener(tile, mouse);
-        tile.addFocusListener(new java.awt.event.FocusAdapter() {
-            @Override public void focusGained(java.awt.event.FocusEvent e) { tile.repaint(); }
-            @Override public void focusLost(java.awt.event.FocusEvent e) { tile.repaint(); }
-        });
-    }
-
-    private static void addHoverListener(Component c, java.awt.event.MouseAdapter mouse) {
-        c.addMouseListener(mouse);
-        if (c instanceof Container nested) {
-            for (Component child : nested.getComponents()) addHoverListener(child, mouse);
         }
     }
 
