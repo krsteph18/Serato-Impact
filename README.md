@@ -18,40 +18,6 @@ The system separates a **general card catalog**, which organizes reference cards
 
 The project focuses on **collection management and marketplace functionality**, not on simulating the Genshin Impact trading-card game's combat mechanics.
 
-## Key Features
-
-- **Account registration and login:** Account roles distinguish buyers and sellers.
-- **Seller capabilities:** Sellers can create and maintain their own card binders and inventory.
-- **Browsable collections:** The seller-neutral card catalog is separate from public seller binders.
-- **Card inventory and listings:** Inventory items connect cards to quantities and sale listings, including prices.
-- **Shopping cart and checkout:** Buyers can collect items in a cart and submit orders; the checkout service works with marketplace stock and seller details.
-- **Persistent local data:** The marketplace repository saves and reloads application data between sessions.
-- **Desktop interface:** Built with Java Swing and IntelliJ GUI Designer `.form` layouts.
-
-## Technology and Architecture
-
-| Technology or concept | Purpose |
-| --- | --- |
-| Java | Application logic, models, and services |
-| Java Swing | Desktop user interface |
-| IntelliJ GUI Designer (`.form`) | Editable UI layouts and component styling |
-| Java serialization | Local persistence through `MarketplaceRepository` |
-| UML | Documentation of class responsibilities and relationships |
-
-### Main Components
-
-| Area | Classes | Responsibility |
-| --- | --- | --- |
-| Accounts | `Account`, `AccountRole`, `User`, `AuthenticationService` | Roles, profiles, registration, and login |
-| Marketplace | `Marketplace`, `Binder`, `Card`, `InventoryItem`, `Listing` | Catalogs, seller binders, stock, and offers |
-| Purchasing | `Cart`, `CartItem`, `CheckoutService`, `Order`, `OrderItem` | Shopping cart and order processing |
-| Persistence | `MarketplaceRepository` | Saving and loading marketplace data |
-| Interface | `Main`, `AuthForm`, `SeratoImpactLook` | Application startup, authentication UI, and marketplace dashboard |
-
-## UML Class Diagram
-
-The diagram below represents the core classes and relationships described for the project. It is a **core-domain overview**, not an exhaustive list of every Swing form or helper class.
-
 ```mermaid
 classDiagram
     direction TB
@@ -165,25 +131,6 @@ classDiagram
     MarketplaceRepository ..> Marketplace : serialize
 ```
 
-## Running the Application
-
-1. Open the Serato Impact project in **IntelliJ IDEA**.
-2. Configure a suitable Java SDK (the project has been developed with **Java 17** compatibility).
-3. Ensure the **Swing UI Designer** is enabled and `.form` files are compiled with the project.
-4. Build or rebuild the project.
-5. Run the `main()` method in `Main.java`.
-
-> Open the repository's existing IntelliJ project configuration rather than compiling UI-bound Java files in isolation; the generated form bindings are required for the interface.
-
-## Local Data and GitHub
-
-The application stores its working marketplace data locally using `MarketplaceRepository`. On Windows, the local application-data directory is commonly:
-
-```text
-%USERPROFILE%\.serato-impact\
-```
-
-Local files may include serialized marketplace state and uploaded card images. **Cloning the GitHub repository does not automatically synchronize live accounts, purchases, or seller inventory across devices.** Only intentionally committed project assets and sanitized shared demo data should be distributed through GitHub. Do not commit actual user credentials, private account data, or live order records.
 
 ## Project Scope
 
