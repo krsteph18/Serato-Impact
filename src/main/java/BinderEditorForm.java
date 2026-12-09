@@ -10,10 +10,6 @@ public final class BinderEditorForm {
     private JTextField txtDescription;
     private JCheckBox chkPublic;
 
-    // ==============================
-    // COLOR PALETTE
-    // ==============================
-
     private static final Color PLUM =
             new Color(0x44142C);
 
@@ -28,10 +24,6 @@ public final class BinderEditorForm {
 
     private static final Color DARK_TEXT =
             new Color(0x351525);
-
-    // ==============================
-    // CONSTRUCTOR
-    // ==============================
 
     public BinderEditorForm(Binder existing) {
 
@@ -48,9 +40,6 @@ public final class BinderEditorForm {
         styleComponents();
     }
 
-    // ==============================
-    // SHOW CUSTOM DIALOG
-    // ==============================
 
     public static BinderEditorForm show(
             Component parent,
@@ -73,9 +62,6 @@ public final class BinderEditorForm {
                 JDialog.DISPOSE_ON_CLOSE
         );
 
-        // ==============================
-        // MAIN DIALOG CONTAINER
-        // ==============================
 
         JPanel root = new JPanel(new BorderLayout(0, 12));
 
@@ -88,9 +74,6 @@ public final class BinderEditorForm {
                 )
         );
 
-        // ==============================
-        // TITLE
-        // ==============================
 
         JLabel title = new JLabel(
                 existing == null ? "Create Binder" : "Edit Binder"
@@ -108,15 +91,8 @@ public final class BinderEditorForm {
 
         root.add(title, BorderLayout.NORTH);
 
-        // ==============================
-        // FORM CONTENT
-        // ==============================
-
         root.add(form.mainPanel, BorderLayout.CENTER);
 
-        // ==============================
-        // BUTTON PANEL
-        // ==============================
 
         JPanel buttonPanel = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 10, 0)
@@ -138,10 +114,6 @@ public final class BinderEditorForm {
         buttonPanel.add(btnCancel);
 
         root.add(buttonPanel, BorderLayout.SOUTH);
-
-        // ==============================
-        // BUTTON ACTIONS
-        // ==============================
 
         final BinderEditorForm[] result = {null};
 
@@ -167,8 +139,6 @@ public final class BinderEditorForm {
             dialog.dispose();
         });
 
-        // ESCAPE KEY = CANCEL
-
         root.getInputMap(
                 JComponent.WHEN_IN_FOCUSED_WINDOW
         ).put(
@@ -188,9 +158,6 @@ public final class BinderEditorForm {
                 }
         );
 
-        // ==============================
-        // DISPLAY
-        // ==============================
 
         dialog.setContentPane(root);
 
@@ -207,9 +174,6 @@ public final class BinderEditorForm {
         return result[0];
     }
 
-    // ==============================
-    // CUSTOM BUTTON DESIGN
-    // ==============================
 
     private static JButton createButton(
             String text,
@@ -297,9 +261,6 @@ public final class BinderEditorForm {
         return button;
     }
 
-    // ==============================
-    // COMPONENT STYLING
-    // ==============================
 
     private void styleComponents() {
 
@@ -335,7 +296,6 @@ public final class BinderEditorForm {
             }
         }
 
-        // CHECKBOX
 
         chkPublic.setForeground(LIGHT_WINE);
         chkPublic.setBackground(PLUM);
@@ -362,9 +322,6 @@ public final class BinderEditorForm {
         );
     }
 
-    // ==============================
-    // TEXT FIELD STYLING
-    // ==============================
 
     private void styleTextField(JTextField field) {
 
@@ -401,9 +358,6 @@ public final class BinderEditorForm {
         );
     }
 
-    // ==============================
-    // GETTERS
-    // ==============================
 
     public String getName() {
         return txtName.getText().trim();
@@ -417,9 +371,6 @@ public final class BinderEditorForm {
         return chkPublic.isSelected();
     }
 
-    // ==============================
-    // FORM VALIDATION
-    // ==============================
 
     private void requireForm() {
 

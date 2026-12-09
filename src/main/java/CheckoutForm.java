@@ -5,7 +5,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-/** Checkout actions and close button styling. Layout remains in CheckoutForm.form. */
 public final class CheckoutForm {
     private JPanel mainPanel;
     private JPanel guestFieldsPanel;
@@ -16,11 +15,10 @@ public final class CheckoutForm {
     private final Marketplace marketplace;
     private final Cart cart;
     private final Runnable save;
-    private final User signedInUser;  // Null only for guest checkout.
+    private final User signedInUser;
     private JDialog dialog;
     private boolean placed;
 
-    /** Backwards-compatible constructor: guest checkout. */
     public CheckoutForm(Marketplace marketplace, Cart cart, Runnable save) {
         this(marketplace, cart, save, null);
     }
@@ -32,7 +30,6 @@ public final class CheckoutForm {
         this.signedInUser = signedInUser;
         requireForm();
 
-        // UPDATED: Apply the custom checkout X button styling.
         styleDismissButton();
 
         btnPlaceOrder.addActionListener(e -> placeOrder());
@@ -40,7 +37,6 @@ public final class CheckoutForm {
         btnDismiss.addActionListener(e -> closeDialog());
     }
 
-    // ==================== UPDATED: CHECKOUT CLOSE BUTTON ====================
     private void styleDismissButton() {
         btnDismiss.setUI(new javax.swing.plaf.basic.BasicButtonUI());
         btnDismiss.setText("\u00D7");
@@ -61,8 +57,6 @@ public final class CheckoutForm {
         btnDismiss.setToolTipText("Close checkout");
         btnDismiss.getAccessibleContext().setAccessibleName("Close checkout");
 
-        // Match the existing IntelliJ GUI Designer cell when it uses GridLayoutManager.
-        // Reflection keeps this source independent of GUI Designer runtime imports.
         Container parent = btnDismiss.getParent();
         if (parent != null) {
             LayoutManager layout = parent.getLayout();
@@ -79,19 +73,15 @@ public final class CheckoutForm {
                         type.getMethod("setFill", int.class).invoke(constraints, none);
                     }
                 } catch (ReflectiveOperationException | SecurityException ignored) {
-                    // The larger right-aligned X still works with the original form layout.
                 }
             }
             parent.revalidate();
             parent.repaint();
         }
     }
-    // ==================== END CHECKOUT CLOSE BUTTON UPDATE ====================
 
     public boolean showDialog(JFrame parent) {
         placed = false;
-        // Only guests are asked to enter buyer details. The signed-in account is
-        // used on purchase, not text fields that could be accidentally edited.
         boolean guest = signedInUser == null;
         guestFieldsPanel.setVisible(guest);
         lblAccountDetails.setVisible(!guest);
@@ -134,7 +124,6 @@ public final class CheckoutForm {
 
     private void placeOrder() {
         try {
-            // Revalidate current stock/prices at the moment of purchase.
             List<Order> orders = signedInUser == null
                     ? CheckoutService.checkout(marketplace, cart,
                     txtBuyerName.getText(), txtBuyerContact.getText())

@@ -36,7 +36,6 @@ public final class CardDetailsForm {
         lblCardImage.setBackground(new java.awt.Color(0x44142C));
         lblCardImage.setOpaque(true);
 
-// Equal border on all four sides
         int padding = 6;
 
         lblCardImage.setBorder(
@@ -65,8 +64,7 @@ public final class CardDetailsForm {
         lblCardImage.setBackground(new java.awt.Color(0x44142C));
         lblCardImage.setOpaque(true);
 
-// Equal padding on all four sides
-// Equal spacing around the card image
+
         int imagePadding = 6;
 
         lblCardImage.setBorder(

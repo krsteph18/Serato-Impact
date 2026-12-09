@@ -1,5 +1,4 @@
 import javax.swing.*;
-/** Empty-list message whose layout and styling is editable in EmptyBinderStateForm.form. */
 public final class EmptyBinderStateForm {
     private JPanel mainPanel;
     private JLabel lblTitle, lblDescription;

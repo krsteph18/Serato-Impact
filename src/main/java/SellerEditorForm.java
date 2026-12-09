@@ -5,8 +5,6 @@ import java.awt.*;
 
 public final class SellerEditorForm {
 
-    // ==================== COLOR PALETTE ====================
-
     private static final Color BASE = new Color(0x200D1B);
     private static final Color PLUM = new Color(0x44142C);
     private static final Color WINE = new Color(0x642444);
@@ -17,7 +15,6 @@ public final class SellerEditorForm {
     private static final Color BORDER = new Color(0xA46B8A);
     private static final Color MUTED = new Color(0xBA91A9);
 
-    // ==================== COMPONENTS ====================
 
     private JPanel mainPanel;
 
@@ -26,21 +23,16 @@ public final class SellerEditorForm {
 
     private boolean accepted = false;
 
-    // ==================== DIMENSIONS ====================
-
     private static final int DIALOG_WIDTH = 640;
     private static final int DIALOG_HEIGHT = 390;
 
     private static final int FIELD_WIDTH = 460;
     private static final int FIELD_HEIGHT = 42;
 
-    // ==================== CONSTRUCTOR ====================
 
     public SellerEditorForm(User existing) {
 
         requireForm();
-
-        // Populate existing information.
 
         if (existing != null) {
             txtName.setText(existing.getDisplayName());
@@ -49,8 +41,6 @@ public final class SellerEditorForm {
 
         buildLayout();
     }
-
-    // ==================== MAIN LAYOUT ====================
 
     private void buildLayout() {
 
@@ -62,8 +52,6 @@ public final class SellerEditorForm {
         mainPanel.setBorder(
                 new EmptyBorder(25, 30, 25, 30)
         );
-
-        // ==================== HEADER ====================
 
         JPanel header = new JPanel();
 
@@ -103,8 +91,6 @@ public final class SellerEditorForm {
         header.add(title);
         header.add(Box.createVerticalStrut(3));
         header.add(subtitle);
-
-        // ==================== FORM CARD ====================
 
         RoundedPanel card = new RoundedPanel(
                 PLUM,
@@ -148,7 +134,6 @@ public final class SellerEditorForm {
 
         card.add(txtName, gbc);
 
-        // Contact
 
         JLabel lblContact = label(
                 "Contact / message details",
@@ -171,8 +156,6 @@ public final class SellerEditorForm {
 
         card.add(txtContact, gbc);
 
-        // ==================== FOOTER ====================
-
         JPanel footer = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 12, 0)
         );
@@ -185,13 +168,11 @@ public final class SellerEditorForm {
         footer.add(btnCancel);
         footer.add(btnSave);
 
-        // ==================== ASSEMBLE ====================
 
         mainPanel.add(header, BorderLayout.NORTH);
         mainPanel.add(card, BorderLayout.CENTER);
         mainPanel.add(footer, BorderLayout.SOUTH);
 
-        // Button actions
 
         btnCancel.addActionListener(e -> {
             accepted = false;
@@ -211,8 +192,6 @@ public final class SellerEditorForm {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
-
-    // ==================== SAVE VALIDATION ====================
 
     private void save() {
 
@@ -239,7 +218,6 @@ public final class SellerEditorForm {
         }
     }
 
-    // ==================== SHOW DIALOG ====================
 
     public static SellerEditorForm show(
             Component parent,
@@ -286,7 +264,6 @@ public final class SellerEditorForm {
         return form.accepted ? form : null;
     }
 
-    // ==================== GETTERS ====================
 
     public String getName() {
         return txtName.getText().trim();
@@ -296,7 +273,6 @@ public final class SellerEditorForm {
         return txtContact.getText().trim();
     }
 
-    // ==================== TEXT FIELD STYLING ====================
 
     private void styleTextField(JTextField field) {
 
@@ -327,8 +303,6 @@ public final class SellerEditorForm {
     }
 
 
-    // ==================== LABEL HELPER ====================
-
     private static JLabel label(
             String text,
             Color color,
@@ -347,7 +321,6 @@ public final class SellerEditorForm {
         return label;
     }
 
-    // ==================== ROUNDED PANEL ====================
 
     private static final class RoundedPanel extends JPanel {
 
@@ -497,7 +470,6 @@ public final class SellerEditorForm {
     }
 
 
-    // ==================== FORM VALIDATION ====================
 
     private void requireForm() {
 

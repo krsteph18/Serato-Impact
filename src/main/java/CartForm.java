@@ -6,7 +6,6 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Cart actions only; all presentation is owned by CartForm.form. */
 public final class CartForm {
     private JPanel mainPanel;
     private JLabel lblHeading, lblTotal;
@@ -39,7 +38,6 @@ public final class CartForm {
             if (selected != null) { cart.remove(selected); changed(); }
         });
         btnCheckout.addActionListener(e -> {
-            // Close the cart first, then open Checkout (avoid stacking modal dialogs).
             closeDialog();
             onCheckout.run();
             onCartChanged.run();

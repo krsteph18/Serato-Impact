@@ -16,7 +16,6 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
-/** Marketplace home presentation controller. */
 public final class SeratoImpactLook {
     private JPanel mainPanel;
     private JPanel homePanel;
@@ -103,9 +102,6 @@ public final class SeratoImpactLook {
         });
     }
 
-    /** A Seller account can manage its own binders and browse the public marketplace.
-     * The catalog is always seller-neutral; other sellers' collections are view-only.
-     */
     public void refresh(){
         if(sellerMode && seller==null) return;
         String term=txtSearch.getText().trim().toLowerCase(Locale.ROOT);
@@ -139,13 +135,11 @@ public final class SeratoImpactLook {
             if(sellerCount==0) addEmptyMessage(sellerTilesPanel,term.isEmpty()?
                     "No public seller binders with cards yet.":"No public seller binders match your search.");
         }
-        // The same button supports a buyer-to-seller account upgrade and view switching.
         btnSellerView.setText(sellerMode ? "BROWSE MARKETPLACE"
                 : accountRole == AccountRole.BUYER ? "BECOME A SELLER"
                 : "SWITCH TO SELLER VIEW");
         btnSellerView.setVisible(true);
         btnCreateBinder.setVisible(sellerMode);
-        // Seller accounts can also shop from other public sellers' binders.
         btnCart.setVisible(true);
         btnCart.setText("CART ("+cartQuantity.getAsInt()+")");
         btnOrders.setVisible(sellerMode);
@@ -248,7 +242,6 @@ public final class SeratoImpactLook {
         if (otherSellersScrollPane.isVisible()) reflowRow(otherSellersTilesPanel);
     }
 
-    // Adjust these values to change the home page proportions.
     private static final int TILE_WIDTH = 180;
     private static final int COVER_MAX_HEIGHT = 275;
     private static final int ROW_GAP = 20;
@@ -264,7 +257,6 @@ public final class SeratoImpactLook {
                 ? catalogScrollPane : panel == otherSellersTilesPanel
                 ? otherSellersScrollPane : sellerScrollPane;
 
-        // Use the complete one-row width, never compress the individual tiles.
         Dimension content = panel.getLayout().preferredLayoutSize(panel);
         int rowHeight = Math.max(48, content.height);
         Dimension rowSize = new Dimension(content.width, rowHeight);
@@ -288,7 +280,6 @@ public final class SeratoImpactLook {
         scroll.repaint();
     }
 
-    // Reuse the form's real artwork, labels and click/keyboard handlers.
     private static JPanel styleBinderTile(JPanel tile, Runnable open) {
         BinderTileBehavior.resizeImageTile(tile, TILE_WIDTH);
         List<JLabel> labels = new ArrayList<>();
@@ -313,7 +304,6 @@ public final class SeratoImpactLook {
             tile.setPreferredSize(null);
             tile.setMinimumSize(null);
             tile.setMaximumSize(null);
-            // No dark box, outline or extra padding around each cover.
             cover.setIcon(fitIcon(cover.getIcon(), TILE_WIDTH, COVER_MAX_HEIGHT, cover));
             cover.setHorizontalTextPosition(SwingConstants.CENTER);
             cover.setVerticalTextPosition(SwingConstants.BOTTOM);
@@ -329,11 +319,9 @@ public final class SeratoImpactLook {
             }
         }
 
-        // Individual tiles are transparent so the collection has one surface.
         tile.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         tile.setOpaque(false);
         tile.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        // Preserve the original tile itself, including all its listeners.
         Dimension pref = tile.getPreferredSize();
         Dimension min = tile.getMinimumSize();
         tile.setPreferredSize(new Dimension(Math.max(TILE_WIDTH,
@@ -423,8 +411,7 @@ public final class SeratoImpactLook {
                 left, top, right - left + 1, bottom - top + 1);
     }
 
-    // Keep the original PNG pixels instead of creating a low-resolution icon.
-    // Swing's Graphics2D transform handles the monitor's HiDPI scale.
+
     private static final class HighQualityLogoIcon implements Icon {
         private final BufferedImage source;
         private final int width;
@@ -450,7 +437,6 @@ public final class SeratoImpactLook {
                         RenderingHints.VALUE_RENDER_QUALITY);
                 g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION,
                         RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
-                // Draw directly from the full-resolution artwork, once, at paint time.
                 g2.drawImage(source, x, y, width, height, c);
             } finally {
                 g2.dispose();
@@ -485,7 +471,6 @@ public final class SeratoImpactLook {
         }
     }
 
-    // ==================== VISUAL STYLE ====================
 
     private static final Color BASE = new Color(0x200D1B);
     private static final Color PLUM = new Color(0x44142C);
@@ -510,8 +495,7 @@ public final class SeratoImpactLook {
             binderGridPanel.setOpaque(true);
         }
 
-        // Keep the header layout and horizontal spacer from the .form.
-        // Do not replace the IntelliJ GridLayoutManager with FlowLayout.
+
         if (lblMainTitle != null) {
             lblMainTitle.setOpaque(false);
             lblMainTitle.setHorizontalAlignment(SwingConstants.LEFT);
@@ -525,7 +509,6 @@ public final class SeratoImpactLook {
             }
         }
 
-        // Style the actual existing account panel; keep its form placement.
         Container accountParent = btnSellerView.getParent();
         if (accountParent instanceof JPanel accountPanel
                 && accountParent == btnSwitchSeller.getParent()
@@ -540,7 +523,6 @@ public final class SeratoImpactLook {
             accountPanel.setMaximumSize(null);
         }
 
-        // Static labels already exist in the .form, without field bindings.
         styleIntroLabels(mainPanel);
         installHeroBanner();
         styleSearchField();
@@ -573,7 +555,6 @@ public final class SeratoImpactLook {
         configureVerticalBinderScroll();
     }
 
-    // Keep the existing .form components; only the collection area scrolls.
     private void configureVerticalBinderScroll() {
         bindersScrollPane.setBorder(BorderFactory.createEmptyBorder());
         bindersScrollPane.setViewportBorder(null);
@@ -588,8 +569,7 @@ public final class SeratoImpactLook {
         styleScrollBar(bindersScrollPane.getVerticalScrollBar());
         bindersScrollPane.getVerticalScrollBar().setUnitIncrement(24);
 
-        // The outer viewport must follow its width, but retain the full
-        // preferred height of the catalog and seller sections.
+
         binderGridPanel.setPreferredSize(null);
         binderGridPanel.setMinimumSize(null);
         if (bindersScrollPane.getViewport().getView() == binderGridPanel) {
@@ -597,8 +577,7 @@ public final class SeratoImpactLook {
             bindersScrollPane.setViewportView(view);
         }
 
-        // Release the fixed-height constraints on the scroll area and its
-        // ancestors without replacing the GUI Designer layout.
+
         Component child = bindersScrollPane;
         while (child != mainPanel && child.getParent() != null) {
             Container parent = child.getParent();
@@ -612,8 +591,6 @@ public final class SeratoImpactLook {
             child = parent;
         }
 
-        // Wheel over a card row scrolls the outer area vertically.
-        // Shift + wheel scrolls that row horizontally instead.
         installRowWheelScrolling(catalogScrollPane);
         installRowWheelScrolling(sellerScrollPane);
         installRowWheelScrolling(otherSellersScrollPane);
@@ -645,37 +622,31 @@ public final class SeratoImpactLook {
             grid.setConstraints(child, constraints);
         } else if (layout != null && layout.getClass().getName().equals(
                 "com.intellij.uiDesigner.core.GridLayoutManager")) {
-            // IntelliJ's form runtime exposes these constraint setters.
-            // Reflection keeps this source independent of a direct library import.
+
             try {
                 Object constraints = layout.getClass()
                         .getMethod("getConstraintsForComponent", Component.class)
                         .invoke(layout, child);
                 Class<?> type = constraints.getClass();
-                // CAN_SHRINK | CAN_GROW | WANT_GROW, and FILL_BOTH.
                 type.getMethod("setVSizePolicy", int.class).invoke(constraints, 7);
                 type.getMethod("setHSizePolicy", int.class).invoke(constraints, 7);
                 type.getMethod("setFill", int.class).invoke(constraints, 3);
-                // Reset explicit GUI Designer size overrides where available.
                 for (String fieldName : new String[]{"myMinimumSize", "myPreferredSize", "myMaximumSize"}) {
                     try {
                         Object value = type.getField(fieldName).get(constraints);
                         if (value instanceof Dimension size) size.setSize(-1, -1);
                     } catch (ReflectiveOperationException ignored) {
-                        // Some designer runtime versions expose only setters.
                     }
                 }
                 parent.invalidate();
             } catch (ReflectiveOperationException ex) {
-                // The explicit .form size policies can also provide this behavior.
                 System.err.println("Set the binder scroll pane size policy to shrink/grow in the GUI Designer: "
                         + ex.getMessage());
             }
         }
     }
 
-    // A width-tracking viewport wrapper prevents the outer vertical scrollbar
-    // from hiding the right edge of the two horizontal scroll panes.
+
     private static final class BinderSectionsView extends JPanel implements Scrollable {
         BinderSectionsView(JPanel sections) {
             super(new BorderLayout());
@@ -722,8 +693,7 @@ public final class SeratoImpactLook {
         }
     }
 
-    // Paint the banner behind the actual designer-bound heading/search components.
-    // No new .form field is required and the search Document is left untouched.
+
     private void installHeroBanner() {
         JLabel eyebrow = findIntroLabel(mainPanel, "SERATO IMPACT / MARKETPLACE");
         JLabel heading = findIntroLabel(mainPanel, "Explore Collections");
@@ -778,7 +748,6 @@ public final class SeratoImpactLook {
                             r.y + (r.height - h) / 2, w, h, null);
                     g2.setComposite(AlphaComposite.SrcOver);
                 }
-                // Stronger shade on the text side, lighter on the artwork side.
                 g2.setPaint(new LinearGradientPaint(r.x, r.y, r.x + r.width, r.y,
                         new float[]{0f, .45f, 1f}, new Color[]{
                         new Color(32, 13, 27, 238), new Color(32, 13, 27, 190),
@@ -815,7 +784,6 @@ public final class SeratoImpactLook {
         return null;
     }
 
-    // One left-aligned row with fixed gaps; no squeezing or wrapping on overflow.
     private static final class CollectionRowLayout extends FlowLayout {
         CollectionRowLayout() { super(FlowLayout.LEFT, ROW_GAP, 0); }
         @Override public void layoutContainer(Container parent) {
@@ -929,7 +897,6 @@ public final class SeratoImpactLook {
 
     private static void styleHorizontalScroll(JScrollPane scroll, JPanel row) {
         if (scroll == null || row == null) return;
-        // Paint one rounded, wine-plum surface behind the viewport and scrollbar.
         scroll.setUI(new BasicScrollPaneUI() {
             @Override public void paint(Graphics g, JComponent c) {
                 Graphics2D g2 = (Graphics2D) g.create();
@@ -975,7 +942,6 @@ public final class SeratoImpactLook {
                 return b;
             }
             @Override protected void paintTrack(Graphics g, JComponent c, Rectangle r) {
-                // The surface behind the scrollbar is already painted.
             }
             @Override protected void paintThumb(Graphics g, JComponent c, Rectangle r) {
                 if (r.isEmpty() || !bar.isEnabled()) return;

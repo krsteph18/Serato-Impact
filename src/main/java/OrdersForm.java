@@ -11,10 +11,7 @@ import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Seller-only order management.
- * Reuses the controls bound in OrdersForm.form.
- */
+
 public final class OrdersForm {
 
     private JPanel mainPanel;
@@ -30,10 +27,6 @@ public final class OrdersForm {
     private List<Order> rows = new ArrayList<>();
     private JDialog dialog;
 
-    // ==============================
-    // COLOR PALETTE
-    // Same as CartForm
-    // ==============================
 
     private static final Color BASE =
             new Color(0x200D1B);
@@ -71,10 +64,6 @@ public final class OrdersForm {
     private static final int TABLE_WIDTH = 810;
 
 
-    // ==============================
-    // CONSTRUCTOR
-    // ==============================
-
     public OrdersForm(
             Marketplace marketplace,
             User seller,
@@ -111,10 +100,6 @@ public final class OrdersForm {
         refresh();
     }
 
-
-    // ==============================
-    // SHOW DIALOG
-    // ==============================
 
     public void showDialog(JFrame parent) {
 
@@ -157,10 +142,6 @@ public final class OrdersForm {
     }
 
 
-    // ==============================
-    // CLOSE DIALOG
-    // ==============================
-
     private void closeDialog() {
 
         if (dialog != null) {
@@ -168,10 +149,6 @@ public final class OrdersForm {
         }
     }
 
-
-    // ==============================
-    // SELECTED ORDER
-    // ==============================
 
     private Order selected() {
 
@@ -188,10 +165,6 @@ public final class OrdersForm {
                 : null;
     }
 
-
-    // ==============================
-    // DISPLAY ORDER DETAILS
-    // ==============================
 
     private void showStatus() {
 
@@ -257,10 +230,6 @@ public final class OrdersForm {
     }
 
 
-    // ==============================
-    // COMPLETE / CANCEL ORDER
-    // ==============================
-
     private void act(boolean complete) {
 
         Order order = selected();
@@ -318,9 +287,6 @@ public final class OrdersForm {
     }
 
 
-    // ==============================
-    // REFRESH TABLE
-    // ==============================
 
     private void refresh() {
 
@@ -386,7 +352,6 @@ public final class OrdersForm {
 
         setColumnWidths();
 
-        // Restore previously selected order if possible.
 
         int index = rows.indexOf(previous);
 
@@ -410,10 +375,6 @@ public final class OrdersForm {
     }
 
 
-    // ==============================
-    // CHECK FORM
-    // ==============================
-
     private void requireForm() {
 
         if (mainPanel == null ||
@@ -433,13 +394,10 @@ public final class OrdersForm {
     }
 
 
-    // ==============================
-    // APPLY VISUAL STYLE
-    // ==============================
+
 
     private void applyVisualStyle() {
 
-        // Retrieve existing scroll panes BEFORE rearranging.
 
         JScrollPane tableScroll =
                 (JScrollPane) SwingUtilities.getAncestorOfClass(
@@ -464,7 +422,6 @@ public final class OrdersForm {
             detailsScroll = new JScrollPane(txtOrderDetails);
         }
 
-        // STYLE COMPONENTS
 
         styleTable(tableScroll);
 
@@ -482,10 +439,6 @@ public final class OrdersForm {
 
         btnClose.setText("\u2039 Close");
 
-
-        // ==============================
-        // MAIN CONTAINER
-        // ==============================
 
         mainPanel.removeAll();
 
@@ -516,11 +469,6 @@ public final class OrdersForm {
                         )
                 )
         );
-
-
-        // ==============================
-        // HEADER
-        // ==============================
 
         JPanel header = transparent(
                 new BorderLayout(0, 10)
@@ -569,9 +517,6 @@ public final class OrdersForm {
         title.add(eyebrow, BorderLayout.NORTH);
 
         title.add(lblHeading, BorderLayout.CENTER);
-
-
-        // CLOSE BUTTON
 
         JButton cross = new JButton("\u00D7");
 
@@ -623,10 +568,6 @@ public final class OrdersForm {
         mainPanel.add(header, BorderLayout.NORTH);
 
 
-        // ==============================
-        // BODY
-        // ==============================
-
         JPanel body = transparent(
                 new BorderLayout(0, GAP)
         );
@@ -649,8 +590,6 @@ public final class OrdersForm {
         );
 
 
-        // TABLE SECTION
-
         JPanel tableSection = transparent(
                 new BorderLayout(0, 8)
         );
@@ -665,8 +604,6 @@ public final class OrdersForm {
                 BorderLayout.CENTER
         );
 
-
-        // ORDER DETAILS SECTION
 
         JPanel detailsPanel = transparent(
                 new BorderLayout(0, 8)
@@ -708,8 +645,6 @@ public final class OrdersForm {
         );
 
 
-        // TABLE + DETAILS
-
         JPanel content = transparent(
                 new BorderLayout(0, GAP)
         );
@@ -735,16 +670,12 @@ public final class OrdersForm {
         );
 
 
-        // ==============================
-        // FOOTER / ACTION BUTTONS
-        // ==============================
 
         JPanel footer = transparent(
                 new BorderLayout(0, GAP)
         );
 
 
-        // ORDER ACTIONS
 
         JPanel actions = transparent(
                 new FlowLayout(
@@ -764,7 +695,6 @@ public final class OrdersForm {
         );
 
 
-        // SEPARATOR
 
         footer.add(
                 separator(),
@@ -772,7 +702,6 @@ public final class OrdersForm {
         );
 
 
-        // CLOSE BUTTON
 
         JPanel bottom = transparent(
                 new BorderLayout()
@@ -794,10 +723,6 @@ public final class OrdersForm {
         );
     }
 
-
-    // ==============================
-    // TABLE STYLING
-    // ==============================
 
     private void styleTable(JScrollPane scroll) {
 
@@ -863,8 +788,6 @@ public final class OrdersForm {
         });
 
 
-        // TABLE BODY
-
         tblItems.setFont(
                 new Font(
                         "SansSerif",
@@ -911,7 +834,6 @@ public final class OrdersForm {
         );
 
 
-        // TABLE CELL RENDERER
 
         tblItems.setDefaultRenderer(
                 Object.class,
@@ -978,8 +900,6 @@ public final class OrdersForm {
                 }
         );
 
-
-        // TABLE HEADER
 
         JTableHeader header = tblItems.getTableHeader();
 
@@ -1059,8 +979,6 @@ public final class OrdersForm {
         );
 
 
-        // SCROLL PANE
-
         scroll.setBorder(
                 BorderFactory.createLineBorder(BORDER)
         );
@@ -1095,10 +1013,6 @@ public final class OrdersForm {
         );
     }
 
-
-    // ==============================
-    // ORDER DETAILS STYLING
-    // ==============================
 
     private void styleDetails(JScrollPane scroll) {
 
@@ -1172,10 +1086,6 @@ public final class OrdersForm {
     }
 
 
-    // ==============================
-    // TABLE COLUMN WIDTHS
-    // ==============================
-
     private void setColumnWidths() {
 
         if (tblItems.getColumnCount() != 6) {
@@ -1200,10 +1110,6 @@ public final class OrdersForm {
         }
     }
 
-
-    // ==============================
-    // HELPER METHODS
-    // ==============================
 
     private static void drawCentered(
             Graphics2D g,
@@ -1261,9 +1167,6 @@ public final class OrdersForm {
     }
 
 
-    // ==============================
-    // DRAGGABLE WINDOW
-    // ==============================
 
     private void enableDrag(Component... components) {
 
@@ -1311,11 +1214,6 @@ public final class OrdersForm {
         }
     }
 
-
-    // ==============================
-    // CUSTOM BUTTON STYLING
-    // Same as CartForm
-    // ==============================
 
     private static void styleButton(
             JButton button,
@@ -1453,9 +1351,6 @@ public final class OrdersForm {
     }
 
 
-    // ==============================
-    // CUSTOM SCROLLBAR
-    // ==============================
 
     private static void styleScrollBar(
             JScrollBar bar

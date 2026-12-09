@@ -8,9 +8,6 @@ import java.util.Objects;
 
 public final class CardEditorForm {
 
-    // ==========================================
-    // EXISTING FORM COMPONENTS
-    // ==========================================
 
     private JPanel mainPanel;
 
@@ -26,10 +23,6 @@ public final class CardEditorForm {
     private final String referenceCategory;
     private final InventoryItem existing;
 
-
-    // ==========================================
-    // COLOR PALETTE
-    // ==========================================
 
     private static final Color PLUM = new Color(0x44142C);
     private static final Color DARK_PLUM = new Color(0x351022);
@@ -54,10 +47,6 @@ public final class CardEditorForm {
             new Font("SansSerif", Font.BOLD, 21);
 
 
-    // ==========================================
-    // CONSTRUCTORS
-    // ==========================================
-
     public CardEditorForm(InventoryItem existing) {
         this(existing, null);
     }
@@ -72,14 +61,12 @@ public final class CardEditorForm {
         this.existing = existing;
         this.referenceCategory = referenceCategory;
 
-        // Populate categories
         if (cmbCategory.getItemCount() == 0) {
             for (String category : Marketplace.CATALOG_CATEGORIES) {
                 cmbCategory.addItem(category);
             }
         }
 
-        // Browse image button
         btnBrowseImage.addActionListener(e -> {
 
             JFileChooser chooser = new JFileChooser();
@@ -104,7 +91,6 @@ public final class CardEditorForm {
             }
         });
 
-        // Populate existing card information
         if (existing != null) {
 
             Card c = existing.getCard();
@@ -138,19 +124,13 @@ public final class CardEditorForm {
             chkForSale.setSelected(false);
         }
 
-        // Reference card configuration
         if (referenceCategory != null) {
             configureReferenceForm();
         }
 
-        // Construct new layout
         buildEditorLayout();
     }
 
-
-    // ==========================================
-    // REFERENCE CARD CONFIGURATION
-    // ==========================================
 
     private void configureReferenceForm() {
 
@@ -166,10 +146,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // BUILD GUI LAYOUT
-    // ==========================================
-
     private void buildEditorLayout() {
 
         mainPanel.removeAll();
@@ -183,7 +159,6 @@ public final class CardEditorForm {
                 )
         );
 
-        // Style components
         styleTextField(txtName);
         styleTextField(txtSet);
         styleTextField(txtRarity);
@@ -197,7 +172,6 @@ public final class CardEditorForm {
         styleButton(btnBrowseImage);
         styleCheckBox(chkForSale);
 
-        // Main title
         JLabel title = new JLabel(
                 referenceCategory == null
                         ? (existing == null
@@ -217,7 +191,6 @@ public final class CardEditorForm {
                 0, 0, new Insets(0, 0, 4, 0)
         );
 
-        // Subtitle
         JLabel subtitle = new JLabel(
                 referenceCategory == null
                         ? "Manage your card information and inventory."
@@ -238,7 +211,6 @@ public final class CardEditorForm {
 
         int row = 2;
 
-        // CARD INFORMATION
         row = addSection("CARD INFORMATION", row);
 
         row = addRow("Card name *", txtName, row);
@@ -246,7 +218,6 @@ public final class CardEditorForm {
         row = addRow("Set / Collection", txtSet, row);
         row = addRow("Rarity", txtRarity, row);
 
-        // CARD IMAGE
         row = addSection("CARD IMAGE", row);
 
         txtImagePath.setColumns(22);
@@ -269,7 +240,6 @@ public final class CardEditorForm {
 
         row = addRow("Image file", imagePanel, row);
 
-        // INVENTORY AND PRICING
         if (referenceCategory == null) {
 
             row = addSection("INVENTORY & PRICING", row);
@@ -325,7 +295,6 @@ public final class CardEditorForm {
             row++;
         }
 
-        // FOOTER HELPER TEXT
         JLabel footer = new JLabel(
                 referenceCategory == null
                         ? "* Required fields. Check your card details before saving."
@@ -346,8 +315,6 @@ public final class CardEditorForm {
                 new Insets(14, 0, 0, 0)
         );
 
-        // Let the layout calculate its natural height.
-        // The dialog's scroll pane handles overflow.
         mainPanel.setPreferredSize(null);
         mainPanel.setMinimumSize(new Dimension(0, 0));
 
@@ -355,10 +322,6 @@ public final class CardEditorForm {
         mainPanel.repaint();
     }
 
-
-    // ==========================================
-    // SECTION HEADERS
-    // ==========================================
 
     private int addSection(String text, int row) {
 
@@ -392,10 +355,6 @@ public final class CardEditorForm {
         return row + 1;
     }
 
-
-    // ==========================================
-    // FORM ROW
-    // ==========================================
 
     private int addRow(
             String labelText,
@@ -432,10 +391,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // GRIDBAG COMPONENT HELPER
-    // ==========================================
-
     private void addComponent(
             Component component,
             int x,
@@ -469,10 +424,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // MINI FIELD PANEL
-    // ==========================================
-
     private JPanel createMiniField(
             String labelText,
             JComponent input
@@ -494,11 +445,6 @@ public final class CardEditorForm {
 
         return panel;
     }
-
-
-    // ==========================================
-    // TEXT FIELD STYLING
-    // ==========================================
 
     private void styleTextField(JTextField field) {
 
@@ -533,10 +479,6 @@ public final class CardEditorForm {
         field.setSelectionColor(BUTTON_PINK);
     }
 
-
-    // ==========================================
-    // COMBO BOX STYLING
-    // ==========================================
 
     private void styleComboBox(JComboBox<String> combo) {
 
@@ -596,10 +538,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // BROWSE BUTTON STYLING
-    // ==========================================
-
     private void styleButton(JButton button) {
 
         button.setFont(
@@ -632,10 +570,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // CHECKBOX STYLING
-    // ==========================================
-
     private void styleCheckBox(JCheckBox checkBox) {
 
         checkBox.setFont(LABEL_FONT);
@@ -653,10 +587,6 @@ public final class CardEditorForm {
         );
     }
 
-
-    // ==========================================
-    // CUSTOM DIALOG BUTTON STYLING
-    // ==========================================
 
     private static void styleDialogButton(
             JButton button,
@@ -699,10 +629,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // SHOW INVENTORY EDITOR
-    // ==========================================
-
     public static CardEditorForm show(
             Component parent,
             InventoryItem existing
@@ -717,10 +643,6 @@ public final class CardEditorForm {
         );
     }
 
-
-    // ==========================================
-    // SHOW REFERENCE EDITOR
-    // ==========================================
 
     public static CardEditorForm showReference(
             Component parent,
@@ -743,10 +665,6 @@ public final class CardEditorForm {
         );
     }
 
-
-    // ==========================================
-    // CUSTOM DIALOG
-    // ==========================================
 
     private static CardEditorForm showEditor(
             Component parent,
@@ -781,8 +699,6 @@ public final class CardEditorForm {
                 )
         );
 
-
-        // HEADER
         JPanel header = new JPanel(new BorderLayout());
 
         header.setBackground(DARK_PLUM);
@@ -820,8 +736,6 @@ public final class CardEditorForm {
         headerText.add(brand);
         headerText.add(heading);
 
-
-        // CLOSE BUTTON
         JButton closeButton = new JButton("×");
 
         closeButton.setFont(
@@ -858,7 +772,6 @@ public final class CardEditorForm {
         header.add(closeButton, BorderLayout.EAST);
 
 
-        // SCROLLABLE FORM
         JScrollPane scroll = new JScrollPane(
                 form.mainPanel
         );
@@ -889,7 +802,6 @@ public final class CardEditorForm {
         );
 
 
-        // FOOTER
         JPanel footer = new JPanel(new BorderLayout());
 
         footer.setBackground(PLUM);
@@ -911,7 +823,6 @@ public final class CardEditorForm {
         );
 
 
-        // FOOTER BUTTONS
         JPanel buttons = new JPanel(
                 new FlowLayout(
                         FlowLayout.RIGHT, 10, 0
@@ -934,8 +845,6 @@ public final class CardEditorForm {
         footer.add(errorLabel, BorderLayout.CENTER);
         footer.add(buttons, BorderLayout.EAST);
 
-
-        // BUTTON ACTIONS
         CardEditorForm[] result = {null};
 
         saveButton.addActionListener(e -> {
@@ -959,7 +868,6 @@ public final class CardEditorForm {
         );
 
 
-        // ESCAPE KEY CANCELS DIALOG
         root.registerKeyboardAction(
                 e -> dialog.dispose(),
                 KeyStroke.getKeyStroke("ESCAPE"),
@@ -967,14 +875,12 @@ public final class CardEditorForm {
         );
 
 
-        // ASSEMBLE WINDOW
         root.add(header, BorderLayout.NORTH);
         root.add(scroll, BorderLayout.CENTER);
         root.add(footer, BorderLayout.SOUTH);
 
         dialog.setContentPane(root);
 
-        // Dialog dimensions
         dialog.setMinimumSize(
                 new Dimension(680, 560)
         );
@@ -990,10 +896,6 @@ public final class CardEditorForm {
         return result[0];
     }
 
-
-    // ==========================================
-    // VALIDATION
-    // ==========================================
 
     private void validateFields() {
 
@@ -1064,10 +966,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // IMAGE PATH
-    // ==========================================
-
     private boolean unchangedPath(String path) {
 
         return existing != null
@@ -1077,10 +975,6 @@ public final class CardEditorForm {
         );
     }
 
-
-    // ==========================================
-    // BUILD CARD
-    // ==========================================
 
     private Card buildCard(String path) {
 
@@ -1093,10 +987,6 @@ public final class CardEditorForm {
                 .build();
     }
 
-
-    // ==========================================
-    // CREATE REFERENCE CARD
-    // ==========================================
 
     public Card createReferenceCard() throws IOException {
 
@@ -1118,10 +1008,6 @@ public final class CardEditorForm {
         );
     }
 
-
-    // ==========================================
-    // CREATE INVENTORY ITEM
-    // ==========================================
 
     public InventoryItem createItem() throws IOException {
 
@@ -1148,11 +1034,6 @@ public final class CardEditorForm {
                 .forSale(chkForSale.isSelected())
                 .build();
     }
-
-
-    // ==========================================
-    // UPDATE INVENTORY ITEM
-    // ==========================================
 
     public void updateItem(InventoryItem item) throws IOException {
 
@@ -1190,9 +1071,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // GETTERS
-    // ==========================================
 
     private String getName() {
         return txtName.getText().trim();
@@ -1217,9 +1095,6 @@ public final class CardEditorForm {
     }
 
 
-    // ==========================================
-    // FORM INITIALIZATION CHECK
-    // ==========================================
 
     private void requireForm() {
 

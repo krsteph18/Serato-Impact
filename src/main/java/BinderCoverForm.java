@@ -84,7 +84,6 @@ public final class BinderCoverForm {
     private JPanel pageCountPanel;
     private JPanel statisticsPanel;
 
-    // Additional components created programmatically
 
     private JLabel lblSection;
     private JLabel lblMode;
@@ -94,7 +93,6 @@ public final class BinderCoverForm {
 
     private Binder binder;
 
-    // ==================== CONSTRUCTOR ====================
 
     public BinderCoverForm(
             Runnable onOpen,
@@ -116,7 +114,6 @@ public final class BinderCoverForm {
         btnDeleteBinder.addActionListener(e -> onDelete.run());
     }
 
-    // ==================== MAIN LAYOUT ====================
 
     private void buildLayout() {
 
@@ -135,7 +132,6 @@ public final class BinderCoverForm {
                 new Dimension(900, 680)
         );
 
-        // ==================== HEADER ====================
 
         JPanel header = transparentPanel(
                 new BorderLayout(15, 0)
@@ -178,7 +174,6 @@ public final class BinderCoverForm {
         heading.add(Box.createVerticalStrut(3));
         heading.add(lblSubtitle);
 
-        // ==================== MODE INDICATOR ====================
 
         lblMode = label(
                 "MY COLLECTION",
@@ -224,14 +219,12 @@ public final class BinderCoverForm {
                 BorderLayout.NORTH
         );
 
-        // ==================== BINDER ARTWORK ====================
 
         binderCoverPanel.removeAll();
 
         binderCoverPanel.setLayout(new GridBagLayout());
         binderCoverPanel.setOpaque(false);
 
-        // Remove the original yellow Swing Form border
 
         binderCoverPanel.setBorder(null);
 
@@ -257,7 +250,6 @@ public final class BinderCoverForm {
 
         binderCoverPanel.add(lblCoverImage);
 
-        // ==================== BINDER INFORMATION ====================
 
         JPanel information = transparentPanel(null);
 
@@ -276,7 +268,6 @@ public final class BinderCoverForm {
                 Component.LEFT_ALIGNMENT
         );
 
-        // Binder title
 
         lblCoverTitle.setText("Character Cards");
         lblCoverTitle.setIcon(null);
@@ -301,7 +292,6 @@ public final class BinderCoverForm {
                 Component.LEFT_ALIGNMENT
         );
 
-        // Collection description
 
         lblCollectionName.setOpaque(false);
         lblCollectionName.setBorder(null);
@@ -335,7 +325,6 @@ public final class BinderCoverForm {
         information.add(lblCollectionName);
         information.add(Box.createVerticalStrut(18));
 
-        // Information divider
 
         JPanel infoDivider = divider();
 
@@ -350,7 +339,6 @@ public final class BinderCoverForm {
         information.add(infoDivider);
         information.add(Box.createVerticalStrut(18));
 
-        // ==================== COLLECTION STATISTICS ====================
 
         lblCardCount = label(
                 "00",
@@ -389,7 +377,6 @@ public final class BinderCoverForm {
         information.add(statistics);
         information.add(Box.createVerticalStrut(20));
 
-        // ==================== OPEN BINDER BUTTON ====================
 
         btnOpenBinder.setText("Open binder  \u2192");
 
@@ -405,7 +392,6 @@ public final class BinderCoverForm {
 
         information.add(btnOpenBinder);
 
-        // ==================== MAIN BINDER SURFACE ====================
 
         RoundedPanel binderSurface = new RoundedPanel(
                 PLUM, null, 24
@@ -417,7 +403,6 @@ public final class BinderCoverForm {
                 BorderFactory.createEmptyBorder(24, 28, 24, 28)
         );
 
-        // Left side: Binder artwork
 
         GridBagConstraints artworkConstraints =
                 new GridBagConstraints();
@@ -437,7 +422,6 @@ public final class BinderCoverForm {
                 artworkConstraints
         );
 
-        // Right side: Binder information
 
         GridBagConstraints infoConstraints =
                 new GridBagConstraints();
@@ -457,7 +441,6 @@ public final class BinderCoverForm {
                 infoConstraints
         );
 
-        // Center the entire binder overview
 
         JPanel centerWrapper = transparentPanel(
                 new GridBagLayout()
@@ -480,7 +463,6 @@ public final class BinderCoverForm {
                 BorderLayout.CENTER
         );
 
-        // ==================== BOTTOM TOOLBAR ====================
 
         coverToolbar.removeAll();
 
@@ -538,7 +520,6 @@ public final class BinderCoverForm {
         );
     }
 
-    // ==================== SET BINDER ====================
 
     public void setBinder(
             Binder binder,
@@ -549,11 +530,9 @@ public final class BinderCoverForm {
 
         this.binder = binder;
 
-        // Use the actual catalog flag, not the name alone. A seller can
-        // name a custom binder "Character Cards" and still get scenery.
+
         pageBackground = backgroundFor(binder, catalogMode);
 
-        // Load the correct artwork and binder name
 
         lblCoverImage.setIcon(
                 new BinderCoverIcon(binder.getName())
@@ -561,7 +540,6 @@ public final class BinderCoverForm {
 
         boolean canManage = sellerMode && !catalogMode;
 
-        // ==================== UPDATE MODE ====================
 
         if (catalogMode) {
 
@@ -600,7 +578,6 @@ public final class BinderCoverForm {
             );
         }
 
-        // ==================== BINDER NAME ====================
 
         lblCoverTitle.setText(
                 "<html><div style='width:320px'>"
@@ -608,7 +585,6 @@ public final class BinderCoverForm {
                         + "</div></html>"
         );
 
-        // ==================== OWNER AND DESCRIPTION ====================
 
         String ownerName = catalogMode
                 ? "CARD REFERENCE CATALOG"
@@ -626,7 +602,6 @@ public final class BinderCoverForm {
                         + "</div></html>"
         );
 
-        // ==================== CARD AND PAGE COUNTS ====================
 
         int count = binder
                 .getVisibleItems(sellerMode || catalogMode)
@@ -645,7 +620,6 @@ public final class BinderCoverForm {
                 String.format("%02d", totalPages)
         );
 
-        // ==================== SELLER MANAGEMENT ====================
 
         btnEditBinder.setVisible(canManage);
         btnDeleteBinder.setVisible(canManage);
@@ -656,11 +630,9 @@ public final class BinderCoverForm {
         coverMainPanel.repaint();
     }
 
-    // ==================== PAGE BACKGROUND HELPERS ====================
 
     private void installPageBackground() {
-        // Paint on the existing GUI Designer root panel, behind its children.
-        // The rounded center surface and buttons keep their original colors.
+
         coverMainPanel.setUI(new BasicPanelUI() {
             @Override
             public void paint(Graphics g, JComponent c) {
@@ -674,7 +646,6 @@ public final class BinderCoverForm {
 
     private static String chooseBackgroundPath(String binderName, boolean catalogMode) {
         if (!catalogMode) {
-            // Pick once when a different binder is selected, never during repaint.
             int index = ThreadLocalRandom.current().nextInt(SCENERY_BACKGROUNDS.length);
             return SCENERY_BACKGROUNDS[index];
         }
@@ -720,14 +691,11 @@ public final class BinderCoverForm {
         }
     }
 
-    // Also used by the inner binder surface, so its wallpaper stays aligned
-    // with the outer page rather than restarting or stretching at its edges.
     static void paintWallpaper(Graphics g, int width, int height,
                                BufferedImage image) {
         if (image == null || width <= 0 || height <= 0) return;
         Graphics2D g2 = (Graphics2D) g.create();
         try {
-            // Cover the page while preserving the wallpaper's aspect ratio.
             double scale = Math.max((double) width / image.getWidth(),
                     (double) height / image.getHeight());
             int drawWidth = (int) Math.ceil(image.getWidth() * scale);
@@ -746,7 +714,6 @@ public final class BinderCoverForm {
         }
     }
 
-    // ==================== STAT CARD ====================
 
     private JPanel createStatCard(
             JLabel value,
@@ -778,7 +745,6 @@ public final class BinderCoverForm {
         return panel;
     }
 
-    // ==================== PANEL HELPER ====================
 
     private static JPanel transparentPanel(
             LayoutManager layout
@@ -791,7 +757,6 @@ public final class BinderCoverForm {
         return panel;
     }
 
-    // ==================== LABEL HELPER ====================
 
     private static JLabel label(
             String text,
@@ -811,7 +776,6 @@ public final class BinderCoverForm {
         return label;
     }
 
-    // ==================== DIVIDER ====================
 
     private static JPanel divider() {
 
@@ -826,7 +790,6 @@ public final class BinderCoverForm {
         return line;
     }
 
-    // ==================== BUTTON STYLING ====================
 
     private static void styleButton(
             JButton button,
@@ -872,7 +835,6 @@ public final class BinderCoverForm {
 
                 g2.setColor(fill);
 
-                // UPDATED: Prevent button outlines from being cut off
                 g2.fillRoundRect(
                         1, 1,
                         c.getWidth() - 3,
@@ -892,8 +854,6 @@ public final class BinderCoverForm {
                             14, 14
                     );
                 }
-
-                // Keyboard focus outline
 
                 if (button.hasFocus() && button.isEnabled()) {
 
@@ -966,8 +926,6 @@ public final class BinderCoverForm {
         );
     }
 
-    // ==================== ROUNDED PANEL ====================
-
     private static final class RoundedPanel extends JPanel {
 
         private final Color fill;
@@ -1022,7 +980,6 @@ public final class BinderCoverForm {
         }
     }
 
-    // ==================== CUSTOM BINDER COVER ====================
 
     private static final class BinderCoverIcon implements Icon {
 
@@ -1081,7 +1038,6 @@ public final class BinderCoverForm {
                     RenderingHints.VALUE_TEXT_ANTIALIAS_ON
             );
 
-            // ==================== BINDER SHADOW ====================
 
             g2.setColor(BASE);
 
@@ -1091,7 +1047,6 @@ public final class BinderCoverForm {
                     20, 20
             );
 
-            // ==================== GRADIENT COVER ====================
 
             GradientPaint gradient = new GradientPaint(
                     0, 0, BORDER,
@@ -1106,8 +1061,6 @@ public final class BinderCoverForm {
                     20, 20
             );
 
-            // Thin light wine outline — no yellow border
-
             g2.setColor(LIGHT_WINE);
             g2.setStroke(new BasicStroke(1.2f));
 
@@ -1117,7 +1070,6 @@ public final class BinderCoverForm {
                     20, 20
             );
 
-            // ==================== BINDER SPINE ====================
 
             g2.setColor(PLUM);
 
@@ -1127,7 +1079,6 @@ public final class BinderCoverForm {
                     8, 8
             );
 
-            // ==================== LARGE BINDER ARTWORK ====================
 
             int artX = 34;
             int artY = 12;
@@ -1142,7 +1093,6 @@ public final class BinderCoverForm {
                 int originalW = binderArt.getWidth(null);
                 int originalH = binderArt.getHeight(null);
 
-                // Maintain the original aspect ratio
 
                 double scale = Math.min(
                         (double) artW / originalW,
@@ -1159,7 +1109,6 @@ public final class BinderCoverForm {
                         (int) Math.round(originalH * scale)
                 );
 
-                // Center the image inside the binder cover
 
                 int imageX =
                         artX + (artW - imageW) / 2;
@@ -1167,7 +1116,6 @@ public final class BinderCoverForm {
                 int imageY =
                         artY + (artH - imageH) / 2;
 
-                // Rounded artwork corners
 
                 Graphics2D artGraphics =
                         (Graphics2D) g2.create();
@@ -1196,8 +1144,6 @@ public final class BinderCoverForm {
 
             } else {
 
-                // Fallback if the PNG is unavailable
-
                 g2.setColor(WINE);
 
                 g2.fillRoundRect(
@@ -1220,8 +1166,6 @@ public final class BinderCoverForm {
                 );
             }
 
-            // ==================== BINDER NAME ====================
-
             g2.setColor(WHITE);
 
             int fontSize = 18;
@@ -1230,7 +1174,6 @@ public final class BinderCoverForm {
                     new Font("SansSerif", Font.BOLD, fontSize)
             );
 
-            // Automatically resize longer binder names
 
             while (g2.getFontMetrics()
                     .stringWidth(binderName) > 158
@@ -1249,8 +1192,6 @@ public final class BinderCoverForm {
 
             String displayName = binderName;
 
-            // Prevent very long names from overflowing
-
             if (g2.getFontMetrics()
                     .stringWidth(displayName) > 158) {
 
@@ -1267,7 +1208,6 @@ public final class BinderCoverForm {
                 displayName += "...";
             }
 
-            // Display the binder name directly below the artwork
 
             drawCentered(
                     g2,
@@ -1279,7 +1219,6 @@ public final class BinderCoverForm {
             g2.dispose();
         }
 
-        // ==================== BINDER IMAGE MAPPING ====================
 
         private static Image loadBinderImage(
                 String binderName
@@ -1306,13 +1245,10 @@ public final class BinderCoverForm {
                 return loadImage("/images/support.png");
             }
 
-            // Default artwork for Other Cards
-            // and custom binder names
 
             return loadImage("/images/character.png");
         }
 
-        // ==================== IMAGE RESOURCE LOADER ====================
 
         private static Image loadImage(
                 String resourcePath
@@ -1333,7 +1269,6 @@ public final class BinderCoverForm {
             return new ImageIcon(url).getImage();
         }
 
-        // ==================== CENTER TEXT ====================
 
         private static void drawCentered(
                 Graphics2D g2,
@@ -1353,13 +1288,11 @@ public final class BinderCoverForm {
         }
     }
 
-    // ==================== GET MAIN PANEL ====================
 
     public JPanel getMainPanel() {
         return coverMainPanel;
     }
 
-    // ==================== FORM VALIDATION ====================
 
     private void requireForm() {
 

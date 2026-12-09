@@ -33,7 +33,6 @@ public final class AuthForm {
     private static final Color MUTED = new Color(0xBA91A9);
 
 
-    // 1.0 = fully visible wallpaper (0% transparency).
     private static final float BACKGROUND_OPACITY = 0.10f;
     private static final int WELCOME_LOGO_WIDTH = 290;
     private static final int WELCOME_LOGO_HEIGHT = 88;
@@ -54,7 +53,6 @@ public final class AuthForm {
     private JTextField txtSignupName;
     private JTextField txtSignupContact;
     private JTextField txtSignupEmail;
-    // Bound in AuthForm.form so the role control is editable in IntelliJ GUI Designer.
     private JComboBox<AccountRole> cmbSignupRole;
 
     private JPasswordField txtSignupPassword;
@@ -101,8 +99,6 @@ public final class AuthForm {
         mainPanel.setOpaque(true);
         mainPanel.setBorder(null);
 
-        // Keep the Swing Designer's bound mainPanel as the root.
-        // Paint the wallpaper underneath all authentication screens.
         JPanel background = new BackgroundPanel();
         background.setLayout(new BorderLayout(0, 12));
         background.setBorder(
@@ -218,7 +214,6 @@ public final class AuthForm {
         description.setMinimumSize(new Dimension(AUTH_CONTENT_WIDTH, 34));
         description.setMaximumSize(new Dimension(AUTH_CONTENT_WIDTH, 34));
 
-        // Buttons
 
         JButton login = new JButton("LOG IN");
         JButton signup = new JButton("CREATE AN ACCOUNT");
@@ -232,7 +227,6 @@ public final class AuthForm {
         login.addActionListener(e -> showScreen(LOGIN));
         signup.addActionListener(e -> showScreen(SIGNUP));
 
-        // Guest option as clickable text
 
         JLabel lblGuest = label(
                 "Browse public binders as guest",
@@ -337,8 +331,6 @@ public final class AuthForm {
                 left, top, right - left + 1, bottom - top + 1);
     }
 
-    // Keep the original PNG pixels instead of creating a low-resolution icon.
-    // Swing's Graphics2D transform handles the monitor's HiDPI scale.
     private static final class HighQualityLogoIcon implements Icon {
         private final BufferedImage source;
         private final int width;
@@ -389,12 +381,10 @@ public final class AuthForm {
 
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Fields
 
         txtLoginEmail = createTextField();
         txtLoginPassword = createPasswordField();
 
-        // Buttons
 
         btnLogin = new JButton("LOG IN");
 
@@ -408,8 +398,6 @@ public final class AuthForm {
         setButtonSize(btnLogin);
         setButtonSize(btnBack);
         setButtonSize(btnSwitch);
-
-        // Login action
 
         btnLogin.addActionListener(e -> {
 
@@ -433,8 +421,6 @@ public final class AuthForm {
                 btnLogin.doClick()
         );
 
-        // Navigation
-
         btnBack.addActionListener(e ->
                 showScreen(WELCOME)
         );
@@ -442,8 +428,6 @@ public final class AuthForm {
         btnSwitch.addActionListener(e ->
                 showScreen(SIGNUP)
         );
-
-        // Layout
 
         card.add(title);
         card.add(Box.createVerticalStrut(25));
@@ -485,7 +469,6 @@ public final class AuthForm {
 
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Fields
 
         txtSignupName = createTextField();
         txtSignupContact = createTextField();
@@ -495,13 +478,11 @@ public final class AuthForm {
         cmbSignupRole.setModel(new DefaultComboBoxModel<>(AccountRole.values()));
         cmbSignupRole.setSelectedItem(AccountRole.BUYER);
         cmbSignupRole.setToolTipText("Buyer: shop and checkout. Seller: publish binders and manage sales.");
-        // UPDATED: Match the Buyer/Seller dropdown to the pink input fields.
         styleSignupRoleDropdown(cmbSignupRole);
 
         txtSignupPassword = createPasswordField();
         txtSignupConfirm = createPasswordField();
 
-        // Buttons
 
         btnSignup = new JButton("SIGN UP");
 
@@ -519,7 +500,6 @@ public final class AuthForm {
         setButtonSize(btnBack);
         setButtonSize(btnSwitch);
 
-        // Signup action
 
         btnSignup.addActionListener(e -> {
 
@@ -547,7 +527,6 @@ public final class AuthForm {
             }
         });
 
-        // Navigation
 
         btnBack.addActionListener(e ->
                 showScreen(WELCOME)
@@ -557,7 +536,6 @@ public final class AuthForm {
                 showScreen(LOGIN)
         );
 
-        // Layout
 
         card.add(title);
         card.add(Box.createVerticalStrut(18));
@@ -606,7 +584,6 @@ public final class AuthForm {
 
         page.add(card);
 
-        // The full form is taller than some laptop windows. Keep it scrollable.
         JScrollPane scroll = new JScrollPane(page);
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setOpaque(false);
@@ -624,7 +601,6 @@ public final class AuthForm {
 
         screenLayout.show(screenContainer, screen);
 
-        // Clear password fields when leaving a screen.
 
         if (!LOGIN.equals(screen) && txtLoginPassword != null) {
             txtLoginPassword.setText("");
@@ -760,9 +736,7 @@ public final class AuthForm {
     }
 
 
-    // ==================== UPDATED: REGISTER AS DROPDOWN STYLING ====================
     private static void styleSignupRoleDropdown(JComboBox<AccountRole> combo) {
-        // Use a custom UI so the Windows look and feel cannot paint it white.
         combo.setUI(new javax.swing.plaf.basic.BasicComboBoxUI() {
             @Override
             protected JButton createArrowButton() {
@@ -812,7 +786,6 @@ public final class AuthForm {
                         list, value, index, isSelected, cellHasFocus);
                 label.setFont(combo.getFont());
                 label.setForeground(PLUM);
-                // Only highlight choices in the open dropdown, not the closed field.
                 label.setBackground(index >= 0 && isSelected ? MIST : LIGHT_WINE);
                 label.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
                 label.setOpaque(true);
@@ -994,7 +967,6 @@ public final class AuthForm {
     }
 
 
-    // Responsive center-cropped wallpaper. No extra .form binding needed.
     private static final class BackgroundPanel extends JPanel {
         private final BufferedImage wallpaper;
 

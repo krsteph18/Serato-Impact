@@ -9,8 +9,6 @@ import java.util.function.Consumer;
 
 public final class BinderPagesForm {
 
-    // ==================== COLOR PALETTE ====================
-
     private static final Color BASE = new Color(0x200D1B);
     private static final Color PLUM = new Color(0x44142C);
     private static final Color WINE = new Color(0x642444);
@@ -20,7 +18,6 @@ public final class BinderPagesForm {
     private static final Color BORDER = new Color(0xA46B8A);
     private static final Color MUTED = new Color(0xBA91A9);
 
-    // ==================== CARD DIMENSIONS ====================
 
     private static final int PAGE_SIZE = 15;
 
@@ -32,7 +29,6 @@ public final class BinderPagesForm {
     private static final int POCKET_HEIGHT =
             CARD_DISPLAY_HEIGHT + FOOTER_HEIGHT + 8;
 
-    // ==================== SWING FORM COMPONENTS ====================
 
     private JPanel pagesMainPanel;
     private JLabel lblBinderName;
@@ -50,8 +46,6 @@ public final class BinderPagesForm {
     private JPanel pagesToolbar;
     private JButton btnAddCard, btnBackToBinders, btnViewCart;
 
-    // Additional components
-
     private JLabel lblSection;
     private JLabel lblSlotCount;
 
@@ -66,7 +60,6 @@ public final class BinderPagesForm {
     private final Consumer<InventoryItem> onOpenCard;
     private final Runnable onBackToCover;
 
-    // ==================== CONSTRUCTOR ====================
 
     public BinderPagesForm(
             Runnable onBackToCover,
@@ -106,8 +99,6 @@ public final class BinderPagesForm {
         btnViewCart.addActionListener(e -> onCart.run());
     }
 
-    // ==================== FORM VALIDATION ====================
-
     private void requireForm() {
 
         if (pagesMainPanel == null ||
@@ -127,8 +118,6 @@ public final class BinderPagesForm {
             );
         }
     }
-
-    // ==================== MAIN LAYOUT ====================
 
     private void buildLayout() {
 
@@ -154,7 +143,6 @@ public final class BinderPagesForm {
                 new Dimension(900, 760)
         );
 
-        // ==================== COMPACT HEADER ====================
 
         JPanel header = transparentPanel(
                 new BorderLayout(16, 0)
@@ -205,8 +193,6 @@ public final class BinderPagesForm {
         heading.add(Box.createVerticalStrut(2));
         heading.add(subtitle);
 
-        // ==================== SLOT COUNTER ====================
-
         RoundedPanel stats = new RoundedPanel(
                 WINE, null, false, 18
         );
@@ -250,7 +236,6 @@ public final class BinderPagesForm {
 
         pagesMainPanel.add(headerArea, BorderLayout.NORTH);
 
-        // ==================== BINDER PANEL ====================
 
         cardsPanel.removeAll();
         cardsPanel.setLayout(new PocketGridLayout());
@@ -264,8 +249,7 @@ public final class BinderPagesForm {
         cardsPanel.setMinimumSize(null);
         cardsPanel.setMaximumSize(null);
 
-        // Keep the inner binder surface solid plum.
-        // Only the outer page background uses the wallpaper opacity.
+
         RoundedPanel binderSurface = new RoundedPanel(
                 PLUM, null, false, 22
         );
@@ -273,18 +257,15 @@ public final class BinderPagesForm {
         binderSurface.setLayout(new BorderLayout());
         binderSurface.add(cardsPanel, BorderLayout.CENTER);
 
-        // Keep the original spacing above and below the binder.
-        // The card grid scales down only when the window is smaller.
+
         JPanel binderWrapper = transparentPanel(new BorderLayout());
         binderWrapper.setBorder(
                 BorderFactory.createEmptyBorder(15, 0, 15, 0)
         );
         binderWrapper.add(binderSurface, BorderLayout.CENTER);
 
-        // No JScrollPane: all 15 pockets fit the available area.
         pagesMainPanel.add(binderWrapper, BorderLayout.CENTER);
 
-        // ==================== PAGE NAVIGATION ====================
 
         navigationPanel.removeAll();
 
@@ -320,7 +301,6 @@ public final class BinderPagesForm {
         navigationPanel.add(lblPageNumber);
         navigationPanel.add(btnNextPage);
 
-        // ==================== COMBINED BOTTOM TOOLBAR ====================
 
         pagesToolbar.removeAll();
 
@@ -345,8 +325,6 @@ public final class BinderPagesForm {
         btnAddCard.setVisible(false);
         btnViewCart.setVisible(false);
 
-        // Both side panels always reserve the same width, even when
-        // the actions on the right are hidden in catalog mode.
         JPanel leftPanel = transparentPanel(
                 new FlowLayout(FlowLayout.LEFT, 0, 0)
         );
@@ -358,8 +336,6 @@ public final class BinderPagesForm {
         rightPanel.add(btnViewCart);
         rightPanel.add(btnAddCard);
 
-        // Add Card and View Cart are mutually exclusive in setBinder().
-        // Reserve enough width for the longer reference-card action too.
         btnAddCard.setText("+ Add reference card");
         int sideWidth = Math.max(
                 btnBackToBinders.getPreferredSize().width,
@@ -376,7 +352,6 @@ public final class BinderPagesForm {
         leftPanel.setPreferredSize(sideSize);
         rightPanel.setPreferredSize(new Dimension(sideSize));
 
-        // Add each section exactly once. No duplicate EAST panel.
         pagesToolbar.add(leftPanel, BorderLayout.WEST);
         pagesToolbar.add(navigationPanel, BorderLayout.CENTER);
         pagesToolbar.add(rightPanel, BorderLayout.EAST);
@@ -390,14 +365,12 @@ public final class BinderPagesForm {
 
         pagesMainPanel.add(bottom, BorderLayout.SOUTH);
 
-        // Display initial 15 empty card pockets
 
         for (int i = 0; i < PAGE_SIZE; i++) {
             addPocket(createEmptyPocket(i + 1), i);
         }
     }
 
-    // ==================== BINDER MANAGEMENT ====================
 
     public void setBinder(Binder binder, boolean sellerMode, boolean catalogMode) {
         setBinder(binder, sellerMode, catalogMode, false);
@@ -410,7 +383,6 @@ public final class BinderPagesForm {
         this.sellerMode = sellerMode;
         this.catalogMode = catalogMode;
         this.catalogManager = catalogMode && catalogManager;
-        // Reuse the cover's image; never randomize on page turns or repaint.
         pageBackground = BinderCoverForm.backgroundFor(binder, catalogMode);
 
         currentPage = 0;
@@ -446,8 +418,6 @@ public final class BinderPagesForm {
                 (count + PAGE_SIZE - 1) / PAGE_SIZE
         );
     }
-
-    // ==================== DISPLAY PAGE ====================
 
     private void displayPage() {
 
@@ -523,7 +493,6 @@ public final class BinderPagesForm {
         pagesMainPanel.repaint();
     }
 
-    // ==================== GRID POSITIONING ====================
 
     private void addPocket(JPanel pocket, int index) {
         // Only occupied card pockets enlarge on hover. Empty slots remain static.
@@ -534,7 +503,6 @@ public final class BinderPagesForm {
         }
     }
 
-    // ==================== RESPONSIVE 5 x 3 GRID ====================
 
     private static final class PocketGridLayout implements LayoutManager {
         private static final int COLS = 5;
@@ -595,8 +563,6 @@ public final class BinderPagesForm {
         }
     }
 
-    // ==================== EMPTY CARD POCKET ====================
-
     private JPanel createEmptyPocket(int number) {
 
         RoundedPanel pocket = new RoundedPanel(
@@ -649,8 +615,6 @@ public final class BinderPagesForm {
         return pocket;
     }
 
-    // ==================== OCCUPIED CARD POCKET ====================
-
     private JPanel createOccupiedPocket(InventoryItem item) {
 
         Card card = item.getCard();
@@ -668,8 +632,6 @@ public final class BinderPagesForm {
         );
 
         pocket.setLayout(new BorderLayout(0, 2));
-
-        // Minimal padding around the actual card
 
         pocket.setBorder(
                 BorderFactory.createEmptyBorder(3, 3, 3, 3)
@@ -712,7 +674,6 @@ public final class BinderPagesForm {
 
         pocket.add(imageButton, BorderLayout.CENTER);
 
-        // ==================== CARD DETAILS ====================
 
         JPanel details = transparentPanel(
                 new GridLayout(2, 1)
@@ -725,8 +686,6 @@ public final class BinderPagesForm {
                 )
         );
 
-        // Card name
-
         JLabel name = label(
                 card.getName(),
                 WHITE,
@@ -735,8 +694,6 @@ public final class BinderPagesForm {
         );
 
         name.setHorizontalAlignment(SwingConstants.CENTER);
-
-        // Card price
 
         String price = catalogMode ? "" : "NOT FOR SALE";
 
@@ -768,7 +725,6 @@ public final class BinderPagesForm {
         return pocket;
     }
 
-    // ==================== RESPONSIVE CARD IMAGE ====================
 
     private static final class ResponsiveCardButton extends JButton {
         private final ImageIcon thumbnail;
@@ -786,7 +742,6 @@ public final class BinderPagesForm {
                 return;
             }
 
-            // Scale the existing thumbnail without cropping or stretching.
             double scale = Math.min(1.0, Math.min(
                     getWidth() / (double) thumbnail.getIconWidth(),
                     getHeight() / (double) thumbnail.getIconHeight()
@@ -803,7 +758,6 @@ public final class BinderPagesForm {
         }
     }
 
-    // ==================== PANEL HELPER ====================
 
     private static JPanel transparentPanel(LayoutManager layout) {
 
@@ -813,7 +767,6 @@ public final class BinderPagesForm {
         return panel;
     }
 
-    // ==================== LABEL HELPER ====================
 
     private static JLabel label(
             String text,
@@ -830,7 +783,6 @@ public final class BinderPagesForm {
         return label;
     }
 
-    // ==================== DIVIDER ====================
 
     private static JPanel divider() {
 
@@ -842,7 +794,6 @@ public final class BinderPagesForm {
         return line;
     }
 
-    // ==================== BUTTON STYLING ====================
 
     private static void styleButton(
             JButton button,
@@ -958,7 +909,6 @@ public final class BinderPagesForm {
 
         button.setForeground(primary ? PLUM : WHITE);
 
-        // Reduced button height
 
         button.setBorder(
                 BorderFactory.createEmptyBorder(7, 14, 7, 14)
@@ -978,7 +928,6 @@ public final class BinderPagesForm {
         );
     }
 
-    // ==================== ROUNDED PANEL ====================
 
     private static class RoundedPanel extends JPanel {
 
@@ -1054,7 +1003,6 @@ public final class BinderPagesForm {
         }
     }
 
-    // ==================== CARD STACK ICON ====================
 
     private static final class StackIcon implements Icon {
 
@@ -1107,8 +1055,6 @@ public final class BinderPagesForm {
             g2.dispose();
         }
     }
-
-    // ==================== GET MAIN PANEL ====================
 
     public JPanel getMainPanel() {
         return pagesMainPanel;
