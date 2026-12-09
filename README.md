@@ -130,8 +130,3 @@ classDiagram
     Main ..> AuthForm
     MarketplaceRepository ..> Marketplace : serialize
 ```
-
-
-## Project Scope
-
-Serato Impact is a **desktop marketplace prototype**. Its principal objectives are to organize card collections, make seller binders easier to browse, and demonstrate Java object-oriented design and desktop application development. It is not an official Genshin Impact product, and its local checkout should not be mistaken for a production payment-processing or real-time multi-user service.
