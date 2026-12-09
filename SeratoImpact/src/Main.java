@@ -85,8 +85,33 @@ public final class Main {
                     "Save Failed",JOptionPane.ERROR_MESSAGE);
         }
     }
-    private void showAuth() { navigation.show(screens, "AUTH"); }
-    private void showHome(){home.show(currentSeller,sellerMode);navigation.show(screens,"HOME");}
+    private void transitionTo(String page, ScreenTransition.Effect effect) {
+        transitionTo(page, effect, () -> { });
+    }
+
+    // Screenshot-based transitions are retained for auth/home and view switching.
+    private void transitionTo(String page, ScreenTransition.Effect effect, Runnable beforeShow) {
+        ScreenTransition.play(frame, screens, () -> {
+            beforeShow.run();
+            navigation.show(screens, page);
+        }, effect);
+    }
+
+    // Binder navigation uses the screenshot-free dark-plum veil instead.
+    private void transitionToVeil(String page) {
+        ScreenTransition.playVeil(frame, screens, () -> navigation.show(screens, page));
+    }
+
+    private void showAuth() {
+        transitionTo("AUTH", ScreenTransition.Effect.FADE);
+    }
+
+    private void showHome(){
+        // Refresh the home view at the midpoint of the fade, so switching
+        // between Seller and Buyer views is covered by the same transition.
+        transitionTo("HOME", ScreenTransition.Effect.FADE,
+                () -> home.show(currentSeller, sellerMode));
+    }
 
     private void signIn(String email, char[] password) {
         try {
@@ -137,12 +162,12 @@ public final class Main {
     private void showCover(){
         if(currentBinder==null){showHome();return;}
         cover.setBinder(currentBinder,marketplace.getOwner(currentBinder),sellerMode,catalogMode);
-        navigation.show(screens,"COVER");
+        transitionToVeil("COVER");
     }
     private void showPages() {
         if (currentBinder == null) { showHome(); return; }
         pages.setBinder(currentBinder, sellerMode && !catalogMode, catalogMode, canManageCatalog());
-        navigation.show(screens, "PAGES");
+        transitionToVeil("PAGES");
     }
     private void toggleMode(){
         if (!sellerMode && currentSeller == null) { showAuth(); return; }

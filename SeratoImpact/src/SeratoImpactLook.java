@@ -178,7 +178,7 @@ public final class SeratoImpactLook {
                 case 3->new BinderTileSupportForm(binder,owner,count,editing,open).getPanel();
                 default->new BinderTileForm(binder,owner,count,editing,open).getPanel();
             };
-            panel.add(styleBinderTile(tile, open));
+            panel.add(new HoverScalePanel(styleBinderTile(tile, open)));
             shown++;
         }
         reflowRow(panel);
@@ -307,7 +307,6 @@ public final class SeratoImpactLook {
         // Individual tiles are transparent so the collection has one surface.
         tile.setBorder(BorderFactory.createEmptyBorder(6, 6, 6, 6));
         tile.setOpaque(false);
-        installTileHover(tile);
         tile.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         // Preserve the original tile itself, including all its listeners.
         Dimension pref = tile.getPreferredSize();
