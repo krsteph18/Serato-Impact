@@ -1,136 +1,279 @@
-# Serato Impact
-
-**Digital Card Binder Marketplace**
-
-Serato Impact is a Java desktop application that combines a digital trading-card collection binder with a marketplace for browsing and purchasing cards offered by different sellers.
-
-## Contributors
-
-- **MONTANES, KIRSHEN STEPHEN**
-- **PARADERO, JOHANNA JAMES**
-- **RODEN, CAITLIN ALYSSA**
-
-## Project Description
-
-**Serato Impact** is designed to make trading-card collections easier to organize, display, and explore. Instead of searching through physical binders at card shows or asking sellers to check every card individually, users can browse digital binders and inspect cards in one application.
-
-The system separates a **general card catalog**, which organizes reference cards by category without attributing them to a seller, from **seller-owned binders**, which contain the cards that an individual seller chooses to display or offer for sale. Users can register as buyers or sellers, and sellers can manage their collections while continuing to browse other sellers' public binders. Buyers can add eligible listings to a shopping cart and proceed through checkout. Guest checkout requires buyer contact details, whereas signed-in accounts can use their saved profile information.
-
-The project focuses on **collection management and marketplace functionality**, not on simulating the Genshin Impact trading-card game's combat mechanics.
-
-## UML Class Diagram
-
-The diagram below represents the core classes and relationships described for the project. It is a **core-domain overview**, not an exhaustive list of every Swing form or helper class.
-
-```mermaid
-classDiagram
-    direction TB
-    class AccountRole {
-        <<enumeration>>
-        BUYER
-        SELLER
-    }
-    class Account {
-        -String ownerId
-        -String email
-        -byte[] salt
-        -byte[] passwordHash
-        -AccountRole role
-        +verify(char[] password) boolean
-        +getRole() AccountRole
-    }
-    class User {
-        -String userId
-        -String displayName
-        -String contact
-        +update(String name, String contact) void
-    }
-    class AuthenticationService {
-        +signUp(name, contact, email, password, confirmation, role) User
-        +logIn(email, password) User
-    }
-    class Marketplace {
-        -List~User~ sellers
-        -List~User~ buyers
-        -List~Account~ accounts
-        -List~Binder~ binders
-        -List~Order~ orders
-        +registerAccount(name, contact, email, password, role) User
-        +findUserById(String id) User
-        +roleForUser(User user) AccountRole
-        +addBinder(User seller, ...) Binder
-        +availableSellerBinders() List~Binder~
-    }
-    class Binder {
-        -String binderId
-        -String ownerId
-        -List~InventoryItem~ items
-        +addCard(InventoryItem item) void
-    }
-    class InventoryItem {
-        -Card card
-        -int quantity
-        -Listing listing
-    }
-    class Card {
-        -String name
-        -String category
-        -String rarity
-    }
-    class Listing {
-        -BigDecimal price
-        -boolean forSale
-    }
-    class Cart {
-        -List~CartItem~ items
-    }
-    class CartItem
-    class Order {
-        -String sellerId
-        -String buyerName
-        -List~OrderItem~ items
-    }
-    class OrderItem
-    class CheckoutService {
-        +checkout(Marketplace, Cart, String, String) List~Order~
-    }
-    class AuthForm {
-        -JComboBox~AccountRole~ cmbSignupRole
-        +LoginAction
-        +SignupAction
-    }
-    class SeratoImpactLook {
-        -JButton btnSellerView
-        +show(User, boolean, AccountRole) void
-    }
-    class Main {
-        -User currentUser
-        -boolean sellerMode
-        +enterSellerView() void
-    }
-    class MarketplaceRepository {
-        +load() Marketplace
-        +save(Marketplace) void
-    }
-
-    Account --> AccountRole : persists role
-    Account --> User : ownerId
-    Marketplace "1" o-- "0..*" Account : authenticates
-    Marketplace "1" o-- "0..*" User : buyers / sellers
-    Marketplace "1" o-- "0..*" Binder : inventories
-    User "1" --> "0..*" Binder : sellers only
-    Binder "1" *-- "0..*" InventoryItem
-    InventoryItem --> Card
-    InventoryItem --> Listing
-    Cart "1" *-- "0..*" CartItem
-    Order "1" *-- "1..*" OrderItem
-    CheckoutService ..> Cart
-    CheckoutService ..> Marketplace
-    CheckoutService ..> Order
-    AuthenticationService ..> Marketplace
-    AuthForm ..> AccountRole : signup selection
-    Main ..> AuthenticationService
-    Main ..> SeratoImpactLook
-    Main ..> AuthForm
-    MarketplaceRepository ..> Marketplace : serialize
-```
+binder.0.description=Characters
+binder.0.item.0.category=Character
+binder.0.item.0.condition=Mint
+binder.0.item.0.forSale=true
+binder.0.item.0.image=seed\:images/1c19f88752899e99228291a90812835c940924372f8bbf85c2f9e13f9ebe0e5e.png
+binder.0.item.0.name=Fischl
+binder.0.item.0.price=30
+binder.0.item.0.quantity=3
+binder.0.item.0.rarity=4
+binder.0.item.0.set=Monstadt
+binder.0.item.1.category=Character
+binder.0.item.1.condition=Mint
+binder.0.item.1.forSale=true
+binder.0.item.1.image=seed\:images/cb445fd8f8c3500b448e3fb485be360e06653cd18625ef0d99aa33b23bb8f8e1.png
+binder.0.item.1.name=Flins
+binder.0.item.1.price=100
+binder.0.item.1.quantity=2
+binder.0.item.1.rarity=5
+binder.0.item.1.set=Nodkrai
+binder.0.item.2.category=Character
+binder.0.item.2.condition=Mint
+binder.0.item.2.forSale=true
+binder.0.item.2.image=seed\:images/a02e563a9ae3c2bf6bb823a55fb561ea964ee88b9e8323e31713c4a42e27bb9a.png
+binder.0.item.2.name=Collei
+binder.0.item.2.price=45
+binder.0.item.2.quantity=6
+binder.0.item.2.rarity=4
+binder.0.item.2.set=Sumeru
+binder.0.item.3.category=Character
+binder.0.item.3.condition=Mint
+binder.0.item.3.forSale=true
+binder.0.item.3.image=seed\:images/35d00051fd6d2c60317a458511a2f7dc51bf07757c6bae2c8450e2ff6ca555b5.png
+binder.0.item.3.name=Citlali
+binder.0.item.3.price=125
+binder.0.item.3.quantity=4
+binder.0.item.3.rarity=5
+binder.0.item.3.set=Natlan
+binder.0.item.4.category=Character
+binder.0.item.4.condition=Mint
+binder.0.item.4.forSale=true
+binder.0.item.4.image=seed\:images/057f4612279b7d030959ca80d8ca632a7f02aa27740687c576a3da1adc72807f.png
+binder.0.item.4.name=Bennet
+binder.0.item.4.price=15
+binder.0.item.4.quantity=7
+binder.0.item.4.rarity=4
+binder.0.item.4.set=Monstadt
+binder.0.item.count=5
+binder.0.name=My Collection
+binder.0.sellerSourceId=46cb6978-d11b-45c4-b7b3-362ffe35e766
+binder.0.sourceId=f213bf8d-2fa4-4a56-9cb2-d07172a29daa
+binder.1.description=A Sumeru-Inspired Binder
+binder.1.item.0.category=Character
+binder.1.item.0.condition=Near Mint
+binder.1.item.0.forSale=true
+binder.1.item.0.image=seed\:images/bc5572e3362b975f5d5f9b462d1175a1f2a639293ce2164368c9fc48da255864.png
+binder.1.item.0.name=Tighnari
+binder.1.item.0.price=500
+binder.1.item.0.quantity=2
+binder.1.item.0.rarity=5
+binder.1.item.0.set=Sumeru
+binder.1.item.1.category=Equipment
+binder.1.item.1.condition=Mint
+binder.1.item.1.forSale=true
+binder.1.item.1.image=seed\:images/8c0e1b24977a721b5ec4d693d950959ba17979bbbebc0f32853e9988e06777aa.png
+binder.1.item.1.name=Proliferating Spores
+binder.1.item.1.price=35
+binder.1.item.1.quantity=5
+binder.1.item.1.rarity=4
+binder.1.item.1.set=Sumeru
+binder.1.item.10.category=Support
+binder.1.item.10.condition=Mint
+binder.1.item.10.forSale=true
+binder.1.item.10.image=seed\:images/d52c932eb9ea2a5c0f267463d0237ad233cac3b38eb9b6a6868084ddcb6fa139.png
+binder.1.item.10.name=Vanarana
+binder.1.item.10.price=10
+binder.1.item.10.quantity=25
+binder.1.item.10.rarity=5
+binder.1.item.10.set=Sumeru
+binder.1.item.11.category=Equipment
+binder.1.item.11.condition=Lightly Played
+binder.1.item.11.forSale=true
+binder.1.item.11.image=seed\:images/35ad0597d4dc1c72acfd19ab26bcd77e5056e00bdc3bad2d6ed9417a0d6519f8.png
+binder.1.item.11.name=Spirit Serpent
+binder.1.item.11.price=35
+binder.1.item.11.quantity=5
+binder.1.item.11.rarity=4
+binder.1.item.11.set=Sumeru
+binder.1.item.12.category=Character
+binder.1.item.12.condition=Mint
+binder.1.item.12.forSale=true
+binder.1.item.12.image=seed\:images/75bcd0f1d701f9798fa1b815ff3365b9e95a5d928d8d371349a20a5fa9a5a67f.png
+binder.1.item.12.name=Collei
+binder.1.item.12.price=350
+binder.1.item.12.quantity=1
+binder.1.item.12.rarity=4
+binder.1.item.12.set=Sumeru
+binder.1.item.13.category=Event
+binder.1.item.13.condition=Near Mint
+binder.1.item.13.forSale=true
+binder.1.item.13.image=seed\:images/cdf7a2d608a679175ea6e9412680357fc45d18b468dc87e8cb24a9d6d90acd3f.png
+binder.1.item.13.name=Nature and Wisdom
+binder.1.item.13.price=80
+binder.1.item.13.quantity=2
+binder.1.item.13.rarity=5
+binder.1.item.13.set=Sumeru
+binder.1.item.14.category=Support
+binder.1.item.14.condition=Lightly Played
+binder.1.item.14.forSale=true
+binder.1.item.14.image=seed\:images/4bb7900d8aa0bc319ab274628f2e6bdaa437c5fc6814d446f9d3016f2bd8aacc.png
+binder.1.item.14.name=Gandharva Ville
+binder.1.item.14.price=10
+binder.1.item.14.quantity=30
+binder.1.item.14.rarity=4
+binder.1.item.14.set=Sumeru
+binder.1.item.15.category=Equipment
+binder.1.item.15.condition=Near Mint
+binder.1.item.15.forSale=true
+binder.1.item.15.image=seed\:images/02034bb9753d3de4def90ed921be8cb87c7bd5566c1c3f072c01e8deb6cc4733.png
+binder.1.item.15.name=Light of Foliar Incision
+binder.1.item.15.price=80
+binder.1.item.15.quantity=2
+binder.1.item.15.rarity=5
+binder.1.item.15.set=Sumeru
+binder.1.item.16.category=Equipment
+binder.1.item.16.condition=Near Mint
+binder.1.item.16.forSale=true
+binder.1.item.16.image=seed\:images/471ed859be0e53289adb51f526a68d122dea5f3f0d21f16eec1c84290697885e.png
+binder.1.item.16.name=Sapwood Blade
+binder.1.item.16.price=35
+binder.1.item.16.quantity=5
+binder.1.item.16.rarity=4
+binder.1.item.16.set=Sumeru
+binder.1.item.17.category=Equipment
+binder.1.item.17.condition=Lightly Played
+binder.1.item.17.forSale=true
+binder.1.item.17.image=seed\:images/9551058620335f16939142724711d803d1195e88777a15e4c0f2b05d088bad1e.png
+binder.1.item.17.name=Deepwood Memories
+binder.1.item.17.price=10
+binder.1.item.17.quantity=10
+binder.1.item.17.rarity=4
+binder.1.item.17.set=Sumeru
+binder.1.item.18.category=Support
+binder.1.item.18.condition=Near Mint
+binder.1.item.18.forSale=true
+binder.1.item.18.image=seed\:images/ff1da7cf440623c4a0a7660dc2411b5a5fd1dd5037a45fe2d65b2b821c26f47e.png
+binder.1.item.18.name=The Mausoleum of King Deshret
+binder.1.item.18.price=100
+binder.1.item.18.quantity=5
+binder.1.item.18.rarity=5
+binder.1.item.18.set=Sumeru
+binder.1.item.19.category=Character
+binder.1.item.19.condition=Near Mint
+binder.1.item.19.forSale=true
+binder.1.item.19.image=seed\:images/dbd3c5fd746dce84b17c5a84b6455cf52d08de15c096bb11ced72d12d0b1d3d2.png
+binder.1.item.19.name=Eremite Floral Ring
+binder.1.item.19.price=35
+binder.1.item.19.quantity=10
+binder.1.item.19.rarity=4
+binder.1.item.19.set=Sumeru
+binder.1.item.2.category=Character
+binder.1.item.2.condition=Lightly Played
+binder.1.item.2.forSale=true
+binder.1.item.2.image=seed\:images/13be01014a3e3a9cbdb3f25243454c64ef3da15a09ae93bd9a53688e5354342a.png
+binder.1.item.2.name=Cyno
+binder.1.item.2.price=430
+binder.1.item.2.quantity=2
+binder.1.item.2.rarity=5
+binder.1.item.2.set=Sumeru
+binder.1.item.20.category=Support
+binder.1.item.20.condition=Near Mint
+binder.1.item.20.forSale=true
+binder.1.item.20.image=seed\:images/bda605bf43c4f3bfb64877f6bd0694ad49de2aed6918f33c4b20c944012f9b28.png
+binder.1.item.20.name=Dunyarzad
+binder.1.item.20.price=35
+binder.1.item.20.quantity=10
+binder.1.item.20.rarity=4
+binder.1.item.20.set=Sumeru
+binder.1.item.21.category=Support
+binder.1.item.21.condition=Near Mint
+binder.1.item.21.forSale=true
+binder.1.item.21.image=seed\:images/0b5b7d7bf578290f5e524c8e44850c24d7212d3081eff1b9bfe8e2e85c5977cd.png
+binder.1.item.21.name=Rana
+binder.1.item.21.price=35
+binder.1.item.21.quantity=5
+binder.1.item.21.rarity=4
+binder.1.item.21.set=Sumeru
+binder.1.item.22.category=Event
+binder.1.item.22.condition=Mint
+binder.1.item.22.forSale=true
+binder.1.item.22.image=seed\:images/9208c80cf2572d591b3195ef0ec9ffc636a7ae5a16fa14f40118b6478db23524.png
+binder.1.item.22.name=Rhythm of the Great Dream
+binder.1.item.22.price=80
+binder.1.item.22.quantity=1
+binder.1.item.22.rarity=5
+binder.1.item.22.set=Sumeru
+binder.1.item.23.category=Event
+binder.1.item.23.condition=Mint
+binder.1.item.23.forSale=true
+binder.1.item.23.image=seed\:images/9fe777172427ea000e68d92af3a505ceeac963e0782c19431e50aa020818ff81.png
+binder.1.item.23.name=Lil Funtastic Fiesta
+binder.1.item.23.price=35
+binder.1.item.23.quantity=5
+binder.1.item.23.rarity=5
+binder.1.item.23.set=Sumeru
+binder.1.item.3.category=Character
+binder.1.item.3.condition=Lightly Played
+binder.1.item.3.forSale=true
+binder.1.item.3.image=seed\:images/71fbabce0bdef3fd26c4634576b8d834aabcd4739736698d43a8b76fed5e4324.png
+binder.1.item.3.name=Guardian of Apep
+binder.1.item.3.price=100
+binder.1.item.3.quantity=3
+binder.1.item.3.rarity=5
+binder.1.item.3.set=Sumeru
+binder.1.item.4.category=Character
+binder.1.item.4.condition=Near Mint
+binder.1.item.4.forSale=true
+binder.1.item.4.image=seed\:images/3d2affbfb8c7ef6ebeae27439f316389f0d54e54882152ec9f36b719c223e47a.png
+binder.1.item.4.name=Alhaitham
+binder.1.item.4.price=600
+binder.1.item.4.quantity=1
+binder.1.item.4.rarity=5
+binder.1.item.4.set=Sumeru
+binder.1.item.5.category=Equipment
+binder.1.item.5.condition=Near Mint
+binder.1.item.5.forSale=true
+binder.1.item.5.image=seed\:images/360fb5e6c9160eebfac713c1732a98c19ea3ce4898c866f8285ea5e5607ad73f.png
+binder.1.item.5.name=Beneficent
+binder.1.item.5.price=35
+binder.1.item.5.quantity=5
+binder.1.item.5.rarity=4
+binder.1.item.5.set=Sumeru
+binder.1.item.6.category=Character
+binder.1.item.6.condition=Near Mint
+binder.1.item.6.forSale=true
+binder.1.item.6.image=seed\:images/39ba485215a567170c87ce46b181d2df7271a6b7694c02e4b88a8be8476caa75.png
+binder.1.item.6.name=Nahida
+binder.1.item.6.price=1000
+binder.1.item.6.quantity=1
+binder.1.item.6.rarity=5
+binder.1.item.6.set=Sumeru
+binder.1.item.7.category=Equipment
+binder.1.item.7.condition=Near Mint
+binder.1.item.7.forSale=true
+binder.1.item.7.image=seed\:images/16e5d37a52bc8948e5bd69da61ffe565ac5fc603dce2a126c228639e6fac865c.png
+binder.1.item.7.name=Floral Sidewinder
+binder.1.item.7.price=35
+binder.1.item.7.quantity=13
+binder.1.item.7.rarity=4
+binder.1.item.7.set=Sumeru
+binder.1.item.8.category=Character
+binder.1.item.8.condition=Mint
+binder.1.item.8.forSale=true
+binder.1.item.8.image=seed\:images/dbee7f72019ad92cd36ea020f2b68fd1206573a9c3beec46051b72a5a1557edd.png
+binder.1.item.8.name=Kaveh
+binder.1.item.8.price=800
+binder.1.item.8.quantity=1
+binder.1.item.8.rarity=4
+binder.1.item.8.set=Sumeru
+binder.1.item.9.category=Equipment
+binder.1.item.9.condition=Lightly Played
+binder.1.item.9.forSale=true
+binder.1.item.9.image=seed\:images/da5de346968cc4a21f1617bd3bc5445f9396ae8feb52e402bac9c473e023ff96.png
+binder.1.item.9.name=A Thousand Floating Dreams
+binder.1.item.9.price=200
+binder.1.item.9.quantity=5
+binder.1.item.9.rarity=5
+binder.1.item.9.set=Sumeru
+binder.1.item.count=24
+binder.1.name=Akasha Binder
+binder.1.sellerSourceId=6d3c471d-aa91-4b45-809f-5af8750a70f5
+binder.1.sourceId=1c461e7d-827f-4a9f-81e4-c0ff6f319432
+binder.count=2
+catalog.count=0
+schema=1
+seller.0.displayName=pockydes
+seller.0.sourceId=46cb6978-d11b-45c4-b7b3-362ffe35e766
+seller.1.displayName=Cynari
+seller.1.sourceId=6d3c471d-aa91-4b45-809f-5af8750a70f5
+seller.count=2

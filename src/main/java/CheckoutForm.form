@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="CheckoutForm">
   <grid id="CheckoutForm_root" layout-manager="GridLayoutManager" row-count="8" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="8" binding="mainPanel">
     <margin top="15" left="18" bottom="15" right="18"/>
@@ -46,30 +46,30 @@
           <grid id="checkout_dismiss_paint" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="0">
             <margin top="0" left="0" bottom="0" right="0"/>
             <constraints>
-              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+              <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false"><preferred-size width="36" height="44"/><minimum-size width="36" height="44"/></grid>
             </constraints>
             <properties>
               <background color="-14676709"/>
               <opaque value="true"/>
-            </properties>
+            <preferredSize width="36" height="44"/></properties>
             <border type="none"/>
             <children>
               <component id="checkout_dismiss" class="javax.swing.JButton" binding="btnDismiss">
                 <constraints>
-                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="7" hsize-policy="7" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                    <preferred-size width="30" height="30"/>
-                  </grid>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="0" anchor="4" fill="0" indent="0" use-parent-layout="false">
+                    <preferred-size width="36" height="44"/>
+                  <minimum-size width="36" height="44"/></grid>
                 </constraints>
                 <properties>
                   <foreground color="-2774076"/>
                   <font name="SansSerif" size="12" style="0"/>
-                  <text value="×"/>
-                  <preferredSize width="30" height="30"/>
+                  <text value=""/>
+                  <preferredSize width="36" height="44"/>
                   <contentAreaFilled value="false"/>
                   <borderPainted value="false"/>
                   <focusPainted value="false"/>
                   <opaque value="false"/>
-                </properties>
+                <icon value="images/cart-close-button.png"/><minimumSize width="36" height="44"/></properties>
               </component>
             </children>
           </grid>

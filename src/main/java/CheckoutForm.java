@@ -30,54 +30,9 @@ public final class CheckoutForm {
         this.signedInUser = signedInUser;
         requireForm();
 
-        styleDismissButton();
-
         btnPlaceOrder.addActionListener(e -> placeOrder());
         btnCancel.addActionListener(e -> closeDialog());
         btnDismiss.addActionListener(e -> closeDialog());
-    }
-
-    private void styleDismissButton() {
-        btnDismiss.setUI(new javax.swing.plaf.basic.BasicButtonUI());
-        btnDismiss.setText("\u00D7");
-        btnDismiss.setFont(new Font("SansSerif", Font.BOLD, 24));
-        btnDismiss.setForeground(new Color(0xD5ABC4));
-        btnDismiss.setHorizontalAlignment(SwingConstants.RIGHT);
-        btnDismiss.setVerticalAlignment(SwingConstants.TOP);
-        btnDismiss.setMargin(new Insets(0, 0, 0, 0));
-        btnDismiss.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 4));
-        btnDismiss.setBorderPainted(false);
-        btnDismiss.setContentAreaFilled(false);
-        btnDismiss.setOpaque(false);
-        btnDismiss.setFocusPainted(true);
-        btnDismiss.setPreferredSize(new Dimension(36, 36));
-        btnDismiss.setMinimumSize(new Dimension(36, 36));
-        btnDismiss.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
-        btnDismiss.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btnDismiss.setToolTipText("Close checkout");
-        btnDismiss.getAccessibleContext().setAccessibleName("Close checkout");
-
-        Container parent = btnDismiss.getParent();
-        if (parent != null) {
-            LayoutManager layout = parent.getLayout();
-            if (layout != null && layout.getClass().getName().equals("com.intellij.uiDesigner.core.GridLayoutManager")) {
-                try {
-                    Object constraints = layout.getClass()
-                            .getMethod("getConstraintsForComponent", Component.class)
-                            .invoke(layout, btnDismiss);
-                    if (constraints != null) {
-                        Class<?> type = constraints.getClass();
-                        int northeast = type.getField("ANCHOR_NORTHEAST").getInt(null);
-                        int none = type.getField("FILL_NONE").getInt(null);
-                        type.getMethod("setAnchor", int.class).invoke(constraints, northeast);
-                        type.getMethod("setFill", int.class).invoke(constraints, none);
-                    }
-                } catch (ReflectiveOperationException | SecurityException ignored) {
-                }
-            }
-            parent.revalidate();
-            parent.repaint();
-        }
     }
 
     public boolean showDialog(JFrame parent) {
@@ -117,8 +72,7 @@ public final class CheckoutForm {
         } catch (IllegalArgumentException ex) {
             lblTotal.setText("Unavailable \u2014 review cart");
             btnPlaceOrder.setEnabled(false);
-            JOptionPane.showMessageDialog(mainPanel, ex.getMessage(),
-                    "Review Cart", JOptionPane.WARNING_MESSAGE);
+            SeratoModalForm.showError(dialog, "Review your cart", ex.getMessage());
         }
     }
 
@@ -130,22 +84,10 @@ public final class CheckoutForm {
                     : CheckoutService.checkoutForSignedInUser(marketplace, cart, signedInUser);
             save.run();
             placed = true;
-            StringBuilder receipt = new StringBuilder("Order placed!\n\n"
-                    + "Please coordinate cash payment and pickup with each seller.\n\n");
-            for (Order order : orders) {
-                User seller = marketplace.findSellerById(order.getSellerId());
-                receipt.append("Order #").append(order.getShortId())
-                        .append("\nSeller: ").append(seller == null ? "Unknown" : seller.getDisplayName())
-                        .append("\nContact: ").append(seller == null ? "Not provided" : seller.getContact())
-                        .append("\nTotal: PHP ").append(order.getTotal().toPlainString())
-                        .append("\n\n");
-            }
-            JOptionPane.showMessageDialog(dialog, receipt.toString(),
-                    "Order Confirmation", JOptionPane.INFORMATION_MESSAGE);
+            SeratoModalForm.showReceipt(dialog, marketplace, orders);
             closeDialog();
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            JOptionPane.showMessageDialog(dialog, ex.getMessage(),
-                    "Cannot Confirm Purchase", JOptionPane.WARNING_MESSAGE);
+            SeratoModalForm.showError(dialog, "Cannot confirm purchase", ex.getMessage());
             updateTotal();
         }
     }

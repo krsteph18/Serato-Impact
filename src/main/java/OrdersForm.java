@@ -239,19 +239,7 @@ public final class OrdersForm {
             return;
         }
 
-        String action = complete
-                ? "mark order #" + order.getShortId() + " as collected / complete"
-                : "cancel and restock order #" + order.getShortId();
-
-        int result = JOptionPane.showConfirmDialog(
-                dialog,
-                "Are you sure you want to " + action + "?",
-                "Confirm order",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-        );
-
-        if (result != JOptionPane.YES_OPTION) {
+        if (!SeratoModalForm.confirmOrderAction(dialog, order, complete)) {
             return;
         }
 
@@ -276,12 +264,7 @@ public final class OrdersForm {
 
         } catch (IllegalArgumentException ex) {
 
-            JOptionPane.showMessageDialog(
-                    dialog,
-                    ex.getMessage(),
-                    "Order error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            SeratoModalForm.showError(dialog, "Order could not be updated", ex.getMessage());
 
         }
     }
