@@ -495,9 +495,8 @@ public final class AuthForm {
         cmbSignupRole.setModel(new DefaultComboBoxModel<>(AccountRole.values()));
         cmbSignupRole.setSelectedItem(AccountRole.BUYER);
         cmbSignupRole.setToolTipText("Buyer: shop and checkout. Seller: publish binders and manage sales.");
-        cmbSignupRole.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        cmbSignupRole.setBackground(MIST);
-        cmbSignupRole.setForeground(BASE);
+        // UPDATED: Match the Buyer/Seller dropdown to the pink input fields.
+        styleSignupRoleDropdown(cmbSignupRole);
 
         txtSignupPassword = createPasswordField();
         txtSignupConfirm = createPasswordField();
@@ -758,6 +757,68 @@ public final class AuthForm {
         );
 
         field.setOpaque(true);
+    }
+
+
+    // ==================== UPDATED: REGISTER AS DROPDOWN STYLING ====================
+    private static void styleSignupRoleDropdown(JComboBox<AccountRole> combo) {
+        // Use a custom UI so the Windows look and feel cannot paint it white.
+        combo.setUI(new javax.swing.plaf.basic.BasicComboBoxUI() {
+            @Override
+            protected JButton createArrowButton() {
+                JButton arrow = new JButton(new Icon() {
+                    @Override public int getIconWidth() { return 12; }
+                    @Override public int getIconHeight() { return 8; }
+                    @Override public void paintIcon(Component c, Graphics g, int x, int y) {
+                        Graphics2D g2 = (Graphics2D) g.create();
+                        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                                RenderingHints.VALUE_ANTIALIAS_ON);
+                        g2.setColor(PLUM);
+                        g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND,
+                                BasicStroke.JOIN_ROUND));
+                        g2.drawLine(x + 2, y + 2, x + 6, y + 6);
+                        g2.drawLine(x + 6, y + 6, x + 10, y + 2);
+                        g2.dispose();
+                    }
+                });
+                arrow.setBackground(LIGHT_WINE);
+                arrow.setOpaque(true);
+                arrow.setContentAreaFilled(false);
+                arrow.setBorder(BorderFactory.createEmptyBorder());
+                arrow.setBorderPainted(false);
+                arrow.setFocusPainted(false);
+                arrow.setFocusable(false);
+                return arrow;
+            }
+
+            @Override
+            public void paintCurrentValueBackground(Graphics g, Rectangle bounds,
+                                                    boolean hasFocus) {
+                g.setColor(LIGHT_WINE);
+                g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+            }
+        });
+
+        combo.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        combo.setBackground(LIGHT_WINE); // Same pink as the text fields.
+        combo.setForeground(PLUM);
+        combo.setOpaque(true);
+        combo.setBorder(BorderFactory.createLineBorder(BORDER, 1));
+        combo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value,
+                                                          int index, boolean isSelected, boolean cellHasFocus) {
+                JLabel label = (JLabel) super.getListCellRendererComponent(
+                        list, value, index, isSelected, cellHasFocus);
+                label.setFont(combo.getFont());
+                label.setForeground(PLUM);
+                // Only highlight choices in the open dropdown, not the closed field.
+                label.setBackground(index >= 0 && isSelected ? MIST : LIGHT_WINE);
+                label.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+                label.setOpaque(true);
+                return label;
+            }
+        });
     }
 
 

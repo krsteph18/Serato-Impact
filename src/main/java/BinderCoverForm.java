@@ -872,21 +872,23 @@ public final class BinderCoverForm {
 
                 g2.setColor(fill);
 
+                // UPDATED: Prevent button outlines from being cut off
                 g2.fillRoundRect(
-                        0, 0,
-                        c.getWidth() - 1,
-                        c.getHeight() - 1,
+                        1, 1,
+                        c.getWidth() - 3,
+                        c.getHeight() - 3,
                         14, 14
                 );
 
                 if (!primary) {
 
                     g2.setColor(BORDER);
+                    g2.setStroke(new BasicStroke(1.2f));
 
                     g2.drawRoundRect(
-                            0, 0,
-                            c.getWidth() - 1,
-                            c.getHeight() - 1,
+                            1, 1,
+                            c.getWidth() - 3,
+                            c.getHeight() - 3,
                             14, 14
                     );
                 }

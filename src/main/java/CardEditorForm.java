@@ -926,6 +926,8 @@ public final class CardEditorForm {
         styleDialogButton(saveButton, true);
         styleDialogButton(cancelButton, false);
 
+        cancelButton.setForeground(PLUM);
+
         buttons.add(saveButton);
         buttons.add(cancelButton);
 

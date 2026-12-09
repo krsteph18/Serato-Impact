@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="AuthForm">
   <grid id="ui_auth_root" binding="mainPanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="0" vgap="12">
     <margin top="25" left="20" bottom="25" right="20"/>
@@ -114,7 +114,27 @@
                   <text value="CREATE AN ACCOUNT"/>
                 </properties>
               </component>
-              <component id="ui_signupRoleLabel" class="javax.swing.JLabel"><constraints><grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><font name="Arial" size="14" style="0"/><foreground color="-2774076"/><text value="Register as (Buyer or Seller)"/></properties></component><component id="ui_signupRole" class="javax.swing.JComboBox" binding="cmbSignupRole"><constraints><grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/></constraints><properties><background color="-2774076"/><foreground color="-14874087"/></properties></component><component id="ui_signupNameLabel" class="javax.swing.JLabel">
+              <component id="ui_signupRoleLabel" class="javax.swing.JLabel">
+                <constraints>
+                  <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <font name="Arial" size="14" style="0"/>
+                  <foreground color="-2774076"/>
+                  <text value="Register as (Buyer or Seller)"/>
+                </properties>
+              </component>
+              <component id="ui_signupRole" class="javax.swing.JComboBox" binding="cmbSignupRole">
+                <constraints>
+                  <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties>
+                  <background color="-2774076"/>
+                  <foreground color="-14874087"/>
+                  <model/>
+                </properties>
+              </component>
+              <component id="ui_signupNameLabel" class="javax.swing.JLabel">
                 <constraints>
                   <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="6" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                 </constraints>

@@ -1,10 +1,11 @@
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-/** Checkout actions only. All colors, spacing and layout are in CheckoutForm.form. */
+/** Checkout actions and close button styling. Layout remains in CheckoutForm.form. */
 public final class CheckoutForm {
     private JPanel mainPanel;
     private JPanel guestFieldsPanel;
@@ -30,10 +31,62 @@ public final class CheckoutForm {
         this.save = java.util.Objects.requireNonNull(save);
         this.signedInUser = signedInUser;
         requireForm();
+
+        // UPDATED: Apply the custom checkout X button styling.
+        styleDismissButton();
+
         btnPlaceOrder.addActionListener(e -> placeOrder());
         btnCancel.addActionListener(e -> closeDialog());
         btnDismiss.addActionListener(e -> closeDialog());
     }
+
+    // ==================== UPDATED: CHECKOUT CLOSE BUTTON ====================
+    private void styleDismissButton() {
+        btnDismiss.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        btnDismiss.setText("\u00D7");
+        btnDismiss.setFont(new Font("SansSerif", Font.BOLD, 24));
+        btnDismiss.setForeground(new Color(0xD5ABC4));
+        btnDismiss.setHorizontalAlignment(SwingConstants.RIGHT);
+        btnDismiss.setVerticalAlignment(SwingConstants.TOP);
+        btnDismiss.setMargin(new Insets(0, 0, 0, 0));
+        btnDismiss.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 4));
+        btnDismiss.setBorderPainted(false);
+        btnDismiss.setContentAreaFilled(false);
+        btnDismiss.setOpaque(false);
+        btnDismiss.setFocusPainted(true);
+        btnDismiss.setPreferredSize(new Dimension(36, 36));
+        btnDismiss.setMinimumSize(new Dimension(36, 36));
+        btnDismiss.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        btnDismiss.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnDismiss.setToolTipText("Close checkout");
+        btnDismiss.getAccessibleContext().setAccessibleName("Close checkout");
+
+        // Match the existing IntelliJ GUI Designer cell when it uses GridLayoutManager.
+        // Reflection keeps this source independent of GUI Designer runtime imports.
+        Container parent = btnDismiss.getParent();
+        if (parent != null) {
+            LayoutManager layout = parent.getLayout();
+            if (layout != null && layout.getClass().getName().equals("com.intellij.uiDesigner.core.GridLayoutManager")) {
+                try {
+                    Object constraints = layout.getClass()
+                            .getMethod("getConstraintsForComponent", Component.class)
+                            .invoke(layout, btnDismiss);
+                    if (constraints != null) {
+                        Class<?> type = constraints.getClass();
+                        int northeast = type.getField("ANCHOR_NORTHEAST").getInt(null);
+                        int none = type.getField("FILL_NONE").getInt(null);
+                        type.getMethod("setAnchor", int.class).invoke(constraints, northeast);
+                        type.getMethod("setFill", int.class).invoke(constraints, none);
+                    }
+                } catch (ReflectiveOperationException | SecurityException ignored) {
+                    // The larger right-aligned X still works with the original form layout.
+                }
+            }
+            parent.revalidate();
+            parent.repaint();
+        }
+    }
+    // ==================== END CHECKOUT CLOSE BUTTON UPDATE ====================
 
     public boolean showDialog(JFrame parent) {
         placed = false;
@@ -72,7 +125,7 @@ public final class CheckoutForm {
             lblTotal.setText("PHP " + amount.setScale(digits, RoundingMode.UNNECESSARY).toPlainString());
             btnPlaceOrder.setEnabled(!cart.isEmpty());
         } catch (IllegalArgumentException ex) {
-            lblTotal.setText("Unavailable — review cart");
+            lblTotal.setText("Unavailable \u2014 review cart");
             btnPlaceOrder.setEnabled(false);
             JOptionPane.showMessageDialog(mainPanel, ex.getMessage(),
                     "Review Cart", JOptionPane.WARNING_MESSAGE);
@@ -84,7 +137,7 @@ public final class CheckoutForm {
             // Revalidate current stock/prices at the moment of purchase.
             List<Order> orders = signedInUser == null
                     ? CheckoutService.checkout(marketplace, cart,
-                            txtBuyerName.getText(), txtBuyerContact.getText())
+                    txtBuyerName.getText(), txtBuyerContact.getText())
                     : CheckoutService.checkoutForSignedInUser(marketplace, cart, signedInUser);
             save.run();
             placed = true;

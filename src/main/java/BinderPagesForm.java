@@ -884,25 +884,24 @@ public final class BinderPagesForm {
                 g2.setColor(fill);
 
                 g2.fillRoundRect(
-                        0,
-                        0,
-                        c.getWidth() - 1,
-                        c.getHeight() - 1,
-                        14,
-                        14
+                        1,
+                        1,
+                        c.getWidth() - 3,
+                        c.getHeight() - 3,
+                        14, 14
                 );
 
                 if (!primary && button.isEnabled()) {
 
                     g2.setColor(BORDER);
+                    g2.setStroke(new BasicStroke(1.2f));
 
                     g2.drawRoundRect(
-                            0,
-                            0,
-                            c.getWidth() - 1,
-                            c.getHeight() - 1,
-                            14,
-                            14
+                            1,
+                            1,
+                            c.getWidth() - 3,
+                            c.getHeight() - 3,
+                            14, 14
                     );
                 }
 
