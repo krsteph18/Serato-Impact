@@ -11,7 +11,6 @@ public final class Binder implements Serializable {
     private String name;
     private String description;
     private boolean isPublic;
-    // Identifies imported GitHub demo records, not personal seller data.
     private String sharedSeedId;
     private final List<InventoryItem> items = new ArrayList<>();
 

@@ -1,5 +1,5 @@
 public final class BinderRowSizing {
-    public static final int GAP = 14; // matches both FlowLayouts in the .form
+    public static final int GAP = 14;
     private BinderRowSizing() { }
 
     public static int tileWidth(int viewportWidth, int numberOfTiles) {
@@ -10,7 +10,6 @@ public final class BinderRowSizing {
     }
 
     public static int tileHeight(int tileWidth) {
-        // Uploaded art is 592x897; retain the 7px form side margins and 111px label area.
         return (int)Math.round((tileWidth-14)*897.0/592.0)+111;
     }
 

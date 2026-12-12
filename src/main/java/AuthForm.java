@@ -356,7 +356,6 @@ public final class AuthForm {
                         RenderingHints.VALUE_RENDER_QUALITY);
                 g2.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION,
                         RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
-                // Draw directly from the full-resolution artwork, once, at paint time.
                 g2.drawImage(source, x, y, width, height, c);
             } finally {
                 g2.dispose();
@@ -774,7 +773,7 @@ public final class AuthForm {
         });
 
         combo.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        combo.setBackground(LIGHT_WINE); // Same pink as the text fields.
+        combo.setBackground(LIGHT_WINE);
         combo.setForeground(PLUM);
         combo.setOpaque(true);
         combo.setBorder(BorderFactory.createLineBorder(BORDER, 1));

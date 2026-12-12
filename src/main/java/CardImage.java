@@ -11,7 +11,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
 public final class CardImage {
-    private CardImage() { }
+
     public static ImageIcon load(String path, int maxW, int maxH) {
         if (path == null || path.trim().isEmpty()) return null;
         try {
@@ -34,7 +34,6 @@ public final class CardImage {
 
             if (img == null) return null;
 
-            // Scale enough to completely cover the container
             double scale = Math.max(
                     (double) targetW / img.getWidth(),
                     (double) targetH / img.getHeight()
@@ -43,7 +42,6 @@ public final class CardImage {
             int scaledW = (int) Math.ceil(img.getWidth() * scale);
             int scaledH = (int) Math.ceil(img.getHeight() * scale);
 
-            // Create an image with the exact container dimensions
             BufferedImage result = new BufferedImage(
                     targetW, targetH, BufferedImage.TYPE_INT_ARGB
             );
@@ -55,7 +53,6 @@ public final class CardImage {
                     RenderingHints.VALUE_INTERPOLATION_BICUBIC
             );
 
-            // Center and crop excess image portions
             int x = (targetW - scaledW) / 2;
             int y = (targetH - scaledH) / 2;
 

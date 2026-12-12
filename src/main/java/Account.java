@@ -53,7 +53,6 @@ public final class Account implements Serializable {
         finally { Arrays.fill(check, (byte) 0); }
     }
     public AccountRole getRole() {
-        // Java deserialization supplies null for the new field in older marketplace.dat files.
         return role == null ? AccountRole.SELLER : role;
     }
 

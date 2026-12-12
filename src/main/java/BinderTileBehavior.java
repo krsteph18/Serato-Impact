@@ -15,8 +15,6 @@ public final class BinderTileBehavior {
     private static final String COVER_SOURCE_KEY = "serato.cover.original";
     private static final String COVER_LABEL_KEY = "serato.cover.label";
     private static final String COVER_WIDTH_KEY = "serato.cover.width";
-    // Decode the four common cover artworks once instead of rereading the same
-    // PNG from disk every time search text changes or a binder is added.
     private static final Map<String, BufferedImage> COVER_IMAGES =
             new LinkedHashMap<String, BufferedImage>(8, .75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<String, BufferedImage> entry) {
@@ -43,7 +41,6 @@ public final class BinderTileBehavior {
                                      boolean sellerMode, String imagePath, Runnable open) {
         require(panel,cover,title,seller,count,binder,open);
         title.setText(binder.getName());
-        // The catalog never claims a seller. Seller cards always show their actual owner.
         seller.setText(owner == null ? "" : owner.getDisplayName());
         count.setText(cardCount + (owner == null ? " reference card(s)" :
                 (sellerMode ? " card(s)" : " public card(s)")));
@@ -65,7 +62,7 @@ public final class BinderTileBehavior {
     public static void resizeImageTile(JPanel tile, int tileWidth) {
         Object object=tile.getClientProperty(COVER_LABEL_KEY);
         if(!(object instanceof JLabel cover)) return;
-        int width=Math.max(190, tileWidth-14); // the .form defines a 7px horizontal margin
+        int width=Math.max(190, tileWidth-14);
         Object last=cover.getClientProperty(COVER_WIDTH_KEY);
         if(last instanceof Integer old && old==width) return;
         Object original=cover.getClientProperty(COVER_SOURCE_KEY);
@@ -89,7 +86,6 @@ public final class BinderTileBehavior {
         URL url=BinderTileBehavior.class.getResource(path);
         BufferedImage result=url==null?null:ImageIO.read(url);
         if (result!=null) { COVER_IMAGES.put(path, result); return result; }
-        // Local IntelliJ projects can run without copying non-Java resources to output.
         String subpath=path.startsWith("/")?path.substring(1):path;
         for(Path root : new Path[] {Path.of("src", "main", "resources"), Path.of("src"), Path.of("SeratoImpact","src")}) {
             Path file=root.resolve(subpath);

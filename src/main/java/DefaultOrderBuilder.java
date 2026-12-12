@@ -16,7 +16,6 @@ public final class DefaultOrderBuilder implements OrderBuilder {
         if (sellerId == null || sellerId.isBlank()) throw new IllegalArgumentException("Seller is required.");
         if (buyerName == null || buyerName.isBlank() || buyerContact == null || buyerContact.isBlank())
             throw new IllegalArgumentException("Buyer name and contact are required.");
-        // Keep the existing five-argument constructor for saved-order compatibility.
         return new Order(sellerId, buyerName.trim(), buyerContact.trim(), List.copyOf(items));
     }
 }

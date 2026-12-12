@@ -62,7 +62,6 @@ public final class CheckoutService {
     }
 
     public static List<Order> checkoutForSignedInUser(Marketplace marketplace, Cart cart, User buyer) {
-        // Both BUYER and SELLER registered accounts retain buying privileges.
         String contact = contactForSignedInUser(marketplace, buyer);
         return checkout(marketplace, cart, buyer.getDisplayName(), contact);
     }
