@@ -102,7 +102,6 @@ public final class BinderCoverForm {
             Runnable onDelete
     ) {
 
-        requireForm();
         buildLayout();
 
         btnOpenBinder.addActionListener(e -> onOpen.run());
@@ -1291,41 +1290,5 @@ public final class BinderCoverForm {
 
     public JPanel getMainPanel() {
         return coverMainPanel;
-    }
-
-
-    private void requireForm() {
-
-        System.out.println("===== BINDER COVER FORM CHECK =====");
-
-        System.out.println("coverMainPanel: " + (coverMainPanel != null));
-        System.out.println("binderCoverPanel: " + (binderCoverPanel != null));
-
-        System.out.println("lblCoverImage: " + (lblCoverImage != null));
-        System.out.println("lblCoverTitle: " + (lblCoverTitle != null));
-        System.out.println("lblCollectionName: " + (lblCollectionName != null));
-
-        System.out.println("btnOpenBinder: " + (btnOpenBinder != null));
-        System.out.println("btnBackToCollection: " + (btnBackToCollection != null));
-
-        System.out.println("coverToolbar: " + (coverToolbar != null));
-        System.out.println("btnEditBinder: " + (btnEditBinder != null));
-        System.out.println("btnDeleteBinder: " + (btnDeleteBinder != null));
-
-        if (coverMainPanel == null ||
-                binderCoverPanel == null ||
-                lblCoverImage == null ||
-                lblCoverTitle == null ||
-                lblCollectionName == null ||
-                btnOpenBinder == null ||
-                btnBackToCollection == null ||
-                coverToolbar == null ||
-                btnEditBinder == null ||
-                btnDeleteBinder == null) {
-
-            throw new IllegalStateException(
-                    "BinderCoverForm.form was not initialized."
-            );
-        }
     }
 }
