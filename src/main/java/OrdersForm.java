@@ -174,9 +174,9 @@ public final class OrdersForm {
                 order == null
                         ? "Select an order"
                         : "Order #" + order.getShortId()
-                        + "  \u2014  "
+                        + "  —  "
                         + order.getStatus()
-                        + "  \u2014  Buyer: "
+                        + "  —  Buyer: "
                         + order.getBuyerContact()
         );
 
@@ -239,7 +239,29 @@ public final class OrdersForm {
             return;
         }
 
-        if (!SeratoModalForm.confirmOrderAction(dialog, order, complete)) {
+        String message = complete
+                ? "Confirm that payment has been received and the cards have been collected?"
+                : "This will cancel the order and return the items to the seller's inventory.";
+
+        message += "\n\nORDER #" + order.getShortId()
+                + "\nBuyer: " + order.getBuyerName()
+                + "\nContact: " + order.getBuyerContact()
+                + "\nItems: " + order.getItems().stream()
+                .mapToInt(OrderItem::getQuantity).sum()
+                + " card(s)"
+                + "\nStatus: " + order.getStatus()
+                + "\nORDER TOTAL: PHP " + order.getTotal().toPlainString()
+                + "\nPayment: Cash on pickup";
+
+        int confirmation = JOptionPane.showConfirmDialog(
+                dialog,
+                message,
+                complete ? "Complete This Order?" : "Cancel This Order?",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmation != JOptionPane.YES_OPTION) {
             return;
         }
 
@@ -262,9 +284,25 @@ public final class OrdersForm {
 
             refresh();
 
+            JOptionPane.showMessageDialog(
+                    dialog,
+                    complete
+                            ? "Order successfully marked as collected!"
+                            : "Order successfully cancelled. Items have been returned to inventory.",
+                    "Order Updated",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
         } catch (IllegalArgumentException ex) {
 
-            SeratoModalForm.showError(dialog, "Order could not be updated", ex.getMessage());
+            JOptionPane.showMessageDialog(
+                    dialog,
+                    ex.getMessage() == null
+                            ? "Please try again."
+                            : ex.getMessage(),
+                    "Order Could Not Be Updated",
+                    JOptionPane.ERROR_MESSAGE
+            );
 
         }
     }
@@ -420,7 +458,7 @@ public final class OrdersForm {
 
         btnCancelOrder.setText("Cancel order / restock");
 
-        btnClose.setText("\u2039 Close");
+        btnClose.setText("‹ Close");
 
 
         mainPanel.removeAll();
@@ -501,7 +539,7 @@ public final class OrdersForm {
 
         title.add(lblHeading, BorderLayout.CENTER);
 
-        JButton cross = new JButton("\u00D7");
+        JButton cross = new JButton("×");
 
         styleButton(cross, false);
 

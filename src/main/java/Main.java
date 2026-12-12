@@ -1,7 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
-import java.util.List;
+
 
 public final class Main {
     private final MarketplaceRepository repository=new MarketplaceRepository();
@@ -20,12 +20,12 @@ public final class Main {
     private final Cart cart = new Cart();
     private boolean catalogMode;
 
-    // Authenticated accountss
+    // Authenticated accounts
     private static final String CATALOG_MANAGERS =
             "paradero@gmail.com,roden@gmail.com,montanes@gmail.com";
 
 
-    public static void main(String[] args){
+    static void main(String[] args){
         try {UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());}
         catch (Exception ignored) { }
         SwingUtilities.invokeLater(()->new Main().launch());
@@ -77,8 +77,8 @@ public final class Main {
 
         Rectangle workArea=GraphicsEnvironment.getLocalGraphicsEnvironment()
                 .getMaximumWindowBounds();
-        int preferredWidth=Math.min(1220,Math.max(780,workArea.width-60));
-        int preferredHeight=Math.min(880,Math.max(600,workArea.height-60));
+        int preferredWidth= Math.clamp(workArea.width - 60, 780, 1220);
+        int preferredHeight= Math.clamp(workArea.height - 60, 600, 880);
         frame.setMinimumSize(new Dimension(780,600));
         frame.setSize(preferredWidth,preferredHeight);
         frame.setLocationRelativeTo(null);
@@ -155,7 +155,6 @@ public final class Main {
                 && binder.getOwnerId().equals(currentUser.getUserId())
                 && marketplace.roleForUser(currentUser) == AccountRole.SELLER;
 
-        // Browsing or looking at someone else's private binder must never be permitted. ;>
         if (!reference && !owned && (!binder.isPublic() ||
                 binder.getVisibleItems(false).isEmpty())) return;
         catalogMode = reference;
@@ -192,7 +191,7 @@ public final class Main {
             return;
         }
         if (marketplace.roleForUser(currentUser) == AccountRole.BUYER) {
-            if (!confirmAction("Become a Seller", "Enable seller access?",
+            if (confirmAction("Become a Seller", "Enable seller access?",
                     "Use your existing account to create binders and sell cards. You can still browse and buy as usual.",
                     "Enable Seller Account", "store")) return;
             try {
@@ -223,7 +222,7 @@ public final class Main {
             currentBinder.getOwnerId().equals(currentUser.getUserId());}
     private boolean canManageCatalog() {
         if (marketplace.roleForUser(currentUser) != AccountRole.SELLER) return false;
-        if (!catalogMode || currentUser == null || currentBinder == null
+        if (!catalogMode || currentUser == null
                 || !marketplace.isCatalogBinder(currentBinder)) return false;
         for (Account account : marketplace.getAccounts()) {
             if (!currentUser.getUserId().equals(account.getOwnerId())) continue;
@@ -403,7 +402,7 @@ public final class Main {
     }
     private void newSeller() {
         if (currentUser != null) {
-            if (!confirmAction("New Account", "Sign out of your account?",
+            if (confirmAction("New Account", "Sign out of your account?",
                     "You will be signed out before registering another account.", "Sign Out", "logout")) return;
         }
         logout();
@@ -418,7 +417,7 @@ public final class Main {
         if (action < 0 || action == choices.length - 1) return;
         if ("LOG OUT".equals(choices[action])) { logout(); return; }
         if ("EXPORT PUBLIC BINDERS FOR GITHUB".equals(choices[action])) {
-            if (!confirmAction("Share Public Demo Binders", "Export public collections?",
+            if (confirmAction("Share Public Demo Binders", "Export public collections?",
                     "Export ALL sellers' public binders, display names, card names, prices, and images "
                             + "to seed-data/ in this Git project?\n"
                             + "Private binders, account email/contact fields, passwords, and orders are excluded.\n"
@@ -466,7 +465,7 @@ public final class Main {
         JLabel title = new JLabel("My Account");
         title.setForeground(Color.WHITE);
         title.setFont(new Font("SansSerif", Font.BOLD, 23));
-        JButton close = new JButton("\u00D7");
+        JButton close = new JButton("×");
         close.setFont(new Font("SansSerif", Font.PLAIN, 25));
         close.setForeground(lightWine);
         close.setContentAreaFilled(false);
@@ -525,22 +524,22 @@ public final class Main {
             final int index = i;
             String choice = choices[i];
             JButton button;
-            if ("CANCEL".equals(choice)) {
-                body.add(Box.createVerticalStrut(5));
-                body.add(accountDivider(border));
-                body.add(Box.createVerticalStrut(12));
-                button = accountMenuButton("Cancel", null, null, base, border, lightWine);
-            } else if ("EDIT MY PROFILE".equals(choice)) {
-                button = accountMenuButton("Edit My Profile", "Manage your personal information",
-                        "edit", plum, border, lightWine);
-            } else if ("EXPORT PUBLIC BINDERS FOR GITHUB".equals(choice)) {
-                button = accountMenuButton("Export Public Binders", "Export public collections for GitHub",
-                        "export", plum, border, lightWine);
-            } else if ("LOG OUT".equals(choice)) {
-                button = accountMenuButton("Log Out", "Sign out of your account",
+            switch (choice) {
+                case "CANCEL" -> {
+                    body.add(Box.createVerticalStrut(5));
+                    body.add(accountDivider(border));
+                    body.add(Box.createVerticalStrut(12));
+                    button = accountMenuButton("Cancel", null, null, base, border, lightWine);
+                }
+                case "EDIT MY PROFILE" ->
+                        button = accountMenuButton("Edit My Profile", "Manage your personal information",
+                                "edit", plum, border, lightWine);
+                case "EXPORT PUBLIC BINDERS FOR GITHUB" ->
+                        button = accountMenuButton("Export Public Binders", "Export public collections for GitHub",
+                                "export", plum, border, lightWine);
+                case "LOG OUT" -> button = accountMenuButton("Log Out", "Sign out of your account",
                         "logout", wine, border, lightWine);
-            } else {
-                button = accountMenuButton(choice, null, null, plum, border, lightWine);
+                case null, default -> button = accountMenuButton(choice, null, null, plum, border, lightWine);
             }
             button.addActionListener(e -> {
                 selected[0] = index;
@@ -647,26 +646,31 @@ public final class Main {
             }
             p.setColor(ink);
             p.setStroke(new BasicStroke(1.65f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            if ("export".equals(type)) {
-                p.drawLine(12, 3, 12, 15);
-                p.drawLine(7, 10, 12, 15);
-                p.drawLine(12, 15, 17, 10);
-                p.drawPolyline(new int[]{4,4,20,20}, new int[]{15,21,21,15}, 4);
-            } else if ("logout".equals(type)) {
-                p.drawPolyline(new int[]{10,4,4,10}, new int[]{4,4,20,20}, 4);
-                p.drawLine(9,12,21,12);
-                p.drawLine(16,7,21,12);
-                p.drawLine(21,12,16,17);
-            } else if ("edit".equals(type)) {
-                p.drawOval(5,3,8,8);
-                p.drawArc(2,12,14,14,0,180);
-                p.drawLine(14,20,21,13);
-                p.drawLine(14,20,17,20);
-                p.drawLine(14,20,14,17);
-                p.drawLine(19,15,21,17);
-            } else {
-                p.drawOval(8,3,8,8);
-                p.drawArc(3,13,18,14,0,180);
+            switch (type) {
+                case "export" -> {
+                    p.drawLine(12, 3, 12, 15);
+                    p.drawLine(7, 10, 12, 15);
+                    p.drawLine(12, 15, 17, 10);
+                    p.drawPolyline(new int[]{4, 4, 20, 20}, new int[]{15, 21, 21, 15}, 4);
+                }
+                case "logout" -> {
+                    p.drawPolyline(new int[]{10, 4, 4, 10}, new int[]{4, 4, 20, 20}, 4);
+                    p.drawLine(9, 12, 21, 12);
+                    p.drawLine(16, 7, 21, 12);
+                    p.drawLine(21, 12, 16, 17);
+                }
+                case "edit" -> {
+                    p.drawOval(5, 3, 8, 8);
+                    p.drawArc(2, 12, 14, 14, 0, 180);
+                    p.drawLine(14, 20, 21, 13);
+                    p.drawLine(14, 20, 17, 20);
+                    p.drawLine(14, 20, 14, 17);
+                    p.drawLine(19, 15, 21, 17);
+                }
+                case null, default -> {
+                    p.drawOval(8, 3, 8, 8);
+                    p.drawArc(3, 13, 18, 14, 0, 180);
+                }
             }
             p.dispose();
         }
@@ -697,7 +701,7 @@ public final class Main {
         JLabel titleLabel = new JLabel(title);
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 21));
         titleLabel.setForeground(Color.WHITE);
-        JButton close = new JButton("\u00D7");
+        JButton close = new JButton("×");
         close.setFont(new Font("SansSerif", Font.PLAIN, 25));
         close.setForeground(lightWine);
         close.setContentAreaFilled(false);
@@ -862,7 +866,7 @@ public final class Main {
         JLabel heading = new JLabel(title);
         heading.setForeground(Color.WHITE);
         heading.setFont(new Font("SansSerif", Font.BOLD, 21));
-        JButton close = new JButton("\u00D7");
+        JButton close = new JButton("×");
         close.setFont(new Font("SansSerif", Font.PLAIN, 25));
         close.setForeground(POPUP_MUTED);
         close.setContentAreaFilled(false);
@@ -975,7 +979,7 @@ public final class Main {
             }
         });
         dialog.setVisible(true);
-        return confirmed[0];
+        return !confirmed[0];
     }
 
     private void showNotice(String title, String heading, String message, String icon) {
@@ -1071,7 +1075,7 @@ public final class Main {
     private static void stepQuantity(JTextField field, int delta, int available, JLabel feedback) {
         try {
             long value = (long) Integer.parseInt(field.getText().trim()) + delta;
-            field.setText(String.valueOf(Math.max(1L, Math.min((long) available, value))));
+            field.setText(String.valueOf(Math.clamp(available, 1L, value)));
         } catch (NumberFormatException ex) {
             field.setText("1");
         }
@@ -1169,7 +1173,7 @@ public final class Main {
                 new Font("SansSerif", Font.BOLD, 20)
         );
 
-        JButton btnClose = new JButton("\u00D7");
+        JButton btnClose = new JButton("×");
 
         btnClose.setFont(
                 new Font("SansSerif", Font.PLAIN, 22)

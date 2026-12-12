@@ -66,28 +66,284 @@ public final class CheckoutForm {
     private void updateTotal() {
         try {
             BigDecimal amount = CheckoutService.currentTotal(marketplace, cart);
+
             int digits = Math.max(2, amount.stripTrailingZeros().scale());
-            lblTotal.setText("PHP " + amount.setScale(digits, RoundingMode.UNNECESSARY).toPlainString());
+
+            lblTotal.setText("PHP " + amount.setScale(
+                    digits, RoundingMode.UNNECESSARY).toPlainString());
+
             btnPlaceOrder.setEnabled(!cart.isEmpty());
+
         } catch (IllegalArgumentException ex) {
-            lblTotal.setText("Unavailable \u2014 review cart");
+
+            lblTotal.setText("Unavailable — review cart");
             btnPlaceOrder.setEnabled(false);
-            SeratoModalForm.showError(dialog, "Review your cart", ex.getMessage());
+
+            JOptionPane.showMessageDialog(
+                    dialog,
+                    ex.getMessage() == null ? "Please review your cart and try again." : ex.getMessage(),
+                    "Review Your Cart",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
     private void placeOrder() {
         try {
             List<Order> orders = signedInUser == null
-                    ? CheckoutService.checkout(marketplace, cart,
-                    txtBuyerName.getText(), txtBuyerContact.getText())
-                    : CheckoutService.checkoutForSignedInUser(marketplace, cart, signedInUser);
+                    ? CheckoutService.checkout(
+                    marketplace,
+                    cart,
+                    txtBuyerName.getText(),
+                    txtBuyerContact.getText())
+                    : CheckoutService.checkoutForSignedInUser(
+                    marketplace,
+                    cart,
+                    signedInUser);
+
             save.run();
             placed = true;
-            SeratoModalForm.showReceipt(dialog, marketplace, orders);
+
+
+// BUILD RECEIPT DETAILS
+            StringBuilder details = new StringBuilder();
+            BigDecimal total = BigDecimal.ZERO;
+
+            for (Order order : orders) {
+                User seller = marketplace.findSellerById(order.getSellerId());
+
+                if (details.length() > 0) {
+                    details.append("\n\n");
+                }
+
+                details.append("ORDER #").append(order.getShortId())
+                        .append("\nSeller: ").append(seller == null
+                                ? "Unknown" : seller.getDisplayName())
+                        .append("\nContact: ").append(seller == null
+                                || seller.getContact() == null
+                                || seller.getContact().isBlank()
+                                ? "Not provided" : seller.getContact())
+                        .append("\nAmount: PHP ").append(order.getTotal().toPlainString());
+
+                total = total.add(order.getTotal());
+            }
+
+// SERATO IMPACT COLORS
+            Color PLUM = new Color(0x1B0915);
+            Color WINE = new Color(0x321024);
+            Color LIGHT_WINE = new Color(0x481A32);
+            Color PINK = new Color(0xE7B4CE);
+            Color LIGHT_PINK = new Color(0xF7EAF1);
+            Color TEXT = new Color(0xFFFFFF);
+            Color MUTED = new Color(0xD5ABC4);
+
+// MAIN PANEL
+            JPanel receiptPanel = new JPanel(new BorderLayout(0, 0));
+            receiptPanel.setBackground(WINE);
+            receiptPanel.setPreferredSize(new Dimension(650, 480));
+            receiptPanel.setBorder(BorderFactory.createLineBorder(PLUM, 8));
+
+// HEADER
+            JPanel header = new JPanel();
+            header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+            header.setBackground(PLUM);
+            header.setBorder(BorderFactory.createEmptyBorder(22, 24, 15, 24));
+
+            JLabel brand = new JLabel("SERATO IMPACT / MARKETPLACE");
+            brand.setFont(new Font("SansSerif", Font.BOLD, 11));
+            brand.setForeground(MUTED);
+
+            JLabel heading = new JLabel("Order Placed!");
+            heading.setFont(new Font("SansSerif", Font.BOLD, 27));
+            heading.setForeground(TEXT);
+
+            JLabel subtitle = new JLabel("Your purchase has been recorded!");
+            subtitle.setFont(new Font("SansSerif", Font.PLAIN, 13));
+            subtitle.setForeground(MUTED);
+
+            JLabel instructions = new JLabel(
+                    "Please coordinate cash payment and card pickup directly with each seller."
+            );
+            instructions.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            instructions.setForeground(MUTED);
+
+            JSeparator separator = new JSeparator();
+            separator.setForeground(LIGHT_WINE);
+            separator.setBackground(LIGHT_WINE);
+
+            header.add(brand);
+            header.add(Box.createVerticalStrut(15));
+            header.add(heading);
+            header.add(Box.createVerticalStrut(10));
+            header.add(separator);
+            header.add(Box.createVerticalStrut(12));
+            header.add(subtitle);
+            header.add(Box.createVerticalStrut(5));
+            header.add(instructions);
+
+            receiptPanel.add(header, BorderLayout.NORTH);
+
+// CENTER CONTENT
+            JPanel center = new JPanel();
+            center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
+            center.setBackground(WINE);
+            center.setBorder(BorderFactory.createEmptyBorder(18, 20, 12, 20));
+
+            JLabel detailsHeading = new JLabel("ORDER DETAILS");
+            detailsHeading.setFont(new Font("SansSerif", Font.BOLD, 12));
+            detailsHeading.setForeground(PINK);
+            detailsHeading.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            center.add(detailsHeading);
+            center.add(Box.createVerticalStrut(10));
+
+// ORDER DETAILS
+            JTextArea detailsArea = new JTextArea(details.toString());
+            detailsArea.setEditable(false);
+            detailsArea.setFocusable(false);
+            detailsArea.setLineWrap(true);
+            detailsArea.setWrapStyleWord(true);
+            detailsArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
+            detailsArea.setForeground(TEXT);
+            detailsArea.setBackground(LIGHT_WINE);
+            detailsArea.setBorder(BorderFactory.createEmptyBorder(13, 15, 13, 15));
+            detailsArea.setCaretPosition(0);
+
+            // DISPLAY ORDER DETAILS WITHOUT SCROLLBAR
+            detailsArea.setRows(Math.max(3, details.toString().split("\n").length));
+            detailsArea.setColumns(55);
+            detailsArea.setLineWrap(true);
+            detailsArea.setWrapStyleWord(true);
+            detailsArea.setBackground(LIGHT_WINE);
+            detailsArea.setForeground(TEXT);
+            detailsArea.setEditable(false);
+            detailsArea.setFocusable(false);
+            detailsArea.setBorder(BorderFactory.createEmptyBorder(13, 15, 13, 15));
+            detailsArea.setCaretPosition(0);
+
+            detailsArea.setAlignmentX(Component.LEFT_ALIGNMENT);
+            detailsArea.setMaximumSize(new Dimension(
+                    Integer.MAX_VALUE,
+                    detailsArea.getPreferredSize().height
+            ));
+
+            center.add(detailsArea);
+            center.add(Box.createVerticalStrut(12));
+
+// ORDER TOTAL
+            JPanel totalPanel = new JPanel(new BorderLayout());
+            totalPanel.setBackground(LIGHT_WINE);
+            totalPanel.setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
+            totalPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+            totalPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 65));
+
+            JLabel totalHeading = new JLabel("ORDER TOTAL");
+            totalHeading.setFont(new Font("SansSerif", Font.BOLD, 11));
+            totalHeading.setForeground(MUTED);
+
+            int digits = Math.max(2, total.stripTrailingZeros().scale());
+
+            JLabel totalAmount = new JLabel(
+                    "PHP " + total.setScale(digits, RoundingMode.UNNECESSARY).toPlainString()
+            );
+            totalAmount.setFont(new Font("SansSerif", Font.BOLD, 20));
+            totalAmount.setForeground(TEXT);
+
+            totalPanel.add(totalHeading, BorderLayout.WEST);
+            totalPanel.add(totalAmount, BorderLayout.EAST);
+
+            center.add(totalPanel);
+            center.add(Box.createVerticalStrut(12));
+
+            JLabel payment = new JLabel(
+                    "Payment: Cash on pickup"
+            );
+            payment.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            payment.setForeground(TEXT);
+            payment.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            JLabel reminder = new JLabel(
+                    "Keep your order numbers for pickup."
+            );
+            reminder.setFont(new Font("SansSerif", Font.PLAIN, 11));
+            reminder.setForeground(MUTED);
+            reminder.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            center.add(payment);
+            center.add(Box.createVerticalStrut(5));
+            center.add(reminder);
+
+            receiptPanel.add(center, BorderLayout.CENTER);
+
+// FOOTER
+            JPanel footer = new JPanel(new BorderLayout());
+            footer.setBackground(WINE);
+            footer.setBorder(BorderFactory.createEmptyBorder(10, 20, 18, 20));
+
+            JSeparator footerSeparator = new JSeparator();
+            footerSeparator.setForeground(LIGHT_WINE);
+
+            JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 10));
+            buttonPanel.setBackground(WINE);
+
+            JButton continueButton = new JButton("Continue Browsing  →");
+            continueButton.setFont(new Font("SansSerif", Font.BOLD, 12));
+            continueButton.setForeground(PLUM);
+            continueButton.setBackground(LIGHT_PINK);
+            continueButton.setFocusPainted(false);
+            continueButton.setOpaque(true);
+            continueButton.setBorderPainted(false);
+            continueButton.setBorder(
+                    BorderFactory.createEmptyBorder(12, 30, 12, 30)
+            );
+            continueButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+            buttonPanel.add(continueButton);
+
+            footer.add(footerSeparator, BorderLayout.NORTH);
+            footer.add(buttonPanel, BorderLayout.SOUTH);
+
+            receiptPanel.add(footer, BorderLayout.SOUTH);
+
+// CREATE ACTUAL DIALOG
+            JDialog receiptDialog = new JDialog(
+                    dialog,
+                    "Order Placed!",
+                    Dialog.ModalityType.APPLICATION_MODAL
+            );
+
+            receiptDialog.setUndecorated(true);
+            receiptDialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            receiptDialog.setContentPane(receiptPanel);
+
+// FIX: ACTUALLY CONNECT THE BUTTON
+            continueButton.addActionListener(e -> receiptDialog.dispose());
+
+// ESCAPE KEY
+            receiptDialog.getRootPane().registerKeyboardAction(
+                    e -> receiptDialog.dispose(),
+                    KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+                    JComponent.WHEN_IN_FOCUSED_WINDOW
+            );
+
+            receiptDialog.pack();
+            receiptDialog.setLocationRelativeTo(dialog);
+            receiptDialog.setVisible(true);
+
+// CLOSE CHECKOUT AFTER RECEIPT IS DISMISSED
             closeDialog();
+
+
+
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            SeratoModalForm.showError(dialog, "Cannot confirm purchase", ex.getMessage());
+
+            JOptionPane.showMessageDialog(
+                    dialog,
+                    ex.getMessage() == null ? "Please try again." : ex.getMessage(),
+                    "Cannot Confirm Purchase",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
             updateTotal();
         }
     }
