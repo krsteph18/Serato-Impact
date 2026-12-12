@@ -104,8 +104,6 @@ public final class CheckoutForm {
             save.run();
             placed = true;
 
-
-// BUILD RECEIPT DETAILS
             StringBuilder details = new StringBuilder();
             BigDecimal total = BigDecimal.ZERO;
 
@@ -128,7 +126,6 @@ public final class CheckoutForm {
                 total = total.add(order.getTotal());
             }
 
-// SERATO IMPACT COLORS
             Color PLUM = new Color(0x1B0915);
             Color WINE = new Color(0x321024);
             Color LIGHT_WINE = new Color(0x481A32);
@@ -137,13 +134,12 @@ public final class CheckoutForm {
             Color TEXT = new Color(0xFFFFFF);
             Color MUTED = new Color(0xD5ABC4);
 
-// MAIN PANEL
             JPanel receiptPanel = new JPanel(new BorderLayout(0, 0));
             receiptPanel.setBackground(WINE);
             receiptPanel.setPreferredSize(new Dimension(650, 480));
             receiptPanel.setBorder(BorderFactory.createLineBorder(PLUM, 8));
 
-// HEADER
+
             JPanel header = new JPanel();
             header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
             header.setBackground(PLUM);
@@ -183,7 +179,6 @@ public final class CheckoutForm {
 
             receiptPanel.add(header, BorderLayout.NORTH);
 
-// CENTER CONTENT
             JPanel center = new JPanel();
             center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
             center.setBackground(WINE);
@@ -197,7 +192,6 @@ public final class CheckoutForm {
             center.add(detailsHeading);
             center.add(Box.createVerticalStrut(10));
 
-// ORDER DETAILS
             JTextArea detailsArea = new JTextArea(details.toString());
             detailsArea.setEditable(false);
             detailsArea.setFocusable(false);
@@ -209,7 +203,6 @@ public final class CheckoutForm {
             detailsArea.setBorder(BorderFactory.createEmptyBorder(13, 15, 13, 15));
             detailsArea.setCaretPosition(0);
 
-            // DISPLAY ORDER DETAILS WITHOUT SCROLLBAR
             detailsArea.setRows(Math.max(3, details.toString().split("\n").length));
             detailsArea.setColumns(55);
             detailsArea.setLineWrap(true);
@@ -230,7 +223,6 @@ public final class CheckoutForm {
             center.add(detailsArea);
             center.add(Box.createVerticalStrut(12));
 
-// ORDER TOTAL
             JPanel totalPanel = new JPanel(new BorderLayout());
             totalPanel.setBackground(LIGHT_WINE);
             totalPanel.setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
@@ -275,7 +267,6 @@ public final class CheckoutForm {
 
             receiptPanel.add(center, BorderLayout.CENTER);
 
-// FOOTER
             JPanel footer = new JPanel(new BorderLayout());
             footer.setBackground(WINE);
             footer.setBorder(BorderFactory.createEmptyBorder(10, 20, 18, 20));
@@ -305,7 +296,6 @@ public final class CheckoutForm {
 
             receiptPanel.add(footer, BorderLayout.SOUTH);
 
-// CREATE ACTUAL DIALOG
             JDialog receiptDialog = new JDialog(
                     dialog,
                     "Order Placed!",
@@ -316,10 +306,8 @@ public final class CheckoutForm {
             receiptDialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
             receiptDialog.setContentPane(receiptPanel);
 
-// FIX: ACTUALLY CONNECT THE BUTTON
             continueButton.addActionListener(e -> receiptDialog.dispose());
 
-// ESCAPE KEY
             receiptDialog.getRootPane().registerKeyboardAction(
                     e -> receiptDialog.dispose(),
                     KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
@@ -330,10 +318,7 @@ public final class CheckoutForm {
             receiptDialog.setLocationRelativeTo(dialog);
             receiptDialog.setVisible(true);
 
-// CLOSE CHECKOUT AFTER RECEIPT IS DISMISSED
             closeDialog();
-
-
 
         } catch (IllegalArgumentException | IllegalStateException ex) {
 
