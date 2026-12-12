@@ -107,6 +107,7 @@ public final class CheckoutForm {
             StringBuilder details = new StringBuilder();
             BigDecimal total = BigDecimal.ZERO;
 
+
             for (Order order : orders) {
                 User seller = marketplace.findSellerById(order.getSellerId());
 
@@ -120,11 +121,20 @@ public final class CheckoutForm {
                         .append("\nContact: ").append(seller == null
                                 || seller.getContact() == null
                                 || seller.getContact().isBlank()
-                                ? "Not provided" : seller.getContact())
-                        .append("\nAmount: PHP ").append(order.getTotal().toPlainString());
+                                ? "Not provided" : seller.getContact());
+
+                details.append("\n\nITEMS PURCHASED:");
+
+                for (OrderItem item : order.getItems()) {
+                    details.append("\n  • ").append(item.getCardName());
+                }
+
+                details.append("\n\nOrder Amount: PHP ")
+                        .append(order.getTotal().toPlainString());
 
                 total = total.add(order.getTotal());
             }
+
 
             Color PLUM = new Color(0x1B0915);
             Color WINE = new Color(0x321024);
@@ -136,9 +146,8 @@ public final class CheckoutForm {
 
             JPanel receiptPanel = new JPanel(new BorderLayout(0, 0));
             receiptPanel.setBackground(WINE);
-            receiptPanel.setPreferredSize(new Dimension(650, 480));
+            receiptPanel.setPreferredSize(new Dimension(650, 700));
             receiptPanel.setBorder(BorderFactory.createLineBorder(PLUM, 8));
-
 
             JPanel header = new JPanel();
             header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
@@ -215,12 +224,37 @@ public final class CheckoutForm {
             detailsArea.setCaretPosition(0);
 
             detailsArea.setAlignmentX(Component.LEFT_ALIGNMENT);
-            detailsArea.setMaximumSize(new Dimension(
-                    Integer.MAX_VALUE,
-                    detailsArea.getPreferredSize().height
-            ));
 
-            center.add(detailsArea);
+            // SCROLLABLE ORDER DETAILS
+            // SCROLLABLE ORDER DETAILS
+            JScrollPane detailsScroll = new JScrollPane(
+                    detailsArea,
+                    JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                    JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+            );
+
+            detailsScroll.setBorder(BorderFactory.createLineBorder(PLUM));
+            detailsScroll.setBackground(LIGHT_WINE);
+            detailsScroll.getViewport().setBackground(LIGHT_WINE);
+
+// Scrollbar styling
+            JScrollBar verticalBar = detailsScroll.getVerticalScrollBar();
+            verticalBar.setBackground(LIGHT_WINE);
+            verticalBar.setForeground(PINK);
+            verticalBar.setUnitIncrement(16);
+
+// ACTUAL CONTAINER SIZE
+            Dimension detailsSize = new Dimension(620, 250);
+
+            detailsScroll.setPreferredSize(detailsSize);
+            detailsScroll.setMinimumSize(detailsSize);
+            detailsScroll.setMaximumSize(
+                    new Dimension(Integer.MAX_VALUE, 250)
+            );
+
+            detailsScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            center.add(detailsScroll);
             center.add(Box.createVerticalStrut(12));
 
             JPanel totalPanel = new JPanel(new BorderLayout());
