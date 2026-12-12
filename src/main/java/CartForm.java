@@ -26,7 +26,6 @@ public final class CartForm {
         this.onCartChanged = onCartChanged;
         requireForm();
         tblItems.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        // A five-column header is already defined in CartForm.form.
         tblItems.setTableHeader(null);
         tblItems.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) updateButtons();
@@ -51,7 +50,7 @@ public final class CartForm {
         refresh();
         dialog = new JDialog(parent, "Shopping Cart", true);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.setUndecorated(true); // Screenshot-style modal; visual styling remains in CartForm.form.
+        dialog.setUndecorated(true);
         dialog.setContentPane(mainPanel);
         dialog.getRootPane().registerKeyboardAction(e -> closeDialog(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_IN_FOCUSED_WINDOW);

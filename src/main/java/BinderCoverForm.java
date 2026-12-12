@@ -12,8 +12,6 @@ import java.util.Locale;
 
 public final class BinderCoverForm {
 
-    // ==================== COLOR PALETTE ====================
-
     private static final Color BASE = new Color(0x200D1B);
     private static final Color PLUM = new Color(0x44142C);
     private static final Color WINE = new Color(0x642444);
@@ -22,9 +20,6 @@ public final class BinderCoverForm {
     private static final Color LIGHT_WINE = new Color(0xD5ABC4);
     private static final Color BORDER = new Color(0xA46B8A);
 
-    // ==================== PAGE BACKGROUNDS ====================
-
-    // 0.25 = 25% image opacity (75% transparent).
     private static final float BACKGROUND_OPACITY = 0.05f;
 
     private static final String CHARACTER_BACKGROUND = "/images/character-bg.jpg";
@@ -43,8 +38,6 @@ public final class BinderCoverForm {
 
     private BufferedImage pageBackground;
 
-    // Share the selected wallpaper between cover and pages. A custom binder
-    // keeps its random scenery until a different binder is selected.
     private static Binder backgroundBinder;
     private static boolean backgroundCatalogMode;
     private static BufferedImage sharedBackground;
@@ -60,8 +53,6 @@ public final class BinderCoverForm {
         }
         return sharedBackground;
     }
-
-    // ==================== SWING FORM COMPONENTS ====================
 
     private JPanel coverMainPanel;
     private JPanel binderCoverPanel;

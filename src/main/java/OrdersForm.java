@@ -593,9 +593,6 @@ public final class OrdersForm {
                 new BorderLayout(0, GAP)
         );
 
-
-        // TABLE HEADING
-
         JLabel subtitle = new JLabel(
                 "Orders placed with you"
         );

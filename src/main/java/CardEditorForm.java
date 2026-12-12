@@ -688,7 +688,6 @@ public final class CardEditorForm {
                 JDialog.DISPOSE_ON_CLOSE
         );
 
-        // MAIN WINDOW
         JPanel root = new JPanel(new BorderLayout());
 
         root.setBackground(PLUM);

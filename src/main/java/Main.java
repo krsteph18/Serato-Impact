@@ -1032,7 +1032,7 @@ public final class Main {
         feedback.setFont(new Font("SansSerif", Font.PLAIN, 12));
         feedback.setForeground(new Color(0xF0A4BD));
         controls.add(feedback, BorderLayout.SOUTH);
-        // Clear a previous validation error as soon as the user edits the field.
+
         quantity.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             public void insertUpdate(javax.swing.event.DocumentEvent e) { feedback.setText(" "); }
             public void removeUpdate(javax.swing.event.DocumentEvent e) { feedback.setText(" "); }

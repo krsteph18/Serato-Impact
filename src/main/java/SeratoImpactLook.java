@@ -45,7 +45,7 @@ public final class SeratoImpactLook {
     private AccountRole accountRole;
     private boolean reflowQueued;
     private boolean heroEnabled;
-    // Change this path to use a different banner in src/images.
+
     private static final String HERO_IMAGE_PATH = "/images/banner.jpg";
     private static final float HERO_IMAGE_OPACITY = 0.70f;
     private static final int HERO_PADDING = 20;
@@ -867,7 +867,7 @@ public final class SeratoImpactLook {
                     hint.setColor(new Color(240, 220, 233, 49));
                     FontMetrics fm = hint.getFontMetrics();
                     int y = (fieldHeight - fm.getHeight()) / 2 + fm.getAscent();
-                    // A painted hint never becomes part of the search query.
+
                     hint.drawString("Search binders or cards...",
                             txtSearch.getInsets().left + (txtSearch.hasFocus() ? 3 : 0), y);
                     hint.dispose();

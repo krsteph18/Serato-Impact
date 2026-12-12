@@ -495,7 +495,6 @@ public final class BinderPagesForm {
 
 
     private void addPocket(JPanel pocket, int index) {
-        // Only occupied card pockets enlarge on hover. Empty slots remain static.
         if (pocket.getClientProperty("animateCardHover") == Boolean.TRUE) {
             cardsPanel.add(new HoverScalePanel(pocket), index);
         } else {

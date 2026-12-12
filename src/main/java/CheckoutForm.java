@@ -51,7 +51,7 @@ public final class CheckoutForm {
 
         dialog = new JDialog(parent, "Checkout", true);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        dialog.setUndecorated(true); // Modal behavior; panel design lives in CheckoutForm.form.
+        dialog.setUndecorated(true);
         dialog.setContentPane(mainPanel);
         dialog.getRootPane().registerKeyboardAction(e -> closeDialog(),
                 KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
@@ -225,8 +225,6 @@ public final class CheckoutForm {
 
             detailsArea.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            // SCROLLABLE ORDER DETAILS
-            // SCROLLABLE ORDER DETAILS
             JScrollPane detailsScroll = new JScrollPane(
                     detailsArea,
                     JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
@@ -237,13 +235,13 @@ public final class CheckoutForm {
             detailsScroll.setBackground(LIGHT_WINE);
             detailsScroll.getViewport().setBackground(LIGHT_WINE);
 
-// Scrollbar styling
+
             JScrollBar verticalBar = detailsScroll.getVerticalScrollBar();
             verticalBar.setBackground(LIGHT_WINE);
             verticalBar.setForeground(PINK);
             verticalBar.setUnitIncrement(16);
 
-// ACTUAL CONTAINER SIZE
+
             Dimension detailsSize = new Dimension(620, 250);
 
             detailsScroll.setPreferredSize(detailsSize);
